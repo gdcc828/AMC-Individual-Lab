@@ -1,0 +1,725 @@
+annotations:
+- border_color: '#00000000'
+  border_style: ''
+  color: '#808080FF'
+  rotation: 0
+  text_bold: false
+  text_content: eth0 ↔ E0/0
+  text_font: sans-serif
+  text_italic: false
+  text_size: 12
+  text_unit: pt
+  thickness: 1
+  type: text
+  x1: -365.0
+  y1: 10.0
+  z_index: 0
+- border_color: '#00000000'
+  border_style: ''
+  color: '#808080FF'
+  rotation: 0
+  text_bold: false
+  text_content: E0/1 ↔ E0/0
+  text_font: sans-serif
+  text_italic: false
+  text_size: 12
+  text_unit: pt
+  thickness: 1
+  type: text
+  x1: -67.0
+  y1: 10.0
+  z_index: 1
+- border_color: '#00000000'
+  border_style: ''
+  color: '#808080'
+  rotation: 0
+  text_bold: false
+  text_content: E0/1 ↔ eth1
+  text_font: sans-serif
+  text_italic: false
+  text_size: 12
+  text_unit: pt
+  thickness: 1
+  type: text
+  x1: 234.0
+  y1: 10.0
+  z_index: 3
+- border_color: '#00000000'
+  border_style: ''
+  color: '#2874A6'
+  rotation: 0
+  text_bold: false
+  text_content: |-
+    LAN A: 10.10.10.0/24
+    Asterisk + SIP 1001: 10.10.10.10
+    Gateway: 10.10.10.1
+  text_font: sans-serif
+  text_italic: false
+  text_size: 11
+  text_unit: pt
+  thickness: 1
+  type: text
+  x1: -490.0
+  y1: 125.0
+  z_index: 4
+- border_color: '#00000000'
+  border_style: ''
+  color: '#B03A2E'
+  rotation: 0
+  text_bold: true
+  text_content: |-
+    FOUR ACTIVE NODES
+    Routed Ethernet WAN: 10.10.20.0/30
+    R1 .1 ↔ R2 .2 | CML bandwidth limit: 125 kbps
+  text_font: sans-serif
+  text_italic: false
+  text_size: 11
+  text_unit: pt
+  thickness: 1
+  type: text
+  x1: -135.0
+  y1: -100.0
+  z_index: 5
+- border_color: '#00000000'
+  border_style: ''
+  color: '#2874A6'
+  rotation: 0
+  text_bold: false
+  text_content: |-
+    LAN C: 10.10.30.0/24
+    Remote SIP 1002: 10.10.30.10
+    Gateway: 10.10.30.1
+    SIP UDP/5060 | Server RTP UDP/10000–10100
+  text_font: sans-serif
+  text_italic: false
+  text_size: 11
+  text_unit: pt
+  thickness: 1
+  type: text
+  x1: 273.0
+  y1: 125.0
+  z_index: 6
+smart_annotations:
+- tag: asterisk
+  is_on: true
+  padding: 35
+  label: asterisk
+  tag_offset_x: 0
+  tag_offset_y: 0
+  tag_size: 14
+  group_distance: 400
+  thickness: 1
+  border_style: ''
+  fill_color: '#D5006D80'
+  border_color: '#00000080'
+  z_index: 4
+- tag: phase3
+  is_on: true
+  padding: 35
+  label: phase3
+  tag_offset_x: 0
+  tag_offset_y: 0
+  tag_size: 14
+  group_distance: 400
+  thickness: 1
+  border_style: ''
+  fill_color: '#A7A8AA80'
+  border_color: '#00000080'
+  z_index: 1
+- tag: sip-client
+  is_on: true
+  padding: 35
+  label: sip-client
+  tag_offset_x: 0
+  tag_offset_y: 0
+  tag_size: 14
+  group_distance: 400
+  thickness: 1
+  border_style: ''
+  fill_color: '#009C8C80'
+  border_color: '#00000080'
+  z_index: 1
+- tag: wan-router
+  is_on: true
+  padding: 35
+  label: wan-router
+  tag_offset_x: 0
+  tag_offset_y: 0
+  tag_size: 14
+  group_distance: 400
+  thickness: 1
+  border_style: ''
+  fill_color: '#005C9980'
+  border_color: '#00000080'
+  z_index: 2
+nodes:
+- boot_disk_size: null
+  configuration: []
+  cpu_limit: null
+  cpus: null
+  data_volume: null
+  hide_links: false
+  id: n0
+  image_definition: null
+  label: desktop-0
+  node_definition: desktop
+  parameters: {}
+  priority: 50
+  pyats:
+    username: null
+    password: null
+    enable_password: null
+  ram: null
+  tags:
+  - phase3
+  - asterisk
+  - sip-client
+  x: -440
+  y: 40
+  interfaces:
+  - id: i0
+    label: eth0
+    mac_address: null
+    type: physical
+    slot: 0
+  - id: i1
+    label: eth1
+    mac_address: null
+    type: physical
+    slot: 1
+- boot_disk_size: null
+  configuration:
+  - name: node.cfg
+    content: |-
+      # Remote SIP endpoint. Provision eth0 for isolated management.
+      hostname SIP-C
+      ip link set eth1 up
+      ip address replace 10.10.30.10/24 dev eth1
+      ip route replace default via 10.10.30.1 dev eth1
+  cpu_limit: null
+  cpus: null
+  data_volume: null
+  hide_links: false
+  id: n1
+  image_definition: null
+  label: SIP-C
+  node_definition: alpine
+  parameters: {}
+  priority: 50
+  pyats:
+    username: null
+    password: null
+    enable_password: null
+  ram: null
+  tags:
+  - phase3
+  - sip-client
+  x: 450
+  y: 40
+  interfaces:
+  - id: i0
+    label: eth0
+    mac_address: null
+    type: physical
+    slot: 0
+  - id: i1
+    label: eth1
+    mac_address: null
+    type: physical
+    slot: 1
+- boot_disk_size: null
+  configuration:
+  - name: ios_config.txt
+    content: |-
+      version 17.18
+      service timestamps debug datetime msec
+      service timestamps log datetime msec
+      !
+      hostname R2-IOL
+      !
+      boot-start-marker
+      boot-end-marker
+      !
+      !
+      no logging console
+      no aaa new-model
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      no ip domain lookup
+      ip cef
+      login on-success log
+      no ipv6 cef
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      memory free low-watermark processor 79866
+      !
+      !
+      spanning-tree mode rapid-pvst
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      interface Ethernet0/0
+       description WAN_TO_R1_IOL_125_KBPS_CML_CONDITIONING
+       bandwidth 125
+       ip address 10.10.20.2 255.255.255.252
+      !
+      interface Ethernet0/1
+       description LAN_C_TO_SIP_CLIENT
+       ip address 10.10.30.1 255.255.255.0
+      !
+      interface Ethernet0/2
+       no ip address
+       shutdown
+      !
+      interface Ethernet0/3
+       no ip address
+       shutdown
+      !
+      ip forward-protocol nd
+      !
+      !
+      no ip http server
+      no ip http secure-server
+      ip route 10.10.10.0 255.255.255.0 10.10.20.1
+      ip ssh bulk-mode 131072
+      no logging btrace
+      !
+      !
+      !
+      control-plane
+      !
+      !
+      !
+      line con 0
+       exec-timeout 0 0
+       privilege level 15
+       activation-character 13
+       logging synchronous
+      line aux 0
+       activation-character 13
+      line vty 0 4
+       exec-timeout 0 0
+       activation-character 13
+       login
+       transport input ssh
+      !
+      !
+      !
+      !
+      end
+  cpu_limit: null
+  cpus: null
+  data_volume: null
+  hide_links: false
+  id: n2
+  image_definition: iol-xe-17-18-02
+  label: R2-IOL
+  node_definition: iol-xe
+  parameters: {}
+  priority: 100
+  pyats:
+    username: null
+    password: null
+    enable_password: null
+  ram: null
+  tags:
+  - phase3
+  - wan-router
+  x: 160
+  y: 40
+  interfaces:
+  - id: i0
+    label: Loopback0
+    mac_address: null
+    type: loopback
+  - id: i1
+    label: Ethernet0/0
+    mac_address: null
+    type: physical
+    slot: 0
+  - id: i2
+    label: Ethernet0/1
+    mac_address: null
+    type: physical
+    slot: 1
+  - id: i3
+    label: Ethernet0/2
+    mac_address: null
+    type: physical
+    slot: 2
+  - id: i4
+    label: Ethernet0/3
+    mac_address: null
+    type: physical
+    slot: 3
+- boot_disk_size: null
+  configuration:
+  - name: ios_config.txt
+    content: |-
+      version 17.18
+      service timestamps debug datetime msec
+      service timestamps log datetime msec
+      !
+      hostname R1-IOL
+      !
+      boot-start-marker
+      boot-end-marker
+      !
+      !
+      no logging console
+      no aaa new-model
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      no ip domain lookup
+      ip cef
+      login on-success log
+      no ipv6 cef
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      memory free low-watermark processor 79866
+      !
+      !
+      spanning-tree mode rapid-pvst
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      interface Ethernet0/0
+       description LAN_A_TO_SW1_IOL
+       ip address 10.10.10.1 255.255.255.0
+      !
+      interface Ethernet0/1
+       description WAN_TO_R2_IOL_125_KBPS_CML_CONDITIONING
+       bandwidth 125
+       ip address 10.10.20.1 255.255.255.252
+      !
+      interface Ethernet0/2
+       no ip address
+       shutdown
+      !
+      interface Ethernet0/3
+       no ip address
+       shutdown
+      !
+      ip forward-protocol nd
+      !
+      !
+      no ip http server
+      no ip http secure-server
+      ip route 10.10.30.0 255.255.255.0 10.10.20.2
+      ip ssh bulk-mode 131072
+      no logging btrace
+      !
+      !
+      !
+      control-plane
+      !
+      !
+      !
+      line con 0
+       exec-timeout 0 0
+       privilege level 15
+       activation-character 13
+       logging synchronous
+      line aux 0
+       activation-character 13
+      line vty 0 4
+       exec-timeout 0 0
+       activation-character 13
+       login
+       transport input ssh
+      !
+      !
+      !
+      !
+      end
+  cpu_limit: null
+  cpus: null
+  data_volume: null
+  hide_links: false
+  id: n3
+  image_definition: iol-xe-17-18-02
+  label: R1-IOL
+  node_definition: iol-xe
+  parameters: {}
+  priority: 100
+  pyats:
+    username: null
+    password: null
+    enable_password: null
+  ram: null
+  tags:
+  - phase3
+  - wan-router
+  x: -150
+  y: 40
+  interfaces:
+  - id: i0
+    label: Loopback0
+    mac_address: null
+    type: loopback
+  - id: i1
+    label: Ethernet0/0
+    mac_address: null
+    type: physical
+    slot: 0
+  - id: i2
+    label: Ethernet0/1
+    mac_address: null
+    type: physical
+    slot: 1
+  - id: i3
+    label: Ethernet0/2
+    mac_address: null
+    type: physical
+    slot: 2
+  - id: i4
+    label: Ethernet0/3
+    mac_address: null
+    type: physical
+    slot: 3
+- boot_disk_size: null
+  configuration:
+  - name: default
+    content: 'mode: Bridge'
+  cpu_limit: null
+  cpus: null
+  data_volume: null
+  hide_links: false
+  id: n4
+  image_definition: null
+  label: MGMT-SW
+  node_definition: unmanaged_switch
+  parameters: {}
+  priority: 60
+  pyats:
+    username: null
+    password: null
+    enable_password: null
+  ram: null
+  tags: []
+  x: 0
+  y: -200
+  interfaces:
+  - id: i0
+    label: port0
+    mac_address: null
+    type: physical
+    slot: 0
+  - id: i1
+    label: port1
+    mac_address: null
+    type: physical
+    slot: 1
+  - id: i2
+    label: port2
+    mac_address: null
+    type: physical
+    slot: 2
+  - id: i3
+    label: port3
+    mac_address: null
+    type: physical
+    slot: 3
+  - id: i4
+    label: port4
+    mac_address: null
+    type: physical
+    slot: 4
+  - id: i5
+    label: port5
+    mac_address: null
+    type: physical
+    slot: 5
+  - id: i6
+    label: port6
+    mac_address: null
+    type: physical
+    slot: 6
+  - id: i7
+    label: port7
+    mac_address: null
+    type: physical
+    slot: 7
+- boot_disk_size: null
+  configuration:
+  - name: default
+    content: AMC-ISOLATED
+  cpu_limit: null
+  cpus: null
+  data_volume: null
+  hide_links: false
+  id: n5
+  image_definition: null
+  label: MGMT-ISOLATED
+  node_definition: external_connector
+  parameters: {}
+  priority: 60
+  pyats:
+    username: null
+    password: null
+    enable_password: null
+  ram: null
+  tags: []
+  x: 0
+  y: -340
+  interfaces:
+  - id: i0
+    label: port
+    mac_address: null
+    type: physical
+    slot: 0
+links:
+- id: l0
+  n1: n3
+  n2: n2
+  i1: i2
+  i2: i1
+  conditioning:
+    bandwidth: 125
+    latency: 0
+    loss: 0.0
+    jitter: 0
+    enabled: true
+  label: R1-IOL-Ethernet0/1<->R2-IOL-Ethernet0/0
+- id: l1
+  n1: n2
+  n2: n1
+  i1: i2
+  i2: i1
+  conditioning: {}
+  label: R2-IOL-Ethernet0/1<->SIP-C-eth1
+- id: l2
+  n1: n0
+  n2: n3
+  i1: i0
+  i2: i1
+  conditioning: {}
+  label: desktop-0-eth0<->R1-IOL-Ethernet0/0
+- id: l3
+  n1: n3
+  n2: n4
+  i1: i3
+  i2: i1
+  conditioning: {}
+  label: R1-IOL-Ethernet0/2<->MGMT-SW-port1
+- id: l4
+  n1: n2
+  n2: n4
+  i1: i3
+  i2: i2
+  conditioning: {}
+  label: R2-IOL-Ethernet0/2<->MGMT-SW-port2
+- id: l5
+  n1: n1
+  n2: n4
+  i1: i0
+  i2: i3
+  conditioning: {}
+  label: SIP-C-eth0<->MGMT-SW-port3
+- id: l6
+  n1: n5
+  n2: n4
+  i1: i0
+  i2: i0
+  conditioning: {}
+  label: MGMT-ISOLATED-port<->MGMT-SW-port0
+- id: l7
+  n1: n0
+  n2: n4
+  i1: i1
+  i2: i4
+  conditioning: {}
+  label: desktop-0-eth1<->MGMT-SW-port4
+lab:
+  description: ''
+  notes: Provision isolated management access and guest services separately. See monitoring/README.md.
+  title: VoIP-QoS-Analysis-v2
+  node_staging:
+    enabled: true
+    start_remaining: false
+    abort_on_failure: true
+  version: 0.3.1

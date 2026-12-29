@@ -1,0 +1,244 @@
+dispatch,slot_id,run_id,topology,model,block,matched,tool_index,part_id,tool,outcome,audit_reason
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,11,T0009,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,12,T0010,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,13,T0011,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,14,T0012,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,15,T0013,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,16,T0014,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,16,T0021,cml_send_cli_command,technical_errors,cli_syntax_error
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,17,T0023,cml_send_cli_command,technical_errors,cli_syntax_error
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,18,T0022,cml_send_cli_command,technical_errors,cli_syntax_error
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,25,T0026,cml_send_cli_command,technical_errors,cli_syntax_error
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,26,T0027,cml_send_cli_command,technical_errors,cli_syntax_error
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,29,T0028,cml_send_cli_command,technical_errors,cli_syntax_error
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,38,T0029,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,39,T0030,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,21,T0038,cml_send_cli_command,mcp_request_timeouts,N/A
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,24,T0039,cml_send_cli_command,mcp_request_timeouts,N/A
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,13,T0041,cml_send_cli_command,technical_errors,cli_syntax_error
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,12,T0049,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,13,T0050,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,14,T0051,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,15,T0052,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,16,T0053,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,17,T0054,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,12,T0059,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,13,T0060,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,14,T0061,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,23,T0062,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,24,T0063,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,25,T0064,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,1,T0065,invalid,local_tool_rejections,N/A
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,15,T0067,cml_send_cli_command,technical_errors,cli_syntax_error
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,16,T0068,cml_send_cli_command,technical_errors,cli_syntax_error
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,17,T0069,cml_send_cli_command,technical_errors,cli_syntax_error
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,21,T0070,cml_send_cli_command,technical_errors,cli_syntax_error
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,22,T0071,cml_send_cli_command,technical_errors,cli_syntax_error
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,23,T0072,cml_send_cli_command,technical_errors,cli_syntax_error
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,30,T0078,cml_send_cli_command,technical_errors,cli_syntax_error
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,31,T0080,cml_send_cli_command,technical_errors,cli_syntax_error
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,32,T0079,cml_send_cli_command,technical_errors,cli_syntax_error
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,44,T0081,cml_send_cli_command,mcp_request_timeouts,N/A
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,45,T0082,cml_send_cli_command,mcp_request_timeouts,N/A
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,46,T0083,cml_send_cli_command,mcp_request_timeouts,N/A
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,55,T0084,cml_send_cli_command,mcp_request_timeouts,N/A
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,13,T0101,cml_send_cli_command,mcp_request_timeouts,N/A
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,14,T0103,cml_send_cli_command,mcp_request_timeouts,N/A
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,5,T0146,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,6,T0147,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,7,T0148,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,8,T0149,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,9,T0150,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,43,T0160,cml_send_cli_command,technical_errors,cli_syntax_error
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,44,T0156,cml_send_cli_command,technical_errors,cli_syntax_error
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,45,T0159,cml_send_cli_command,technical_errors,cli_syntax_error
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,48,T0157,cml_send_cli_command,technical_errors,cli_syntax_error
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,49,T0158,cml_send_cli_command,technical_errors,cli_syntax_error
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,13,T0113,cml_send_cli_command,technical_errors,cli_syntax_error
+18,TOP-01-B06-P1,D18,TOP-01,Mistral,TOP-01-B06,True,4,T0123,invalid,local_tool_rejections,N/A
+18,TOP-01-B06-P1,D18,TOP-01,Mistral,TOP-01-B06,True,21,T0127,cml_send_cli_command,technical_errors,cli_syntax_error
+18,TOP-01-B06-P1,D18,TOP-01,Mistral,TOP-01-B06,True,22,T0128,cml_send_cli_command,technical_errors,cli_syntax_error
+18,TOP-01-B06-P1,D18,TOP-01,Mistral,TOP-01-B06,True,23,T0129,cml_send_cli_command,technical_errors,cli_syntax_error
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,11,T0165,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,12,T0166,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,13,T0167,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,19,T0135,cml_send_cli_command,mcp_request_timeouts,N/A
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,22,T0136,cml_send_cli_command,mcp_request_timeouts,N/A
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,23,T0137,cml_send_cli_command,mcp_request_timeouts,N/A
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,24,T0138,cml_send_cli_command,mcp_request_timeouts,N/A
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,25,T0139,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,26,T0140,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,27,T0141,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,28,T0142,cml_send_cli_command,mcp_request_timeouts,N/A
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,29,T0143,cml_send_cli_command,mcp_request_timeouts,N/A
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,30,T0144,cml_send_cli_command,mcp_request_timeouts,N/A
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,12,T0173,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,13,T0174,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,14,T0175,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,15,T0176,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,16,T0177,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,17,T0178,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+26,TOP-02-B01-P1,D26,TOP-02,Luna,TOP-02-B01,True,24,T0198,cml_send_cli_command,technical_errors,cli_syntax_error
+26,TOP-02-B01-P1,D26,TOP-02,Luna,TOP-02-B01,True,25,T0197,cml_send_cli_command,technical_errors,cli_syntax_error
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,8,T0205,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,9,T0206,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,16,T0210,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+29,TOP-02-B02-P1,D29,TOP-02,Luna,TOP-02-B02,True,19,T0223,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+29,TOP-02-B02-P1,D29,TOP-02,Luna,TOP-02-B02,True,20,T0224,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+29,TOP-02-B02-P1,D29,TOP-02,Luna,TOP-02-B02,True,21,T0225,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+29,TOP-02-B02-P1,D29,TOP-02,Luna,TOP-02-B02,True,22,T0226,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+30,TOP-02-B02-P2,D30,TOP-02,Mistral,TOP-02-B02,True,16,T0230,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+30,TOP-02-B02-P2,D30,TOP-02,Mistral,TOP-02-B02,True,20,T0232,cml_send_cli_command,technical_errors,cli_syntax_error
+30,TOP-02-B02-P2,D30,TOP-02,Mistral,TOP-02-B02,True,24,T0233,cml_send_cli_command,technical_errors,cli_syntax_error
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,6,T0238,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,11,T0239,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,12,T0240,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,13,T0241,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,14,T0242,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,15,T0243,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+32,TOP-02-B03-P1,D32,TOP-02,Mistral,TOP-02-B03,True,11,T0250,cml_send_cli_command,technical_errors,cli_syntax_error
+32,TOP-02-B03-P1,D32,TOP-02,Mistral,TOP-02-B03,True,12,T0251,cml_send_cli_command,technical_errors,cli_syntax_error
+32,TOP-02-B03-P1,D32,TOP-02,Mistral,TOP-02-B03,True,13,T0252,cml_send_cli_command,technical_errors,cli_syntax_error
+32,TOP-02-B03-P1,D32,TOP-02,Mistral,TOP-02-B03,True,32,T0256,cml_send_cli_command,technical_errors,cli_syntax_error
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,7,T0351,cml_send_cli_command,technical_errors,cli_syntax_error
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,12,T0356,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,13,T0357,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,5,T0257,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,11,T0261,cml_send_cli_command,technical_errors,N/A
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,12,T0258,cml_send_cli_command,technical_errors,cli_syntax_error
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,26,T0270,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+35,TOP-02-B04-P1,D35,TOP-02,Mistral,TOP-02-B04,True,1,T0271,invalid,local_tool_rejections,N/A
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,11,T0279,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,12,T0280,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,13,T0281,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,14,T0282,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,46,T0286,cml_send_cli_command,mcp_request_timeouts,N/A
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,63,T0293,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,64,T0294,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,65,T0295,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,66,T0296,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,73,T0297,cml_send_cli_command,technical_errors,cli_syntax_error
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,74,T0299,cml_send_cli_command,technical_errors,cli_syntax_error
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,10,T0365,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,11,T0366,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,15,T0368,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,16,T0369,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,17,T0370,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,18,T0371,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,6,T0376,cml_send_cli_command,technical_errors,N/A
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,11,T0378,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,12,T0379,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,13,T0380,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,32,T0383,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,10,T0305,cml_send_cli_command,technical_errors,cli_syntax_error
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,11,T0304,cml_send_cli_command,technical_errors,cli_syntax_error
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,13,T0303,cml_send_cli_command,technical_errors,cli_syntax_error
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,19,T0311,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,20,T0312,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,21,T0313,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,11,T0318,cml_send_cli_command,technical_errors,cli_syntax_error
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,16,T0322,cml_send_cli_command,technical_errors,cli_syntax_error
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,21,T0327,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,6,T0514,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,7,T0515,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,8,T0516,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,9,T0517,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,10,T0518,cml_send_cli_command,technical_errors,N/A
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,61,T0529,cml_send_cli_command,mcp_request_timeouts,N/A
+41,TOP-02-B06-P3,D41,TOP-02,Mistral,TOP-02-B06,True,1,T0329,invalid,local_tool_rejections,N/A
+41,TOP-02-B06-P3,D41,TOP-02,Mistral,TOP-02-B06,True,2,T0330,invalid,local_tool_rejections,N/A
+41,TOP-02-B06-P3,D41,TOP-02,Mistral,TOP-02-B06,True,37,T0339,cml_get_captured_packet_overview,policy_denials,no capture started in this run on this link
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,4,T0543,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,5,T0544,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,6,T0545,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,7,T0546,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,18,T0549,cml_send_cli_command,mcp_request_timeouts,N/A
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,16,T0347,cml_send_cli_command,technical_errors,cli_syntax_error
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,17,T0345,cml_send_cli_command,technical_errors,cli_syntax_error
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,18,T0346,cml_send_cli_command,technical_errors,cli_syntax_error
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,21,T0349,cml_send_cli_command,technical_errors,cli_syntax_error
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,23,T0348,cml_send_cli_command,technical_errors,cli_syntax_error
+49,TOP-02-B07-P3,D49,TOP-02,Mistral,TOP-02-B07,True,24,T0391,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,20,T0562,cml_send_cli_command,mcp_request_timeouts,N/A
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,24,T0563,cml_send_cli_command,mcp_request_timeouts,N/A
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,28,T0564,cml_send_cli_command,mcp_request_timeouts,N/A
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,30,T0565,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,31,T0566,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,32,T0567,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,34,T0568,cml_send_cli_command,mcp_request_timeouts,N/A
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,35,T0571,cml_send_cli_command,technical_errors,cli_syntax_error
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,36,T0570,cml_send_cli_command,technical_errors,cli_syntax_error
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,37,T0569,cml_send_cli_command,technical_errors,cli_syntax_error
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,38,T0572,cml_send_cli_command,mcp_request_timeouts,N/A
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,39,T0573,cml_send_cli_command,mcp_request_timeouts,N/A
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,42,T0574,cml_send_cli_command,mcp_request_timeouts,N/A
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,43,T0575,cml_send_cli_command,mcp_request_timeouts,N/A
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,1,T0392,invalid,local_tool_rejections,N/A
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,28,T0402,cml_send_cli_command,technical_errors,cli_syntax_error
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,30,T0403,cml_send_cli_command,technical_errors,cli_syntax_error
+51,TOP-03-B01-P3,D51,TOP-03,Luna,TOP-03-B01,True,11,T0408,cml_send_cli_command,technical_errors,N/A
+51,TOP-03-B01-P3,D51,TOP-03,Luna,TOP-03-B01,True,12,T0407,cml_send_cli_command,technical_errors,N/A
+51,TOP-03-B01-P3,D51,TOP-03,Luna,TOP-03-B01,True,20,T0409,cml_send_cli_command,mcp_request_timeouts,N/A
+51,TOP-03-B01-P3,D51,TOP-03,Luna,TOP-03-B01,True,26,T0412,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+51,TOP-03-B01-P3,D51,TOP-03,Luna,TOP-03-B01,True,27,T0413,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+51,TOP-03-B01-P3,D51,TOP-03,Luna,TOP-03-B01,True,28,T0414,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+52,TOP-03-B02-P2,D52,TOP-03,Mistral,TOP-03-B02,False,3,T0415,invalid,local_tool_rejections,N/A
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,13,T0426,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,14,T0427,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,15,T0428,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,16,T0425,cml_send_cli_command,technical_errors,N/A
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,17,T0424,cml_send_cli_command,technical_errors,N/A
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,23,T0429,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,24,T0430,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,25,T0431,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,10,T0436,cml_send_cli_command,technical_errors,N/A
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,11,T0435,cml_send_cli_command,technical_errors,N/A
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,21,T0448,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,22,T0449,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,8,T0450,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,9,T0451,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,10,T0452,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,13,T0457,cml_send_cli_command,technical_errors,N/A
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,14,T0456,cml_send_cli_command,technical_errors,N/A
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,23,T0460,cml_send_cli_command,policy_denials,only the assigned lab is authorized
+58,TOP-03-B04-P2,D58,TOP-03,Mistral,TOP-03-B04,True,2,T0463,invalid,local_tool_rejections,N/A
+58,TOP-03-B04-P2,D58,TOP-03,Mistral,TOP-03-B04,True,14,T0466,cml_send_cli_command,technical_errors,cli_syntax_error
+58,TOP-03-B04-P2,D58,TOP-03,Mistral,TOP-03-B04,True,15,T0467,cml_send_cli_command,technical_errors,cli_syntax_error
+58,TOP-03-B04-P2,D58,TOP-03,Mistral,TOP-03-B04,True,26,T0470,cml_get_console_log,policy_denials,operation is not authorized in this campaign
+58,TOP-03-B04-P2,D58,TOP-03,Mistral,TOP-03-B04,True,27,T0471,cml_send_cli_command,technical_errors,cli_syntax_error
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,6,T0601,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,7,T0602,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,8,T0598,cml_send_cli_command,technical_errors,cli_syntax_error
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,9,T0600,cml_send_cli_command,technical_errors,cli_syntax_error
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,10,T0599,cml_send_cli_command,technical_errors,cli_syntax_error
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,25,T0479,cml_send_cli_command,mcp_request_timeouts,N/A
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,26,T0480,cml_send_cli_command,mcp_request_timeouts,N/A
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,39,T0486,cml_send_cli_command,technical_errors,cli_syntax_error
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,45,T0487,cml_send_cli_command,technical_errors,cli_syntax_error
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,53,T0488,cml_get_captured_packet_overview,policy_denials,capture is no longer the verified active capture of this run
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,54,T0489,cml_get_captured_packet_overview,policy_denials,capture is no longer the verified active capture of this run
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,55,T0490,cml_stop_packet_capture,policy_denials,capture is no longer the verified active capture of this run
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,56,T0491,cml_stop_packet_capture,policy_denials,capture is no longer the verified active capture of this run
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,57,T0492,cml_stop_packet_capture,policy_denials,capture is no longer the verified active capture of this run
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,61,T0493,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,63,T0494,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,64,T0495,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,3,T0496,invalid,local_tool_rejections,N/A
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,18,T0500,cml_send_cli_command,technical_errors,cli_syntax_error
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,19,T0501,cml_send_cli_command,technical_errors,cli_syntax_error
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,22,T0502,cml_send_cli_command,technical_errors,cli_syntax_error
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,3,T0579,cml_send_cli_command,technical_errors,N/A
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,4,T0580,cml_send_cli_command,technical_errors,N/A
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,13,T0584,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,14,T0585,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,15,T0586,cml_send_cli_command,policy_denials,CLI request is outside the diagnostic policy
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,9,T0611,cml_send_cli_command,technical_errors,cli_syntax_error
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,10,T0613,cml_send_cli_command,technical_errors,cli_syntax_error
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,11,T0612,cml_send_cli_command,technical_errors,cli_syntax_error
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,1,T0587,invalid,local_tool_rejections,N/A
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,10,T0589,cml_send_cli_command,technical_errors,cli_syntax_error
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,11,T0591,cml_send_cli_command,technical_errors,cli_syntax_error
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,12,T0590,cml_send_cli_command,technical_errors,cli_syntax_error
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,23,T0594,cml_get_captured_packet_overview,policy_denials,no capture started in this run on this link
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,27,T0595,cml_stop_packet_capture,policy_denials,no capture started in this run on this link
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,37,T0597,cml_start_packet_capture,policy_denials,a capture is already active on this link

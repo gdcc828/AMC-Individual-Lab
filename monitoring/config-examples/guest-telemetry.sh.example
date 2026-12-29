@@ -1,0 +1,19 @@
+#!/bin/sh
+# Reconstruction example for a forced SSH command. Set role at installation.
+set -eu
+role=REPLACE_ROLE
+case "$role:${SSH_ORIGINAL_COMMAND:-}" in
+  desktop:sender) log=/tmp/amc-v2-iperf-tx.jsonl ;;
+  sipc:receiver) log=/tmp/amc-v2-iperf-rx.jsonl ;;
+  sipc:capture)
+    command -v tshark >/dev/null
+    printf '%s\n' SOURCE_READY
+    exec tshark -i eth1 -n -l -Y '(ip.src == 10.10.10.10 && ip.dst == 10.10.30.10 && rtp.p_type == 0) || (ip.src == 10.10.30.10 && ip.dst == 10.10.10.10 && rtcp)' \
+      -T fields -E occurrence=a -e frame.time_epoch -e ip.src -e ip.dst -e udp.srcport -e udp.dstport \
+      -e rtp.p_type -e rtp.ssrc -e rtp.seq -e rtp.timestamp -e rtcp.pt -e rtcp.rc \
+      -e rtcp.ssrc.identifier -e rtcp.ssrc.fraction -e rtcp.ssrc.cum_nr -e rtcp.ssrc.jitter ;;
+  *) exit 64 ;;
+esac
+command -v tail >/dev/null
+printf '%s\n' SOURCE_READY
+exec tail -n +1 -F "$log"

@@ -1,0 +1,302 @@
+# Final Diagnostic Report
+
+## 1. Diagnostic conclusion
+
+**The record demonstrates clear, temporary multimedia service degradation on the forward A-to-C path.** The degradation began immediately after the high-rate UDP test was introduced, continued well after that transmitter stopped, included a later burst of RTP loss, and ultimately resolved before the call ended.
+
+The evidence is most consistent with **oversubscription of the 125 kbit/s conditioned WAN followed by prolonged queueing and eventual packet loss**. The queue then drained slowly, producing an abnormal RTP catch-up phase. Normal RTP arrival rate and near-baseline jitter returned by approximately **151 s**, about **76 s after the UDP transmitter stopped** and about **44 s before hangup**. The 75 recorded RTP losses are cumulative and therefore remain visible, but interval loss returned to zero.
+
+---
+
+## 2. Scope and measurement basis
+
+- Record duration: approximately **195 s**.
+- Path: caller/PBX A → RA → conditioned WAN → RC → receiver C.
+- RTP under observation: forward A-to-C.
+- Codec: verified **PCMU/PT0, 8 kHz**, with **20 ms packetization**, implying a nominal **50 RTP packets/s**.
+- Configured conditioned-link capacity: **125 kbit/s**. This is an operational setting read before and after the record, not measured achieved throughput.
+- WAN rates are interface-octet rates over trailing **15 s** windows, evaluated every **3 s**, and include protocol overhead and unrelated traffic.
+- RTP/RTCP samples are approximately every **3 s**. RTCP reports may be held and repeated.
+- The UDP test used **300-byte datagrams** and is a separate stream from RTP.
+- All monitored sources and scrapes remained available. No telemetry input gaps were reported.
+
+Times below are relative to record start. Event timing is limited by scrape cadence and stated clock errors.
+
+---
+
+# 3. Observations
+
+## 3.1 Call establishment and healthy baseline
+
+The call was answered at approximately **15.33 s**. The first RTP rate observation was at **16.09 s**. PBX state then remained stable at:
+
+- **1 active call**
+- **2 up channels**
+
+Before the UDP load, from approximately **16.09 to 43.09 s**, forward RTP was healthy:
+
+- RTP arrival rate stayed close to the expected **50 packets/s**, generally about **49.9–50.03 packets/s**.
+- RTP jitter was low, approximately **0.94–2.13 ms**.
+- RTCP jitter was approximately **0–1.75 ms**.
+- RTP gap count: **0**
+- Reordered packets: **0**
+- RTCP interval loss: **0%**
+- RTCP cumulative lost packets: **0**
+
+Once the call traffic had stabilized, forward WAN rates were approximately **85–87 kbit/s** at both the pre-link RA output and post-link RC input. For example:
+
+- At **35.02 s**: RA output **85.99 kbit/s**, RC input **86.09 kbit/s**
+- At **41.02 s**: RA output **86.31 kbit/s**, RC input **85.81 kbit/s**
+- At **44.02 s**: RA output **86.58 kbit/s**, RC input **86.63 kbit/s**
+
+These are interface measurements including overhead, not codec payload rates.
+
+## 3.2 UDP load introduction and immediate RTP impairment
+
+The UDP transmitter started at approximately **45.36 s ±0.57 s**. The receiver started at approximately **45.90 s ±0.55 s**.
+
+The UDP transmitter sent for **30.000877 s**, ending at approximately **75.36 s**, with:
+
+- **1,251 datagrams**
+- **375,300 bytes**
+- Average native payload rate: **100.08 kbit/s**
+- Individual intervals were consistently near **100 kbit/s**
+
+This load was added to a forward path already carrying roughly **86 kbit/s** of interface traffic. The approximate combined pre-link demand was therefore well above the **125 kbit/s** configured capacity.
+
+RTP impairment appeared in the first scrape after load introduction:
+
+- At **43.09 s**, before UDP: RTP **50.03 packets/s**, jitter **1.68 ms**
+- At **46.09 s**, after UDP start: RTP fell to **47.74 packets/s**, jitter rose to **10.38 ms**
+- At **49.09 s**: RTP fell further to **29.80 packets/s**, jitter reached **15.72 ms**
+
+Thus the observable onset lies between the **43.09 s** healthy sample and the **46.09 s** impaired sample, temporally aligned with the UDP start.
+
+## 3.3 Sustained capacity pressure and queueing
+
+From approximately **49 to 91 s**, RTP generally arrived at only about **29–30 packets/s**, rather than the expected 50 packets/s. Representative values include:
+
+- **52.09 s:** 29.79 packets/s, **15.30 ms** RTP jitter
+- **64.09 s:** 29.73 packets/s, **15.50 ms**
+- **73.09 s:** 29.46 packets/s, **15.76 ms**
+- **82.09 s:** 29.34 packets/s, **16.02 ms**
+- **88.09 s:** 29.48 packets/s, **17.68 ms**
+- **91.09 s:** 30.08 packets/s, **12.55 ms**
+
+RTCP jitter similarly rose to approximately **15–17 ms**. No RTP gaps or RTCP loss were reported during most of this interval, indicating that packets were initially being delayed or released unevenly rather than immediately recorded as lost.
+
+The WAN measurements show a marked pre-link/post-link divergence:
+
+- RA output, before the conditioned link, rose as high as approximately **200–201.5 kbit/s**.
+- RC input, after the conditioned link, plateaued around **118–119 kbit/s**.
+
+Examples:
+
+- **62.02 s:** RA output **200.53 kbit/s**, RC input **118.83 kbit/s**
+- **68.02 s:** RA output **201.50 kbit/s**, RC input **118.84 kbit/s**
+- **74.02 s:** RA output **201.38 kbit/s**, RC input **118.86 kbit/s**
+
+These trailing-window rates should not be treated as instantaneous values or as a direct measurement of the configured capacity. Nevertheless, their sustained divergence is consistent with offered traffic exceeding the conditioned link’s deliverable rate.
+
+The reverse direction did not show a comparable surge. RA input and RC output remained mostly around the pre-existing **85–88 kbit/s** range, supporting a forward-path-specific event.
+
+## 3.4 UDP receiver results and prolonged tail
+
+Although UDP transmission ended at approximately **75.36 s**, UDP reception continued until approximately **94.40 s**, nearly **19 s later**.
+
+The receiver summary was:
+
+- Highest included sequence: **1,251**
+- Received bytes: **360,300 bytes**, corresponding to **1,201** 300-byte datagrams
+- Reported lost datagrams: **50**
+- Calculated loss: **3.9968%**
+- Native UDP jitter: **5.18 ms**
+- Average receive payload rate over the extended receive period: **59.42 kbit/s**
+- Terminal sequence difference \(N-H\): **0**
+
+The long receive tail, reduced receive rate relative to the **100.08 kbit/s** transmit rate, and 50 missing positions are consistent with substantial buffering plus some loss. The application logs cannot independently distinguish all wire-level causes such as late arrivals, duplicates, or capture behavior.
+
+## 3.5 RTP loss event and catch-up phase
+
+The first recorded RTP gaps appeared late, around the end of UDP reception:
+
+- **94.09 s:** gaps increased from 0 to **41**
+- **97.09 s:** gaps increased to **75**
+- Thereafter the gap counter remained at **75**
+
+RTCP corroborated a finite loss episode:
+
+- **94.09 s:** interval loss **19.14%**, cumulative lost **35**
+- **100.09 s:** interval loss **12.5%**, cumulative lost **75**
+- **103.09 s onward:** interval loss returned to **0%**, while cumulative loss remained **75**
+
+RTCP reports can be repeated or delayed, so these timestamps indicate the reporting interval rather than exact loss times. Still, RTP capture gaps and RTCP loss independently show a real loss episode.
+
+At the same time, RTP arrival rate rose well above the nominal source rate:
+
+- **97.09 s:** **67.77 packets/s**
+- **100.09 s:** **68.18 packets/s**
+- Most samples through **148.09 s:** approximately **64–68 packets/s**
+
+The source codec and packetization had not changed. This elevated receiver arrival rate is therefore consistent with previously queued RTP packets being delivered along with newer traffic. No packet reordering was recorded.
+
+Post-link RC input remained close to **117–119 kbit/s** during much of this catch-up period, even after the UDP receiver had stopped, which further supports continued queue drainage. Because the WAN rates use trailing 15 s windows, transitions are necessarily smeared.
+
+## 3.6 Recovery
+
+At **148.09 s**, RTP was still arriving abnormally fast at **67.44 packets/s**, although jitter had declined to **3.87 ms**.
+
+By **151.09 s**, RTP returned to its expected behavior:
+
+- RTP rate: **50.03 packets/s**
+- RTP jitter: **2.08 ms**
+- RTCP jitter: **1.5 ms**
+- RTCP interval loss: **0%**
+
+From approximately **151 s through the final RTP observation at 193.09 s**:
+
+- RTP remained near **50 packets/s**
+- RTP jitter was generally about **0.62–3.64 ms**
+- RTCP interval loss remained **0%**
+- No new gaps or reordering appeared
+
+WAN rates also declined toward the earlier baseline. Because they are trailing 15 s averages, RC input reduced gradually—from **114.04 kbit/s at 152.02 s** to approximately **85.88 kbit/s at 164.02 s**.
+
+The call remained active until hangup at approximately **195.11 s**. Therefore, recovery was observable through the end of the call rather than merely inferred.
+
+---
+
+# 4. Inferred causes and mechanisms
+
+## 4.1 Primary supported mechanism: forward-link oversubscription
+
+The strongest explanation is oversubscription at or near the conditioned forward WAN:
+
+1. Baseline forward interface traffic was approximately **86 kbit/s**.
+2. The UDP transmitter added approximately **100 kbit/s** of payload.
+3. The resulting pre-link rate reached approximately **200 kbit/s**, clearly above the **125 kbit/s** configured capacity.
+4. Post-link throughput plateaued near **118–119 kbit/s**.
+5. RTP arrival rate fell from about **50 to 29–30 packets/s**, while jitter rose from roughly **1–2 ms to 15–18 ms**.
+6. UDP reception continued about **19 s** after transmission stopped.
+7. RTP subsequently arrived at approximately **64–68 packets/s** for an extended catch-up phase.
+8. A finite RTP loss event accumulated **75 packets** before interval loss returned to zero.
+
+Together, these are characteristic of a rate-limited path with a large queue: traffic first experiences delay and variable release, the queue remains occupied after the offered load ends, some packets are eventually dropped, and delayed traffic is then drained faster than its original generation rate.
+
+## 4.2 Likely queue behavior and VoIP implications
+
+The sustained delay followed by catch-up indicates significant buffering, often described operationally as bufferbloat. Exact RTP one-way delay was not measured, so the amount of voice delay cannot be quantified directly. However, the UDP tail and extended abnormal RTP arrival pattern show that the path retained traffic for much longer than an ordinary VoIP playout buffer could reasonably conceal.
+
+For VoIP, the likely effects are:
+
+- Increased conversational delay while the queue is occupied
+- Irregular packet delivery and jitter-buffer stress
+- Packets arriving too late for playout even if they are visible in the receiver capture
+- Audible dropouts or clipping during the 75-packet loss episode
+- A possible period of choppy or accelerated catch-up at the network receiver, although actual endpoint playout behavior was not observed
+
+A larger endpoint jitter buffer alone would not be an adequate remedy for queueing of this duration; it would also increase conversational latency.
+
+## 4.3 Meaning of zero interface discards
+
+RA and RC interface discard counters remained at **zero** throughout. This does not disprove loss or congestion because:
+
+- The conditioned queue may be a separate element not represented by those interface counters.
+- Drops can occur in another queue or processing stage.
+- Interface counters do not identify an individual queue or traffic class.
+- RTP capture and RTCP independently recorded packet loss despite zero interface discards.
+
+The precise drop location therefore remains unknown.
+
+## 4.4 Plausible alternatives
+
+Less likely alternatives include host scheduling, receiver capture behavior, or a rate-conditioning algorithm that bunches packets independently of ordinary router queueing. These could contribute to the observed arrival pattern. However, they do not explain the evidence as completely as oversubscription because the media changes coincide with the UDP load, the pre/post-link rates diverge at the configured bottleneck, and both UDP and RTP exhibit delayed delivery and loss.
+
+A codec or source-rate change is not supported: RTP headers and timestamp increments verified PCMU with 20 ms packetization, and the stream returned to 50 packets/s without a call restart.
+
+---
+
+# 5. Phase summary
+
+1. **Pre-call/establishment, 0–16 s:** Monitoring healthy; call answered at 15.33 s.
+2. **Healthy RTP baseline, approximately 16–43 s:** About 50 packets/s, 0 gaps, 0 loss, roughly 1–2 ms RTP jitter.
+3. **Load onset, approximately 45–49 s:** UDP starts; RTP jitter rises above 10 ms and arrival rate falls.
+4. **Sustained congestion, approximately 49–91 s:** RTP near 29–30 packets/s, jitter roughly 15–18 ms; pre-link offered rate around 200 kbit/s while post-link is near 119 kbit/s.
+5. **UDP transmitter stopped but queue persisted, approximately 75–94 s:** UDP continues arriving for about 19 s.
+6. **Loss and queue-drain transition, approximately 94–100 s:** RTP gaps rise to 75; RTCP reports 19.14% and then 12.5% interval loss.
+7. **RTP catch-up, approximately 97–148 s:** RTP arrives at roughly 64–68 packets/s; no new loss after the finite event.
+8. **Recovered service, by approximately 151 s through hangup:** RTP returns to about 50 packets/s with low jitter and no further interval loss.
+
+The overall observed impairment lasted from no later than **46.09 s** until somewhere between **148.09 and 151.09 s**, approximately **102–105 s**, subject to sampling cadence.
+
+---
+
+# 6. Recommendations
+
+## 6.1 Protect RTP at the forward WAN ingress
+
+Implement a correctly classified low-latency or strict-priority class for RTP on **RA’s egress toward the conditioned WAN**, before traffic enters the 125 kbit/s bottleneck.
+
+- Classify the actual RTP flow using appropriate signaling-derived ports or trusted markings; do not prioritize all UDP.
+- Reserve enough bandwidth for the measured voice traffic plus encapsulation overhead. The observed baseline forward interface load for the call was approximately **86–87 kbit/s**.
+- Apply a priority policer or admission limit so misclassified or excessive priority traffic cannot starve other classes.
+
+This should preserve the nominal 50 packets/s RTP flow when best-effort UDP is introduced. The trade-off is that lower-priority traffic will experience greater delay or loss under overload.
+
+If voice can also traverse the reverse direction, equivalent treatment should be applied at **RC’s WAN-facing egress** for that direction, although this record only demonstrates forward RTP degradation.
+
+## 6.2 Shape traffic before the conditioned bottleneck
+
+Shape aggregate forward traffic at RA to a rate the WAN can actually sustain, rather than allowing approximately 200 kbit/s to enter a 125 kbit/s conditioned path.
+
+Because the observed post-link plateau was around **118–119 kbit/s** and measurements include overhead, the exact shaper rate should be established by controlled validation rather than copied directly from one sample. The shaper should:
+
+- Place RTP in a low-latency queue
+- Limit the UDP test or other best-effort traffic to residual capacity
+- Use a bounded queue and, where available, active queue management for best-effort traffic
+
+The trade-off is lower throughput and potentially earlier dropping for non-priority traffic, but this is preferable to allowing a very large shared queue to impose prolonged delay on voice.
+
+## 6.3 Capacity or admission control
+
+If the approximately **100 kbit/s UDP application** must run concurrently with this PCMU call without restriction, the **125 kbit/s link is insufficient** for the observed combined load. Either:
+
+- Increase WAN capacity with suitable headroom for framing, signaling, and traffic variability; or
+- Apply admission control so the high-rate application is limited or deferred while the call is active.
+
+A precise required upgraded capacity cannot be derived from this record alone because interface rates include overhead and other traffic.
+
+A lower-bit-rate voice codec could reduce demand if supported end-to-end, but it is secondary to fixing queue treatment. Codec changes can introduce transcoding, quality, interoperability, or processing-delay trade-offs. Increasing packetization would reduce header overhead but would also increase packetization delay and make each lost packet affect more audio.
+
+## 6.4 Verification
+
+Repeat the same controlled load after changes and verify all of the following:
+
+- RTP remains near **50 packets/s**
+- RTP and RTCP jitter remain close to the pre-load baseline, approximately **1–2 ms**, rather than rising to 15–18 ms
+- RTP gap and RTCP cumulative-loss counters do not increment
+- RTCP interval loss remains **0%**
+- No prolonged RTP catch-up above 50 packets/s occurs
+- Post-link traffic does not remain pinned at capacity long after UDP transmission ends
+- UDP traffic is either constrained to residual capacity or deliberately dropped without impairing RTP
+- Queue-depth and class-specific drop counters confirm where congestion is handled
+
+Verification should also include endpoint playout statistics or an actual synchronized one-way-delay measurement, neither of which was present here.
+
+---
+
+# 7. Remaining uncertainty
+
+The diagnosis of temporary forward multimedia degradation is well supported, but the following cannot be determined from this record:
+
+- Exact one-way RTP delay or maximum queueing delay
+- Actual endpoint playout behavior and the precise audible impairment
+- The exact device or queue where the 75 RTP packets and 50 UDP datagrams were lost
+- Whether any packets arrived too late for playout but were still counted by the capture
+- The behavior of a reverse RTP stream, because only forward RTP was sampled
+- Class-specific queue occupancy, drop reasons, or scheduling policy
+- Whether non-test background traffic contributed to the interface totals
+
+The most useful missing observations would be synchronized packet captures on both sides of the conditioned link, conditioned-element queue/drop counters, per-class QoS statistics, and receiver playout/late-discard metrics.
+
+**Final assessment:** confirmed, load-correlated multimedia service degradation caused most plausibly by forward WAN oversubscription and excessive queueing. The active impairment and interval loss resolved before hangup, but the cumulative 75-packet RTP loss represents an irreversible quality impact during the event.

@@ -1,0 +1,42 @@
+{
+  "case": "60",
+  "original_issues": [],
+  "N": 751,
+  "H": 751,
+  "L": 0,
+  "R": 751,
+  "T": 0,
+  "terminal": [],
+  "tx_rx_native_pct": [
+    0,
+    0
+  ],
+  "checks": {
+    "other_gates": true,
+    "tx_sequence": true,
+    "tx_intervals": true,
+    "tx_unit": true,
+    "tx_order": true,
+    "rx_sequence": true,
+    "rx_intervals": true,
+    "rx_unit": true,
+    "rx_order": true,
+    "integers": true,
+    "limits": true,
+    "tx_bytes": true,
+    "rx_bytes": true,
+    "received_matches": true,
+    "pct_rendering": true
+  },
+  "aggregate_consistent": true,
+  "exceptions": [],
+  "native_ledger": "consistent",
+  "out_of_order_native": {
+    "tx": 0,
+    "rx": 0
+  },
+  "duplicates_independent": null,
+  "late_arrivals_independent": null,
+  "terminal_disposition": "no terminal positions",
+  "limits": "Application totals only. No independent wire observation of duplicates, order, late arrivals or terminal disposition."
+}

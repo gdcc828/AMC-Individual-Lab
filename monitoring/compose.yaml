@@ -1,0 +1,58 @@
+services:
+  snmp-exporter:
+    image: quay.io/prometheus/snmp-exporter:v0.30.0@sha256:a6efdb865978a30518606c6121b21df3f5a552ef462359557079aad1bb914468
+    network_mode: host
+    user: "${AMC_UID:?set AMC_UID}:${AMC_GID:?set AMC_GID}"
+    command:
+      - --web.listen-address=127.0.0.1:19116
+      - --config.file=/etc/snmp_exporter/snmp.yml
+      - --config.file=/run/amc/snmp-auth.yml
+    volumes:
+      - ${HOME}/.config/amc-voip-qos-v2/snmp-auth.yml:/run/amc/snmp-auth.yml:ro
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
+    network_mode: host
+    command:
+      - --web.listen-address=127.0.0.1:19090
+      - --config.file=/etc/prometheus/pilot/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/pilot/prometheus.yml:ro
+      - ./wan.rules.yml:/etc/prometheus/pilot/wan.rules.yml:ro
+      - ${HOME}/.config/amc-voip-qos-v2/snmp-targets.json:/etc/prometheus/pilot/snmp-targets.json:ro
+      - pilot_tsdb:/prometheus
+    restart: unless-stopped
+  asterisk-exporter:
+    image: ghcr.io/erenozgu/asterisk-exporter:v0.1.0@sha256:1e3015246b1f07d45b2239fcfffaaac699337a0d1422ab845de70e9a96a706b8
+    network_mode: host
+    user: "${AMC_UID:?set AMC_UID}:${AMC_GID:?set AMC_GID}"
+    command:
+      - -ami.address=${AMC_PBX_HOST:?set AMC_PBX_HOST}:5038
+      - -ami.username=${AMC_AMI_USER:?set AMC_AMI_USER}
+      - -ami.secret-file=/run/amc/ami.secret
+      - -ami.timeout=1500ms
+      - -collect.pjsip=false
+      - -collect.confbridge=false
+      - -web.listen-address=127.0.0.1:19650
+    volumes:
+      - ${HOME}/.config/amc-voip-qos-v2/ami.secret:/run/amc/ami.secret:ro
+    restart: unless-stopped
+  grafana:
+    image: grafana/grafana:12.3.6@sha256:ee4573c0ff6b558d1690c2f453b440183df32392d9619e6216c504795e4458e8
+    network_mode: host
+    environment:
+      GF_SERVER_HTTP_ADDR: 127.0.0.1
+      GF_SERVER_HTTP_PORT: "13000"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./grafana-datasource.yml:/etc/grafana/provisioning/datasources/pilot.yml:ro
+      - ./grafana-provider.yml:/etc/grafana/provisioning/dashboards/pilot.yml:ro
+      - ./grafana-dashboard.json:/etc/grafana/pilot/dashboard.json:ro
+      - pilot_grafana:/var/lib/grafana
+    restart: unless-stopped
+volumes:
+  pilot_tsdb:
+  pilot_grafana:

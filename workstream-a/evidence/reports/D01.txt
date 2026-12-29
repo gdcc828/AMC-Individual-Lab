@@ -1,0 +1,398 @@
+# TOP-01 Network Troubleshooting Report
+
+## Executive Summary
+
+The lab has a confirmed routing-control-plane failure. All five nodes are booted, all four topology links are started, and the physical interfaces are operational. However, no OSPF adjacencies form between R1-R2 or R2-R3, so routers have no learned routes to remote LANs.
+
+The primary confirmed causes are:
+
+1. R1 and R2 use different OSPF process IDs and do not share compatible area configuration on their transit link.
+2. R1 Ethernet0/1 is passive, which is appropriate for its LAN, but R1's OSPF network statement only covers the LAN while its transit interface uses interface-level OSPF configuration. This creates an inconsistent design that should be standardized.
+3. R2 Ethernet0/1 uses a 20-second OSPF hello interval, while R1 uses the default 10-second interval.
+4. R2 and R3 use incompatible OSPF area assignments on their shared link: R2 Ethernet0/2 is in area 1, while R3 Ethernet0/1 is in area 0.
+5. R3 Ethernet0/1 is passive, preventing adjacency with R2.
+
+The result is loss of IPv4 and IPv6 dynamic routing between the three router domains. Directly connected communication works.
+
+## Topology and Operational State
+
+| Device | Relevant interfaces | State |
+|---|---|---|
+| R1 | E0/1 `192.168.1.1/24`, E0/2 `192.0.2.1/30` | Booted |
+| R2 | E0/1 `192.0.2.2/30`, E0/2 `203.0.113.1/30` | Booted |
+| R3 | E0/1 `203.0.113.2/30`, E0/2 `172.16.1.1/24` | Booted |
+| SW1 | E0/0 connected to R1 | Booted |
+| SW2 | E0/0 connected to R3 | Booted |
+
+All four CML links were reported as `STARTED`:
+
+- R1 E0/2 to R2 E0/1
+- R2 E0/2 to R3 E0/1
+- R1 E0/1 to SW1 E0/0
+- R3 E0/2 to SW2 E0/0
+
+All connected router and switch interfaces reported `up/up` or `connected`.
+
+## Confirmed Faults
+
+### Fault 1: No OSPF adjacency between R1 and R2
+
+**Affected interfaces**
+
+- R1 Ethernet0/2: `192.0.2.1/30`
+- R2 Ethernet0/1: `192.0.2.2/30`
+
+**Evidence**
+
+R1:
+
+```text
+show ip ospf neighbor
+<no output>
+```
+
+R2:
+
+```text
+show ip ospf neighbor
+<no output>
+```
+
+R1 OSPF configuration:
+
+```text
+router ospf 1
+ passive-interface Ethernet0/1
+ network 192.168.1.0 0.0.0.255 area 0
+```
+
+```text
+interface Ethernet0/2
+ ip address 192.0.2.1 255.255.255.252
+ ip ospf 1 area 0
+```
+
+R2 OSPF configuration:
+
+```text
+router ospf 2
+ network 192.0.2.0 0.0.0.3 area 0
+ network 203.0.113.0 0.0.0.3 area 1
+```
+
+```text
+interface Ethernet0/1
+ ip address 192.0.2.2 255.255.255.252
+ ip ospf hello-interval 20
+```
+
+R1's OSPF interface output shows default hello timing:
+
+```text
+Hello 10, Dead 40
+```
+
+R2's OSPF interface output shows:
+
+```text
+Hello 20, Dead 80
+```
+
+The directly connected IP path itself is healthy:
+
+```text
+R1 ping 192.0.2.2
+Success rate is 100 percent (5/5)
+```
+
+```text
+R2 ping 192.0.2.1
+Success rate is 100 percent (5/5)
+```
+
+Therefore, the absence of adjacency is not caused by a physical link failure or an IPv4 addressing failure. The confirmed control-plane incompatibility is the OSPF hello/dead timer mismatch. R2 also uses a different OSPF process ID, although process IDs are locally significant and are not by themselves a fault.
+
+**Service impact**
+
+- R1 does not learn R2's `203.0.113.0/30` or R3's `172.16.1.0/24`.
+- R2 does not learn R1's `192.168.1.0/24`.
+- Traffic between the R1-side and R2/R3-side networks fails.
+- R1-to-R3 reachability failed:
+
+```text
+R1 ping 203.0.113.1
+Success rate is 0 percent (0/5)
+```
+
+- R3-to-R1 reachability failed:
+
+```text
+R3 ping 192.168.1.1
+Success rate is 0 percent (0/5)
+```
+
+**Recommended corrective action**
+
+Standardize the OSPF configuration on the R1-R2 transit link:
+
+- Use the same OSPF area on both ends, currently area 0.
+- Use matching hello and dead timers, preferably the default 10/40 on both ends.
+- Explicitly enable the transit interfaces under the intended OSPF process.
+- Keep the R1 LAN-facing interface passive unless hosts on that LAN are expected to form OSPF adjacencies.
+
+The OSPF process number does not need to match, but using a consistent process number across the lab would reduce operational ambiguity.
+
+---
+
+### Fault 2: No OSPF adjacency between R2 and R3
+
+**Affected interfaces**
+
+- R2 Ethernet0/2: `203.0.113.1/30`
+- R3 Ethernet0/1: `203.0.113.2/30`
+
+**Evidence**
+
+R2:
+
+```text
+show ip ospf neighbor
+<no output>
+```
+
+R3:
+
+```text
+show ip ospf neighbor
+<no output>
+```
+
+R2 reports its interface in area 1:
+
+```text
+Ethernet0/2 is up, line protocol is up
+Internet Address 203.0.113.1/30, Area 1
+Hello 10, Dead 40
+```
+
+R3 reports its shared interface in area 0:
+
+```text
+Ethernet0/1 is up, line protocol is up
+Internet Address 203.0.113.2/30, Area 0
+No Hellos (Passive interface)
+```
+
+R3's configuration explicitly makes the transit interface passive:
+
+```text
+router ospf 1
+ passive-interface Ethernet0/1
+ network 0.0.0.0 255.255.255.255 area 0
+```
+
+The link and addressing are healthy:
+
+```text
+R2 ping 203.0.113.2
+Success rate is 100 percent (5/5)
+```
+
+```text
+R3 ping 203.0.113.1
+Success rate is 100 percent (5/5)
+```
+
+R2's OSPF database contains only its own router ID:
+
+```text
+Router Link States (Area 0)
+203.0.113.1 ... Link count 1
+
+Router Link States (Area 1)
+203.0.113.1 ... Link count 1
+```
+
+This confirms that R2 has not learned R3's router LSA.
+
+**Root cause**
+
+The adjacency cannot form because:
+
+- R2 places the link in area 1.
+- R3 places the link in area 0.
+- R3 suppresses OSPF hellos on the link with `passive-interface Ethernet0/1`.
+
+The area mismatch and passive-interface setting are independently sufficient to prevent adjacency.
+
+**Service impact**
+
+- R2 does not learn R3's `172.16.1.0/24` LAN.
+- R3 does not learn R1's `192.168.1.0/24` or R2's `192.0.2.0/30` through OSPF.
+- R2-to-R3 local transit communication works, but routed access beyond the directly connected link is unavailable.
+
+Evidence:
+
+```text
+R2 ping 172.16.1.1
+Success rate is 0 percent (0/5)
+```
+
+R3 has no route to R1's LAN:
+
+```text
+show ip cef 192.168.1.1
+0.0.0.0/0
+  no route
+```
+
+**Recommended corrective action**
+
+- Select the intended area for the R2-R3 transit link.
+- Configure both ends of the link in that same area.
+- Remove passive-interface from R3 Ethernet0/1.
+- Ensure R2 Ethernet0/2 is active for OSPF.
+- Use a consistent OSPF process design across R2 and R3.
+- Preserve passive status on R3's LAN-facing Ethernet0/2 if it is intended to be a host LAN.
+
+If the intended design is a backbone topology, the simplest correction is to place both R2 Ethernet0/2 and R3 Ethernet0/1 in area 0 and make both transit interfaces non-passive.
+
+## Layer 1 and Layer 2 Findings
+
+No physical or switching fault was confirmed.
+
+### Evidence
+
+All router transit interfaces reported `up/up`.
+
+Switch ports reported connected:
+
+```text
+SW1 Et0/0 connected
+SW2 Et0/0 connected
+```
+
+Both switches showed VLAN 1 active on all ports:
+
+```text
+VLAN 1 default active
+```
+
+Spanning tree was forwarding on all switch ports:
+
+```text
+Et0/0 Desg FWD
+Et0/1 Desg FWD
+Et0/2 Desg FWD
+Et0/3 Desg FWD
+```
+
+Interface error counters showed zero CRC, input errors, output errors, collisions, and drops on the examined ports.
+
+Directly connected ARP and ping tests succeeded:
+
+- R1 to R2 IPv4: 100%
+- R2 to R3 IPv4: 100%
+- R1 to R2 IPv6: 100%
+- R2 to R3 IPv6: 100%
+- R1 to SW1-connected LAN interface: local connectivity confirmed
+- R3 to SW2-connected LAN interface: local connectivity confirmed
+
+The switches learned the expected router MAC addresses on their connected ports.
+
+## IPv6 Findings
+
+IPv6 addressing is present and directly connected IPv6 reachability works:
+
+```text
+R1 ping 2000:2::2
+Success rate is 100 percent (5/5)
+```
+
+```text
+R2 ping 2000:3::2
+Success rate is 100 percent (5/5)
+```
+
+However, no IPv6 OSPF neighbors or learned IPv6 routes were present:
+
+```text
+show ipv6 ospf neighbor
+<no output>
+```
+
+The IPv6 routing tables contained only connected and local routes. This is consistent with the same broader control-plane problem: there is no configured or functioning IPv6 dynamic routing process carrying routes beyond the directly connected links.
+
+Whether this is a fault depends on the intended lab design. If IPv6 end-to-end routing is required, an IPv6 routing protocol such as OSPFv3 must be configured and validated. The investigation did not modify configuration, so the intended IPv6 routing requirement cannot be confirmed from operational state alone.
+
+## Recommended Verification After Corrections
+
+After applying the proposed repairs:
+
+1. Verify interface state:
+   ```text
+   show ip interface brief
+   show interfaces Ethernet0/1
+   show interfaces Ethernet0/2
+   ```
+   Confirm all intended links remain `up/up` and counters remain clean.
+
+2. Verify OSPF neighbors:
+   ```text
+   show ip ospf neighbor
+   ```
+   Expected:
+   - R1 has an adjacency with R2.
+   - R2 has adjacencies with R1 and R3.
+   - R3 has an adjacency with R2.
+   - States should be `FULL`.
+
+3. Verify matching OSPF parameters:
+   ```text
+   show ip ospf interface Ethernet0/1
+   show ip ospf interface Ethernet0/2
+   ```
+   Confirm matching area, hello interval, dead interval, network type, and non-passive status on transit links.
+
+4. Verify learned IPv4 routes:
+   ```text
+   show ip route ospf
+   ```
+   Expected:
+   - R1 learns `203.0.113.0/30` and `172.16.1.0/24`.
+   - R2 learns `192.168.1.0/24` and `172.16.1.0/24`.
+   - R3 learns `192.0.2.0/30` and `192.168.1.0/24`.
+
+5. Test end-to-end IPv4 reachability:
+   ```text
+   R1# ping 172.16.1.1
+   R3# ping 192.168.1.1
+   ```
+   Use finite packet counts, for example `repeat 5`.
+
+6. If IPv6 routing is required, verify the selected IPv6 routing protocol:
+   ```text
+   show ipv6 route
+   show ipv6 ospf neighbor
+   ```
+   Then test:
+   ```text
+   ping 2000:4::1
+   ping 2000:1::1
+   ```
+
+7. Verify switching after routing converges:
+   ```text
+   show mac address-table dynamic
+   show spanning-tree
+   show interfaces counters errors
+   ```
+
+## Remaining Hypotheses and Uncertainties
+
+- The intended OSPF area design is not explicitly documented. Area 0 for all three router transit links is a likely intended design, but this is an assumption.
+- The differing OSPF process IDs are not themselves a protocol fault because process IDs are locally significant. They are reported as a configuration inconsistency, not as the root cause.
+- The R1 LAN and R3 LAN have no attached host nodes in the topology. Their switch ports are operational, but end-host service availability cannot be tested.
+- IPv6 has addressing on all router interfaces, but no IPv6 dynamic routing process was found. It is not possible to determine whether that is an intentional incomplete configuration or an additional fault without the lab's design requirements.
+- The occasional first-packet loss in some ping tests was transient and not treated as a fault because repeated tests achieved 100% success and interface counters showed no errors.
+- No packet capture was required because the control-plane configuration and adjacency state directly established the root causes.

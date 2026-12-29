@@ -1,0 +1,232 @@
+line,text
+7,"The voice stream used PCMU (G.711 μ-law), payload type 0, at 8 kHz with 20 ms packetization. The configured link capacity was 125 kbps? **No:** the supplied setting is **125 Mbps** (125,000,000 bps); this is an operational capacity readback, not achieved throughput."
+9,Measurements have different sampling and calculation windows:
+10,
+11,"- WAN rates: trailing 15 s, sampled every 3 s; include overhead and other traffic."
+12,"- RTP statistics: approximately 3 s scrapes, expiring after 3 s of inactivity."
+13,"- RTCP: approximately 3 s samples, held for up to 12 s."
+14,"- UDP intervals: native approximately 3 s intervals, with role-specific summaries."
+15,- Event times are relative to record start. Scrape and clock limitations limit exact temporal alignment.
+19,**Assessment: no detectable multimedia service degradation in the supplied evidence.**
+20,
+21,The record shows:
+22,
+23,"- Stable forward RTP delivery at approximately **50 packets/s**, as expected for 20 ms packetization."
+24,"- RTP jitter remaining low, approximately **0.57–1.98 ms** in the reported scrapes."
+25,- No RTP gaps or reordering observed.
+26,"- RTCP-reported loss remaining **0%**, with cumulative lost packets reported as **0**."
+27,"- A separate 30 s UDP test with **251 transmitted and 251 received datagrams**, **0 lost datagrams**, and **0% loss**."
+28,- No interface discards on the monitored RA and RC interfaces.
+29,- No sustained media interruption or loss of source availability.
+30,
+31,"There was a short, isolated RTCP jitter increase to **9.125 ms** around relative time **46.96 s**, but it was not accompanied by RTP gaps, reordering, RTP-rate loss, interface discards, or increased UDP loss. It therefore does not establish multimedia degradation."
+37,#### Pre-call phase: 0 to approximately 15.3 s
+38,
+39,"At the beginning of the record, the PBX reported:"
+40,
+41,- `calls = 0`
+42,- `up_channels = 0`
+43,
+44,Management and collector sources were available. RA and RC discard counters were zero in the available samples.
+45,
+46,"The call was answered at approximately **15.32 s**, with an event uncertainty of about **±0.32 s**. The PBX first showed one active call and two up channels at **16.47 s**."
+47,
+48,#### Media establishment: approximately 16.96 s onward
+49,
+50,The first RTP scrape occurred at **16.96 s**. At that point:
+51,
+52,- RTP rate: **49.86 packets/s**
+53,- RTP jitter: **1.56 ms**
+54,- RTP gaps: **0**
+55,- RTP reordered packets: **0**
+56,- RTCP loss: **0%**
+57,- RTCP cumulative lost packets: **0**
+58,
+59,The measured RTP rate then remained close to 50 packets/s for the rest of the available call observations. Representative values include:
+60,
+61,- **50.00 packets/s** at 19.96 s
+62,- **50.05 packets/s** at 22.96 s
+63,- **50.09 packets/s** at 40.96 s
+64,- **49.96 packets/s** at 76.96 s
+65,- **50.01 packets/s** at 193.96 s
+66,
+67,This is consistent with continuous PCMU RTP packetization at 20 ms per packet.
+68,
+69,#### WAN-load transition: approximately 17.9 to 30 s
+70,
+73,- **7.96 Mbps** at 17.89 s
+74,- **29.21 Mbps** at 20.89 s
+75,- **51.15 Mbps** at 23.89 s
+76,- **72.41 Mbps** at 26.89 s
+77,- **85.99 Mbps** at 29.89 s
+78,
+79,"RC showed a similar transition, reaching approximately **87.00 Mbps outbound** at 29.89 s."
+80,
+81,"These are interface aggregate rates, including overhead and other traffic, not the RTP rate. The voice stream itself was approximately 50 packets/s and was not observed to degrade during this increase."
+82,
+83,#### Sustained higher-load phase: approximately 30 to 80 s
+84,
+85,Aggregate WAN rates remained elevated for part of this period. Examples include:
+86,
+87,- RA outbound approximately **85.7–88.3 Mbps** between 35.9 and 50.9 s.
+88,- RA outbound peaking in the supplied samples at approximately **109.34 Mbps** at 62.89 s.
+89,- RC inbound reaching approximately **109.45 Mbps** at 62.89 s.
+90,
+91,"The highest supplied aggregate rate is below the operational 125 Mbps capacity setting, although it represents approximately 87% of that setting and is measured over a 15 s trailing window. It is therefore not proof of queue saturation or instantaneous headroom."
+92,
+93,Throughout this phase:
+94,
+95,- RA and RC discard counters remained **0**.
+96,- RTP gaps remained **0**.
+97,- RTP reordering remained **0**.
+98,- RTCP loss remained **0%**.
+99,- RTP packet rate remained approximately **50 packets/s**.
+100,
+101,#### Isolated RTCP jitter excursion: approximately 46.96 to 49.96 s
+102,
+103,"At **46.96 s**, RTCP jitter was reported as **9.125 ms**, compared with **1.875 ms** at 43.96 s. The same RTCP value was still shown at **49.96 s**, consistent with the stated possibility that RTCP samples may be held or repeated."
+104,
+105,This excursion was not corroborated by the other media measurements:
+106,
+107,- RTP jitter at 46.96 s was only **1.39 ms**.
+108,- RTP jitter at 49.96 s was **1.30 ms**.
+109,- RTP packet rates were **50.01** and **50.01 packets/s**.
+110,- RTP gaps and reordering were both **0**.
+111,- RTCP loss remained **0%**.
+112,- Interface discards remained **0**.
+113,
+114,"The discrepancy means the RTCP value may reflect a report interval, smoothing, or receiver-report timing rather than a sustained forward-media impairment. It is a real reported observation, but its service impact is not demonstrated."
+115,
+116,#### UDP test: approximately 45.23 to 75.78 s
+117,
+118,The separate UDP transmission began at **45.23 ±0.55 s**. UDP reception began at **45.77 ±0.67 s**. The approximately **0.54 s** difference is affected by the supplied clock-offset and event-timing limitations and must not be interpreted as a measured one-way network delay.
+119,
+120,The nominal UDP test duration was approximately 30 s:
+121,
+122,- TX: **45.228–75.231 s**
+123,- RX: **45.769–75.777 s**
+124,
+125,TX summary:
+126,
+127,"- Bytes: **75,300 B**"
+128,- Datagrams: **251**
+129,"- Rate: **20,077.94 bps**"
+130,
+131,RX summary:
+132,
+133,"- Bytes: **75,300 B**"
+134,- Datagrams: **251**
+135,- Lost datagrams: **0**
+136,- Loss: **0%**
+137,"- Rate: **20,075.07 bps**"
+138,- Native UDP jitter: **0.995 ms**
+139,
+140,"The final short RX interval contains **300 B** at a calculated **430,338.9 bps**, but this is a partial tail interval of only approximately **5.6 ms**, not a sustained traffic rate. It should not be compared with the nominal 20 kbps test rate."
+141,
+142,"The UDP stream is distinct from the voice stream. Its successful result supports the absence of observed packet loss during that test but does not independently identify duplicates, late packets, or exact on-wire disposition."
+143,
+144,#### Stable media phase and call continuation: approximately 80 to 194 s
+145,
+146,"After the higher aggregate WAN-load period, interface rates generally settled near **85–87 Mbps**. For example, RA and RC rates were commonly around **85.7–86.9 Mbps** between approximately 90 and 194 s."
+147,
+148,Voice measurements remained stable:
+149,
+150,- RTP packet rate remained approximately **50 packets/s**.
+151,- RTP jitter stayed approximately **0.57–1.98 ms**.
+152,- RTP gaps and reordering remained **0**.
+153,- RTCP loss remained **0%**.
+154,- Interface discards remained **0**.
+155,
+156,"At the last available RTP scrape, **193.96 s**, the values were:"
+157,
+158,- RTP rate: **50.01 packets/s**
+159,- RTP jitter: **1.33 ms**
+160,- RTP gaps: **0**
+161,- RTP reordered packets: **0**
+162,- RTCP jitter: **1.25 ms**
+163,- RTCP loss: **0%**
+164,- RTCP lost packets: **0**
+165,
+166,The PBX still reported one call and two up channels at **193.47 s**. Hangup occurred at approximately **195.09 ±0.09 s**.
+167,
+168,"The record therefore follows the media nearly to hangup, but there is no post-hangup observation showing the exact point at which RTP ceased or whether any teardown anomaly occurred."
+174,The evidence is most consistent with normal multimedia service during a period of changing and then sustained aggregate WAN traffic.
+175,
+176,"The aggregate WAN increase could represent conditioned background traffic or another non-RTP load. The simultaneous absence of interface discards, RTP loss, gaps, reordering, or sustained jitter increase indicates that the observed load did not produce measurable impairment on the sampled forward path."
+177,
+178,The voice stream itself is only about 50 packets/s. Its packet rate remained correct while aggregate interface traffic changed from near-zero or low values to approximately 86–109 Mbps. This comparison argues against a capacity-related voice failure in this record.
+179,
+180,### 4.2 Isolated RTCP jitter value
+181,
+182,The single short RTCP excursion to 9.125 ms could arise from:
+183,
+184,- Transit variation during one RTCP reporting interval.
+185,- Receiver-report smoothing or report retention.
+186,- A measurement/reporting artifact or timing difference between RTCP and RTP observations.
+187,- A short transient that did not cause packet loss or exceed the receiving/playout system’s ability to absorb it.
+188,
+189,"Because RTP jitter remained approximately 1.3–1.4 ms at the same two scrapes and no packet gaps or reordering were observed, the data do not support attributing audible degradation to this RTCP value."
+204,## 5. Implications for VoIP
+205,
+206,"For the measured forward RTP stream, the observed conditions are favorable:"
+207,
+208,- Correct PCMU packet cadence near 50 packets/s.
+209,- No observed packet loss or reordering.
+210,- Low measured RTP jitter.
+211,- No interface discards at the sampled RA or RC interfaces.
+212,- No sustained media interruption.
+213,
+214,"Accordingly, the supplied evidence does not indicate a VoIP impairment mechanism such as queue overflow, packet loss, persistent excessive jitter, or RTP starvation."
+215,
+216,"However, the record does not provide:"
+217,
+218,- Playout loss or late-packet statistics.
+219,- End-to-end one-way delay.
+220,"- MOS, R-factor, or other perceptual quality measures."
+221,- A synchronized capture at both ends.
+222,- Complete bidirectional RTP quality; only the forward RTP leg is explicitly sampled.
+223,- A way to isolate the WAN queue from other interface traffic.
+224,
+225,"The conclusion is therefore “no detectable change/degradation in the observed media metrics,” not proof that every possible user-perceived quality problem was absent."
+229,### 6.1 No immediate QoS change is justified
+230,
+231,"No immediate QoS modification is warranted on the basis of this record alone. Specifically, there is no evidence requiring:"
+232,
+233,- Increased link capacity.
+234,- Voice-priority queue changes.
+235,- Packet-loss remediation.
+236,- Jitter-buffer expansion.
+237,- Codec or packetization changes.
+238,- Traffic policing or shaping changes.
+239,
+240,"Applying such changes without an observed impairment could add complexity, alter latency, or create new queue interactions without a demonstrated benefit."
+241,
+242,"### 6.2 If the symptom recurs, improve verification rather than change configuration blindly"
+243,
+244,"If users report voice degradation under similar load, verify the following during a controlled reproduction:"
+245,
+246,1. **Queue-specific counters at RA and RC**  
+247,"   Collect per-queue drops, queue depth, ECN marks, and scheduling statistics. These would identify whether a particular WAN or egress queue is responsible; the current interface discard counters cannot isolate a queue."
+248,
+249,2. **Bidirectional RTP and RTCP quality**  
+250,"   Capture both RTP directions and correlate RTP sequence gaps, late packets, duplicates, reordering, RTP jitter, RTCP loss, and cumulative loss. This would test whether the unmeasured direction is affected."
+251,
+252,3. **Endpoint playout statistics**  
+253,"   Collect late-packet discard, concealed samples, jitter-buffer expansion, underruns, and device-level audio errors at C and, if possible, at A/PBX. These measurements would connect network behavior to audible VoIP impact."
+254,
+255,4. **Synchronized delay and jitter measurements**  
+256,   Measure one-way delay or use synchronized endpoint timestamps. This is needed to distinguish delay growth from packet loss and to assess whether buffering is masking a transient.
+257,
+258,5. **Correlate the isolated RTCP excursion**  
+259,"   Repeat the test with finer-grained packet capture around the equivalent interval. If a similar RTCP value occurs without RTP sequence disruption or playout loss, it should not drive a QoS change."
+260,
+261,### 6.3 Conditional QoS action
+262,
+263,"If future synchronized evidence shows voice packets being delayed or dropped while aggregate traffic approaches the 125 Mbps capacity, then a reasonable intervention would be:"
+264,
+265,- Classify RTP and RTCP at the ingress point where traffic enters the conditioned WAN.
+266,"- Place voice in a low-latency, strictly prioritized or appropriately reserved queue."
+267,"- Shape aggregate traffic slightly below the true bottleneck, if the bottleneck is known, so queuing occurs under controlled equipment rather than an unmanaged WAN interface."
+268,
+269,"Trade-offs would include reduced bandwidth available to bulk traffic, possible starvation of lower-priority traffic if priority is misconfigured, and added complexity. Verification should compare before/after queue drops, RTP late/lost packets, RTP/RTCP jitter, playout loss, and user-quality measures under the same offered load."
+285,"Subject to these limitations, the supplied record supports a conclusion of **normal observed multimedia delivery with no detectable service degradation**, including through the final available media observations."

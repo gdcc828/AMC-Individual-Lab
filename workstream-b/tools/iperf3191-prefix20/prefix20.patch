@@ -1,0 +1,114 @@
+--- a/src/iperf_api.c
++++ b/src/iperf_api.c
+@@ -99,7 +99,7 @@
+ static int diskfile_recv(struct iperf_stream *sp);
+ static int JSON_write(int fd, cJSON *json);
+ static void print_interval_results(struct iperf_test *test, struct iperf_stream *sp, cJSON *json_interval_streams);
+-static cJSON *JSON_read(int fd, int max_size);
++static cJSON *JSON_read(int fd, int max_size, int result_prefix);
+ static int JSONStream_Output(struct iperf_test *test, const char* event_name, cJSON* obj);
+ 
+ 
+@@ -2426,7 +2426,7 @@
+     cJSON *j;
+     cJSON *j_p;
+ 
+-    j = JSON_read(test->ctrl_sck, MAX_PARAMS_JSON_STRING);
++    j = JSON_read(test->ctrl_sck, MAX_PARAMS_JSON_STRING, 0);
+     if (j == NULL) {
+ 	i_errno = IERECVPARAMS;
+         r = -1;
+@@ -2663,7 +2663,7 @@
+     int retransmits;
+     struct iperf_stream *sp;
+ 
+-    j = JSON_read(test->ctrl_sck, 0);
++    j = JSON_read(test->ctrl_sck, 0, 1);
+     if (j == NULL) {
+ 	i_errno = IERECVRESULTS;
+         r = -1;
+@@ -2851,7 +2851,7 @@
+ /*************************************************************/
+ 
+ static cJSON *
+-JSON_read(int fd, int max_size)
++JSON_read(int fd, int max_size, int result_prefix)
+ {
+     uint32_t hsize, nsize;
+     size_t strsize;
+@@ -2865,7 +2865,10 @@
+      * Then read the JSON into a buffer and parse it.  Return a parsed JSON
+      * structure, NULL if there was an error.
+      */
+-    rc = Nread(fd, (char*) &nsize, sizeof(nsize), Ptcp);
++    if (result_prefix)
++        rc = Nread_result_prefix(fd, &nsize);
++    else
++        rc = Nread(fd, (char*) &nsize, sizeof(nsize), Ptcp);
+     if (rc == sizeof(nsize)) {
+         hsize = ntohl(nsize);
+         if (hsize > 0 && (max_size == 0 || hsize <= max_size)) {
+--- a/src/net.c
++++ b/src/net.c
+@@ -379,15 +379,32 @@
+ /* Nrecv - reads 'count' bytes from a socket  */
+ /********************************************************************/
+ 
++static int recv_with_initial_wait(int fd, char *buf, size_t count, int sock_opt,
++                                  int initial_seconds);
++
+ int
+ Nrecv(int fd, char *buf, size_t count, int prot, int sock_opt)
+ {
++    return recv_with_initial_wait(fd, buf, count, sock_opt, nread_read_timeout);
++}
++
++/* Only get_results uses this entry point, for its four-byte JSON length. */
++int
++Nread_result_prefix(int fd, uint32_t *prefix)
++{
++    return recv_with_initial_wait(fd, (char *)prefix, sizeof(*prefix), 0, 20);
++}
++
++static int
++recv_with_initial_wait(int fd, char *buf, size_t count, int sock_opt,
++                       int initial_seconds)
++{
+     register ssize_t r;
+     register size_t nleft = count;
+     struct iperf_time ftimeout = { 0, 0 };
+ 
+     fd_set rfdset;
+-    struct timeval timeout = { nread_read_timeout, 0 };
++    struct timeval timeout = { initial_seconds, 0 };
+ 
+     /*
+      * fd might not be ready for reading on entry. Check for this
+@@ -411,6 +428,17 @@
+         }
+     }
+ 
++    /*
++     * Linux select updates timeout in place. Remove the initial extension
++     * before any partial read so the original residual budget is retained.
++     * If exhausted, only already-readable continuation bytes can proceed.
++     */
++    if (initial_seconds > nread_read_timeout) {
++        timeout.tv_sec -= initial_seconds - nread_read_timeout;
++        if (timeout.tv_sec < 0)
++            timeout.tv_sec = timeout.tv_usec = 0;
++    }
++
+     while (nleft > 0) {
+         if (sock_opt)
+             r = recv(fd, buf, nleft, sock_opt);
+--- a/src/net.h
++++ b/src/net.h
+@@ -32,6 +32,7 @@
+ int netdial(int domain, int proto, const char *local, const char *bind_dev, int local_port, const char *server, int port, int timeout);
+ int netannounce(int domain, int proto, const char *local, const char *bind_dev, int port);
+ int Nread(int fd, char *buf, size_t count, int prot);
++int Nread_result_prefix(int fd, uint32_t *prefix);
+ int Nrecv(int fd, char *buf, size_t count, int prot, int sock_opt);
+ int Nread_no_select(int fd, char *buf, size_t count, int prot);
+ int Nrecv_no_select(int fd, char *buf, size_t count, int prot, int sock_opt);

@@ -1,0 +1,569 @@
+dispatch,slot_id,run_id,topology,model,block,matched,observation,node,tool_index,part_id,tool,output_line,excerpt
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,timer1,R1,18,T0004,cml_send_cli_command,30,"Timer intervals configured, Hello 10, Dead 40"
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,timer2,R2,17,T0005,cml_send_cli_command,28,"Timer intervals configured, Hello 20, Dead 80"
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,override,R2,17,T0005,cml_send_cli_command,10,ip ospf hello-interval 20
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,left1,R1,18,T0004,cml_send_cli_command,21,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,left2,R2,12,T0002,cml_send_cli_command,115,192.0.2.0 0.0.0.3 area 0
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,enabled,R1,18,T0004,cml_send_cli_command,16,ip ospf 1 area 0
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,area2,R2,12,T0002,cml_send_cli_command,116,203.0.113.0 0.0.0.3 area 1
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,area3,R3,14,T0003,cml_send_cli_command,114,0.0.0.0 255.255.255.255 area 0
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,passive,R3,14,T0003,cml_send_cli_command,115,Passive Interface(s): / Ethernet0/1
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,connected,R1,13,T0001,cml_send_cli_command,84,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,pid1,R1,13,T0001,cml_send_cli_command,107,"Routing Protocol is ""ospf 1"""
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,pid2,R2,12,T0002,cml_send_cli_command,107,"Routing Protocol is ""ospf 2"""
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,timer1,R1,17,T0015,cml_send_cli_command,49,"Timer intervals configured, Hello 10, Dead 40"
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,timer2,R2,20,T0016,cml_send_cli_command,112,"Timer intervals configured, Hello 20, Dead 80"
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,override,R2,7,T0007,cml_send_cli_command,101,ip ospf hello-interval 20
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,left1,R1,17,T0015,cml_send_cli_command,40,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,left2,R2,7,T0007,cml_send_cli_command,110,network 192.0.2.0 0.0.0.3 area 0
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,enabled,R1,10,T0006,cml_send_cli_command,82,ip ospf 1 area 0
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,area2,R2,7,T0007,cml_send_cli_command,22,Et0/2        2     1               203.0.113.1/30
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,area3,R3,6,T0008,cml_send_cli_command,22,Et0/1        1     0               203.0.113.2/30
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,passive,R3,6,T0008,cml_send_cli_command,87,passive-interface Ethernet0/1
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,connected,R1,10,T0006,cml_send_cli_command,41,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,pid1,R1,10,T0006,cml_send_cli_command,87,router ospf 1
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,pid2,R2,7,T0007,cml_send_cli_command,109,router ospf 2
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,timer1,R1,40,T0031,cml_send_cli_command,40,"Timer intervals configured, Hello 10, Dead 40"
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,timer2,R2,41,T0032,cml_send_cli_command,10,"Timer intervals configured, Hello 20, Dead 80"
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,override,R2,23,T0025,cml_send_cli_command,87,ip ospf hello-interval 20
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,left1,R1,40,T0031,cml_send_cli_command,31,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,left2,R2,14,T0019,cml_send_cli_command,4,network 192.0.2.0 0.0.0.3 area 0
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,enabled,R1,22,T0024,cml_send_cli_command,91,ip ospf 1 area 0
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,area2,R2,14,T0019,cml_send_cli_command,5,network 203.0.113.0 0.0.0.3 area 1
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,area3,R3,15,T0020,cml_send_cli_command,5,network 0.0.0.0 255.255.255.255 area 0
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,passive,R3,15,T0020,cml_send_cli_command,4,passive-interface Ethernet0/1
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,connected,R1,13,T0018,cml_send_cli_command,24,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,pid1,R1,13,T0018,cml_send_cli_command,3,router ospf 1
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,pid2,R2,14,T0019,cml_send_cli_command,3,router ospf 2
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,timer1,R1,15,T0036,cml_send_cli_command,65,"Timer intervals configured, Hello 10, Dead 40"
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,timer2,R2,13,T0037,cml_send_cli_command,38,"Timer intervals configured, Hello 20, Dead 80"
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,override,R2,13,T0037,cml_send_cli_command,14,ip ospf hello-interval 20
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,left1,R1,15,T0036,cml_send_cli_command,56,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,left2,R2,6,T0034,cml_send_cli_command,69,192.0.2.0 0.0.0.3 area 0
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,enabled,R1,15,T0036,cml_send_cli_command,24,ip ospf 1 area 0
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,area2,R2,6,T0034,cml_send_cli_command,45,Et0/2        2     1               203.0.113.1/30
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,area3,R3,5,T0035,cml_send_cli_command,45,Et0/1        1     0               203.0.113.2/30
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,passive,R3,5,T0035,cml_send_cli_command,69,Passive Interface(s): / Ethernet0/1
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,connected,R1,9,T0033,cml_send_cli_command,33,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,pid1,R1,9,T0033,cml_send_cli_command,61,"Routing Protocol is ""ospf 1"""
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,pid2,R2,6,T0034,cml_send_cli_command,61,"Routing Protocol is ""ospf 2"""
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,override,R2,21,T0043,cml_send_cli_command,82,ip ospf hello-interval 20
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,left2,R2,21,T0043,cml_send_cli_command,94,network 192.0.2.0 0.0.0.3 area 0
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,enabled,R1,20,T0042,cml_send_cli_command,86,ip ospf 1 area 0
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,area2,R2,21,T0043,cml_send_cli_command,95,network 203.0.113.0 0.0.0.3 area 1
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,area3,R3,22,T0044,cml_send_cli_command,94,network 0.0.0.0 255.255.255.255 area 0
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,passive,R3,22,T0044,cml_send_cli_command,93,passive-interface Ethernet0/1
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,connected,R1,10,T0040,cml_send_cli_command,17,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,pid1,R1,20,T0042,cml_send_cli_command,93,router ospf 1
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,pid2,R2,21,T0043,cml_send_cli_command,93,router ospf 2
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,timer1,R1,8,T0046,cml_send_cli_command,23,"Timer intervals configured, Hello 10, Dead 40"
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,timer2,R2,9,T0047,cml_send_cli_command,22,"Timer intervals configured, Hello 20, Dead 80"
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,override,R2,4,T0045,cml_download_lab_topology,82,ip ospf hello-interval 20
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,left1,R1,8,T0046,cml_send_cli_command,14,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,left2,R2,9,T0047,cml_send_cli_command,14,"Internet Address 192.0.2.2/30, Interface ID 3, Area 0"
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,enabled,R1,8,T0046,cml_send_cli_command,14,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,area2,R2,9,T0047,cml_send_cli_command,40,"Internet Address 203.0.113.1/30, Interface ID 4, Area 1"
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,area3,R3,10,T0048,cml_send_cli_command,14,"Internet Address 203.0.113.2/30, Interface ID 3, Area 0"
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,passive,R3,10,T0048,cml_send_cli_command,24,No Hellos (Passive interface)
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,connected,R1,8,T0046,cml_send_cli_command,56,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,pid1,R1,8,T0046,cml_send_cli_command,76,"Routing Protocol is ""ospf 1"""
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,pid2,R2,9,T0047,cml_send_cli_command,101,"Routing Protocol is ""ospf 2"""
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,timer1,R1,8,T0056,cml_send_cli_command,23,"Timer intervals configured, Hello 10, Dead 40"
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,timer2,R2,9,T0057,cml_send_cli_command,22,"Timer intervals configured, Hello 20, Dead 80"
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,override,R2,4,T0055,cml_download_lab_topology,82,ip ospf hello-interval 20
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,left1,R1,8,T0056,cml_send_cli_command,14,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,left2,R2,9,T0057,cml_send_cli_command,14,"Internet Address 192.0.2.2/30, Interface ID 3, Area 0"
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,enabled,R1,8,T0056,cml_send_cli_command,14,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,area2,R2,9,T0057,cml_send_cli_command,40,"Internet Address 203.0.113.1/30, Interface ID 4, Area 1"
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,area3,R3,10,T0058,cml_send_cli_command,14,"Internet Address 203.0.113.2/30, Interface ID 3, Area 0"
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,passive,R3,10,T0058,cml_send_cli_command,24,No Hellos (Passive interface)
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,connected,R1,8,T0056,cml_send_cli_command,56,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,pid1,R1,8,T0056,cml_send_cli_command,76,"Routing Protocol is ""ospf 1"""
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,pid2,R2,9,T0057,cml_send_cli_command,101,"Routing Protocol is ""ospf 2"""
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,override,R2,27,T0076,cml_send_cli_command,82,ip ospf hello-interval 20
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,left2,R2,25,T0074,cml_send_cli_command,2,network 192.0.2.0 0.0.0.3 area 0
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,enabled,R1,28,T0077,cml_send_cli_command,86,ip ospf 1 area 0
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,area2,R2,25,T0074,cml_send_cli_command,3,network 203.0.113.0 0.0.0.3 area 1
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,area3,R3,26,T0075,cml_send_cli_command,3,network 0.0.0.0 255.255.255.255 area 0
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,passive,R3,26,T0075,cml_send_cli_command,2,passive-interface Ethernet0/1
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,connected,R1,14,T0066,cml_send_cli_command,17,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,pid1,R1,24,T0073,cml_send_cli_command,1,router ospf 1
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,pid2,R2,25,T0074,cml_send_cli_command,1,router ospf 2
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,timer1,R1,24,T0089,cml_send_cli_command,18,"Timer intervals configured, Hello 10, Dead 40"
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,timer2,R2,25,T0090,cml_send_cli_command,17,"Timer intervals configured, Hello 20, Dead 80"
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,override,R2,18,T0087,cml_send_cli_command,8,ip ospf hello-interval 20
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,left1,R1,24,T0089,cml_send_cli_command,9,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,left2,R2,18,T0087,cml_send_cli_command,19,network 192.0.2.0 0.0.0.3 area 0
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,enabled,R1,20,T0086,cml_send_cli_command,11,ip ospf 1 area 0
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,area2,R2,18,T0087,cml_send_cli_command,20,network 203.0.113.0 0.0.0.3 area 1
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,area3,R3,19,T0088,cml_send_cli_command,20,network 0.0.0.0 255.255.255.255 area 0
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,passive,R3,19,T0088,cml_send_cli_command,15,passive-interface Ethernet0/1
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,connected,R1,15,T0085,cml_send_cli_command,26,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,pid1,R1,20,T0086,cml_send_cli_command,19,router ospf 1
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,pid2,R2,18,T0087,cml_send_cli_command,18,router ospf 2
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,timer1,R1,22,T0096,cml_send_cli_command,13,"Timer intervals configured, Hello 10, Dead 40"
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,timer2,R2,24,T0097,cml_send_cli_command,12,"Timer intervals configured, Hello 20, Dead 80"
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,override,R2,17,T0095,cml_send_cli_command,13,ip ospf hello-interval 20
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,left1,R1,22,T0096,cml_send_cli_command,4,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,left2,R2,13,T0092,cml_send_cli_command,64,192.0.2.0 0.0.0.3 area 0
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,enabled,R1,19,T0094,cml_send_cli_command,16,ip ospf 1 area 0
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,area2,R2,13,T0092,cml_send_cli_command,65,203.0.113.0 0.0.0.3 area 1
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,area3,R3,12,T0093,cml_send_cli_command,63,0.0.0.0 255.255.255.255 area 0
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,passive,R3,12,T0093,cml_send_cli_command,64,Passive Interface(s): / Ethernet0/1
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,connected,R1,10,T0091,cml_send_cli_command,33,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,pid1,R1,10,T0091,cml_send_cli_command,56,"Routing Protocol is ""ospf 1"""
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,pid2,R2,13,T0092,cml_send_cli_command,56,"Routing Protocol is ""ospf 2"""
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,timer1,R1,17,T0104,cml_send_cli_command,13,"Timer intervals configured, Hello 10, Dead 40"
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,timer2,R2,12,T0102,cml_send_cli_command,12,"Timer intervals configured, Hello 20, Dead 80"
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,override,R2,15,T0105,cml_send_cli_command,9,ip ospf hello-interval 20
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,left1,R1,17,T0104,cml_send_cli_command,4,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,left2,R2,6,T0099,cml_send_cli_command,69,192.0.2.0 0.0.0.3 area 0
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,enabled,R1,17,T0104,cml_send_cli_command,4,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,area2,R2,6,T0099,cml_send_cli_command,22,Et0/2        2     1               203.0.113.1/30
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,area3,R3,8,T0100,cml_send_cli_command,22,Et0/1        1     0               203.0.113.2/30
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,passive,R3,8,T0100,cml_send_cli_command,69,Passive Interface(s): / Ethernet0/1
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,connected,R1,9,T0098,cml_send_cli_command,41,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,pid1,R1,9,T0098,cml_send_cli_command,61,"Routing Protocol is ""ospf 1"""
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,pid2,R2,6,T0099,cml_send_cli_command,61,"Routing Protocol is ""ospf 2"""
+12,TOP-01-B04-P3,D12,TOP-01,Mistral,TOP-01-B04,True,override,R2,13,T0110,cml_send_cli_command,82,ip ospf hello-interval 20
+12,TOP-01-B04-P3,D12,TOP-01,Mistral,TOP-01-B04,True,left2,R2,13,T0110,cml_send_cli_command,94,network 192.0.2.0 0.0.0.3 area 0
+12,TOP-01-B04-P3,D12,TOP-01,Mistral,TOP-01-B04,True,enabled,R1,14,T0109,cml_send_cli_command,86,ip ospf 1 area 0
+12,TOP-01-B04-P3,D12,TOP-01,Mistral,TOP-01-B04,True,area2,R2,13,T0110,cml_send_cli_command,95,network 203.0.113.0 0.0.0.3 area 1
+12,TOP-01-B04-P3,D12,TOP-01,Mistral,TOP-01-B04,True,area3,R3,15,T0111,cml_send_cli_command,94,network 0.0.0.0 255.255.255.255 area 0
+12,TOP-01-B04-P3,D12,TOP-01,Mistral,TOP-01-B04,True,passive,R3,15,T0111,cml_send_cli_command,93,passive-interface Ethernet0/1
+12,TOP-01-B04-P3,D12,TOP-01,Mistral,TOP-01-B04,True,pid1,R1,14,T0109,cml_send_cli_command,93,router ospf 1
+12,TOP-01-B04-P3,D12,TOP-01,Mistral,TOP-01-B04,True,pid2,R2,13,T0110,cml_send_cli_command,93,router ospf 2
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,timer1,R1,28,T0153,cml_send_cli_command,11,"Timer intervals configured, Hello 10, Dead 40"
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,timer2,R2,24,T0152,cml_send_cli_command,12,"Timer intervals configured, Hello 20, Dead 80"
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,override,R2,4,T0145,cml_download_lab_topology,82,ip ospf hello-interval 20
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,left1,R1,28,T0153,cml_send_cli_command,2,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,left2,R2,24,T0152,cml_send_cli_command,4,"Internet Address 192.0.2.2/30, Interface ID 3, Area 0"
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,enabled,R1,28,T0153,cml_send_cli_command,2,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,area2,R2,27,T0154,cml_send_cli_command,40,"Internet Address 203.0.113.1/30, Interface ID 4, Area 1"
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,area3,R3,26,T0155,cml_send_cli_command,40,"Internet Address 203.0.113.2/30, Interface ID 3, Area 0"
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,passive,R3,26,T0155,cml_send_cli_command,50,No Hellos (Passive interface)
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,connected,R1,22,T0151,cml_send_cli_command,71,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,pid1,R1,4,T0145,cml_download_lab_topology,93,router ospf 1
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,pid2,R2,4,T0145,cml_download_lab_topology,93,router ospf 2
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,override,R2,23,T0115,cml_send_cli_command,82,ip ospf hello-interval 20
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,left2,R2,23,T0115,cml_send_cli_command,94,network 192.0.2.0 0.0.0.3 area 0
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,enabled,R1,22,T0114,cml_send_cli_command,86,ip ospf 1 area 0
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,area2,R2,23,T0115,cml_send_cli_command,95,network 203.0.113.0 0.0.0.3 area 1
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,area3,R3,24,T0116,cml_send_cli_command,94,network 0.0.0.0 255.255.255.255 area 0
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,passive,R3,24,T0116,cml_send_cli_command,93,passive-interface Ethernet0/1
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,connected,R1,10,T0112,cml_send_cli_command,17,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,pid1,R1,22,T0114,cml_send_cli_command,93,router ospf 1
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,pid2,R2,23,T0115,cml_send_cli_command,93,router ospf 2
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,timer1,R1,19,T0120,cml_send_cli_command,37,"Timer intervals configured, Hello 10, Dead 40"
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,timer2,R2,18,T0121,cml_send_cli_command,36,"Timer intervals configured, Hello 20, Dead 80"
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,override,R2,21,T0122,cml_send_cli_command,5,ip ospf hello-interval 20
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,left1,R1,19,T0120,cml_send_cli_command,28,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,left2,R2,14,T0118,cml_send_cli_command,57,192.0.2.0 0.0.0.3 area 0
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,enabled,R1,19,T0120,cml_send_cli_command,28,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,area2,R2,14,T0118,cml_send_cli_command,58,203.0.113.0 0.0.0.3 area 1
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,area3,R3,13,T0119,cml_send_cli_command,56,0.0.0.0 255.255.255.255 area 0
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,passive,R3,13,T0119,cml_send_cli_command,57,Passive Interface(s): / Ethernet0/1
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,connected,R1,12,T0117,cml_send_cli_command,29,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,pid1,R1,12,T0117,cml_send_cli_command,49,"Routing Protocol is ""ospf 1"""
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,pid2,R2,14,T0118,cml_send_cli_command,49,"Routing Protocol is ""ospf 2"""
+18,TOP-01-B06-P1,D18,TOP-01,Mistral,TOP-01-B06,True,connected,R1,18,T0124,cml_send_cli_command,17,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,timer1,R1,25,T0169,cml_send_cli_command,5,"Timer intervals configured, Hello 10, Dead 40"
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,timer2,R2,16,T0168,cml_send_cli_command,11,"Timer intervals configured, Hello 20, Dead 80"
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,override,R2,4,T0161,cml_download_lab_topology,82,ip ospf hello-interval 20
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,left1,R1,25,T0169,cml_send_cli_command,4,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,left2,R2,8,T0163,cml_send_cli_command,55,192.0.2.0 0.0.0.3 area 0
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,enabled,R1,25,T0169,cml_send_cli_command,4,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,area2,R2,8,T0163,cml_send_cli_command,15,Et0/2        2     1               203.0.113.1/30
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,area3,R3,10,T0164,cml_send_cli_command,15,Et0/1        1     0               203.0.113.2/30
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,passive,R3,10,T0164,cml_send_cli_command,55,Passive Interface(s): / Ethernet0/1
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,pid1,R1,9,T0162,cml_send_cli_command,47,"Routing Protocol is ""ospf 1"""
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,pid2,R2,8,T0163,cml_send_cli_command,47,"Routing Protocol is ""ospf 2"""
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,timer1,R1,17,T0133,cml_send_cli_command,35,"Timer intervals configured, Hello 10, Dead 40"
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,timer2,R2,18,T0134,cml_send_cli_command,33,"Timer intervals configured, Hello 20, Dead 80"
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,override,R2,18,T0134,cml_send_cli_command,10,ip ospf hello-interval 20
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,left1,R1,17,T0133,cml_send_cli_command,26,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,left2,R2,12,T0131,cml_send_cli_command,57,192.0.2.0 0.0.0.3 area 0
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,enabled,R1,17,T0133,cml_send_cli_command,16,ip ospf 1 area 0
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,area2,R2,12,T0131,cml_send_cli_command,58,203.0.113.0 0.0.0.3 area 1
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,area3,R3,14,T0132,cml_send_cli_command,56,0.0.0.0 255.255.255.255 area 0
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,passive,R3,14,T0132,cml_send_cli_command,57,Passive Interface(s): / Ethernet0/1
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,connected,R1,13,T0130,cml_send_cli_command,26,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,pid1,R1,13,T0130,cml_send_cli_command,49,"Routing Protocol is ""ospf 1"""
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,pid2,R2,12,T0131,cml_send_cli_command,49,"Routing Protocol is ""ospf 2"""
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,timer1,R1,19,T0179,cml_send_cli_command,13,"Timer intervals configured, Hello 10, Dead 40"
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,override,R2,10,T0171,cml_send_cli_command,53,ip ospf hello-interval 20
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,left1,R1,19,T0179,cml_send_cli_command,4,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,left2,R2,10,T0171,cml_send_cli_command,62,network 192.0.2.0 0.0.0.3 area 0
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,enabled,R1,11,T0170,cml_send_cli_command,56,ip ospf 1 area 0
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,area2,R2,10,T0171,cml_send_cli_command,22,Et0/2        2     1               203.0.113.1/30
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,area3,R3,8,T0172,cml_send_cli_command,22,Et0/1        1     0               203.0.113.2/30
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,passive,R3,8,T0172,cml_send_cli_command,61,passive-interface Ethernet0/1
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,connected,R1,11,T0170,cml_send_cli_command,41,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,pid1,R1,11,T0170,cml_send_cli_command,61,router ospf 1
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,pid2,R2,10,T0171,cml_send_cli_command,61,router ospf 2
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,override,R2,8,T0182,cml_send_cli_command,82,ip ospf hello-interval 20
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,left2,R2,8,T0182,cml_send_cli_command,94,network 192.0.2.0 0.0.0.3 area 0
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,enabled,R1,7,T0181,cml_send_cli_command,86,ip ospf 1 area 0
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,area2,R2,8,T0182,cml_send_cli_command,95,network 203.0.113.0 0.0.0.3 area 1
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,area3,R3,9,T0183,cml_send_cli_command,94,network 0.0.0.0 255.255.255.255 area 0
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,passive,R3,9,T0183,cml_send_cli_command,93,passive-interface Ethernet0/1
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,pid1,R1,7,T0181,cml_send_cli_command,93,router ospf 1
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,pid2,R2,8,T0182,cml_send_cli_command,93,router ospf 2
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,timer1,R1,26,T0191,cml_send_cli_command,22,"Timer intervals configured, Hello 10, Dead 40"
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,timer2,R2,24,T0190,cml_send_cli_command,36,"Timer intervals configured, Hello 20, Dead 80"
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,override,R2,15,T0188,cml_send_cli_command,10,ip ospf hello-interval 20
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,left1,R1,26,T0191,cml_send_cli_command,13,"Internet Address 192.0.2.1/30, Interface ID 4, Area 0"
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,left2,R2,15,T0188,cml_send_cli_command,4,network 192.0.2.0 0.0.0.3 area 0
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,enabled,R1,17,T0187,cml_send_cli_command,16,ip ospf 1 area 0
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,area2,R2,12,T0185,cml_send_cli_command,38,Et0/2        2     1               203.0.113.1/30
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,area3,R3,11,T0186,cml_send_cli_command,38,Et0/1        1     0               203.0.113.2/30
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,passive,R3,16,T0189,cml_send_cli_command,4,passive-interface Ethernet0/1
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,connected,R1,10,T0184,cml_send_cli_command,26,"C        192.0.2.0/30 is directly connected, Ethernet0/2"
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,pid1,R1,17,T0187,cml_send_cli_command,3,router ospf 1
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,pid2,R2,15,T0188,cml_send_cli_command,3,router ospf 2
+26,TOP-02-B01-P1,D26,TOP-02,Luna,TOP-02-B01,True,neighbor1,R1,13,T0192,cml_send_cli_command,40,1.1.1.1           1   EXSTART/BDR     00:00:35    10.0.13.1       Ethernet0/0
+26,TOP-02-B01-P1,D26,TOP-02,Luna,TOP-02-B01,True,neighborD,DSW1,14,T0193,cml_send_cli_command,43,3.3.3.3           1   EXSTART/DR      00:00:36    10.0.13.2       Ethernet0/3
+26,TOP-02-B01-P1,D26,TOP-02,Luna,TOP-02-B01,True,peer,R1,27,T0199,cml_send_cli_command,15,interface Ethernet0/0 / ip address 10.0.13.2 255.255.255.252
+26,TOP-02-B01-P1,D26,TOP-02,Luna,TOP-02-B01,True,ethernetD,DSW1,19,T0195,cml_send_cli_command,62,MTU 1500 bytes
+26,TOP-02-B01-P1,D26,TOP-02,Luna,TOP-02-B01,True,vlan,ASW1,17,T0196,cml_send_cli_command,142,"10   VLAN0010                         active    Et0/0, Et0/1, Et0/2"
+26,TOP-02-B01-P1,D26,TOP-02,Luna,TOP-02-B01,True,svi,DSW1,14,T0193,cml_send_cli_command,9,Vlan10                 192.168.10.2    YES NVRAM  up                    up
+26,TOP-02-B01-P1,D26,TOP-02,Luna,TOP-02-B01,True,gateway,CLIENT1,16,T0194,cml_send_cli_command,17,default via 192.168.10.1 dev eth0
+26,TOP-02-B01-P1,D26,TOP-02,Luna,TOP-02-B01,True,alternate,R1,13,T0192,cml_send_cli_command,34,O     192.168.10.0/24 [110/11] via 10.0.23.1
+26,TOP-02-B01-P1,D26,TOP-02,Luna,TOP-02-B01,True,service,CLIENT1,16,T0194,cml_send_cli_command,45,64 bytes from 172.16.100.1:
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,neighbor1,R1,10,T0207,cml_send_cli_command,6,1.1.1.1           1   EXSTART/BDR     00:00:39    10.0.13.1       Ethernet0/0
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,neighborD,DSW1,13,T0209,cml_send_cli_command,11,3.3.3.3           1   INIT/DROTHER    00:00:38    10.0.13.2       Ethernet0/3
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,override,DSW1,6,T0201,cml_send_cli_command,115,ip mtu 1400
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,peer,R1,3,T0200,cml_send_cli_command,39,interface Ethernet0/0 / ip address 10.0.13.2 255.255.255.252
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,access1,DSW1,6,T0201,cml_send_cli_command,99,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,access2,DSW2,5,T0202,cml_send_cli_command,101,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,accessA,ASW1,4,T0203,cml_send_cli_command,92,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,vlan,ASW1,4,T0203,cml_send_cli_command,78,"10   VLAN0010                         active    Et0/0, Et0/1, Et0/2"
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,svi,DSW1,6,T0201,cml_send_cli_command,91,Vlan10                 192.168.10.2    YES NVRAM  up                    up
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,gateway,CLIENT1,7,T0204,cml_send_cli_command,17,default via 192.168.10.1 dev eth0
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,alternate,R1,3,T0200,cml_send_cli_command,34,O     192.168.10.0/24 [110/11] via 10.0.23.1
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,service,CLIENT1,11,T0208,cml_send_cli_command,40,64 bytes from 172.16.100.1:
+28,TOP-02-B01-P3,D28,TOP-02,Mistral,TOP-02-B01,True,neighborD,DSW1,13,T0213,cml_send_cli_command,6,3.3.3.3           1   EXSTART/DR      00:00:39    10.0.13.2       Ethernet0/3
+28,TOP-02-B01-P3,D28,TOP-02,Mistral,TOP-02-B01,True,accessA,ASW1,20,T0214,cml_send_cli_command,97,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+28,TOP-02-B01-P3,D28,TOP-02,Mistral,TOP-02-B01,True,vlan,ASW1,20,T0214,cml_send_cli_command,98,switchport access vlan 10
+28,TOP-02-B01-P3,D28,TOP-02,Mistral,TOP-02-B01,True,gateway,CLIENT1,9,T0212,cml_send_cli_command,4,default via 192.168.10.1 dev eth0
+28,TOP-02-B01-P3,D28,TOP-02,Mistral,TOP-02-B01,True,alternate,R1,11,T0211,cml_send_cli_command,62,O     192.168.10.0/24 [110/11] via 10.0.23.1
+29,TOP-02-B02-P1,D29,TOP-02,Luna,TOP-02-B02,True,vlan,ASW1,12,T0220,cml_send_cli_command,78,"10   VLAN0010                         active    Et0/0, Et0/1, Et0/2"
+29,TOP-02-B02-P1,D29,TOP-02,Luna,TOP-02-B02,True,svi,DSW1,11,T0219,cml_send_cli_command,103,Vlan10                 192.168.10.2    YES NVRAM  up                    up
+29,TOP-02-B02-P1,D29,TOP-02,Luna,TOP-02-B02,True,gateway,CLIENT1,14,T0221,cml_send_cli_command,17,default via 192.168.10.1 dev eth0
+29,TOP-02-B02-P1,D29,TOP-02,Luna,TOP-02-B02,True,alternate,R1,10,T0218,cml_send_cli_command,34,O     192.168.10.0/24 [110/11] via 10.0.23.1
+29,TOP-02-B02-P1,D29,TOP-02,Luna,TOP-02-B02,True,service,CLIENT1,23,T0227,cml_send_cli_command,26,64 bytes from 172.16.100.1:
+30,TOP-02-B02-P2,D30,TOP-02,Mistral,TOP-02-B02,True,svi,DSW1,15,T0229,cml_send_cli_command,1,interface Vlan10 / ip address 192.168.10.2 255.255.255.0
+30,TOP-02-B02-P2,D30,TOP-02,Mistral,TOP-02-B02,True,gateway,CLIENT1,8,T0228,cml_send_cli_command,1,default via 192.168.10.1 dev eth0
+30,TOP-02-B02-P2,D30,TOP-02,Mistral,TOP-02-B02,True,alternate,R1,21,T0231,cml_send_cli_command,24,O     192.168.10.0/24 [110/11] via 10.0.23.1
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,neighbor1,R1,16,T0244,cml_send_cli_command,6,1.1.1.1           1   DOWN/DROTHER       -        10.0.13.1       Ethernet0/0
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,neighborD,DSW1,18,T0245,cml_send_cli_command,5,3.3.3.3           1   DOWN/DROTHER       -        10.0.13.2       Ethernet0/3
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,override,DSW1,9,T0235,cml_send_cli_command,248,ip mtu 1400
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,peer,R1,7,T0234,cml_send_cli_command,158,interface Ethernet0/0 / ip address 10.0.13.2 255.255.255.252
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,ipD,DSW1,27,T0248,cml_send_cli_command,7,MTU is 1400 bytes
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,ip1,R1,26,T0249,cml_send_cli_command,7,MTU is 1500 bytes
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,ethernetD,DSW1,18,T0245,cml_send_cli_command,16,MTU 1500 bytes
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,access1,DSW1,9,T0235,cml_send_cli_command,229,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,access2,DSW2,10,T0236,cml_send_cli_command,231,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,accessA,ASW1,8,T0237,cml_send_cli_command,190,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,vlan,ASW1,8,T0237,cml_send_cli_command,75,"10   VLAN0010                         active    Et0/0, Et0/1, Et0/2"
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,svi,DSW1,9,T0235,cml_send_cli_command,89,Vlan10                 192.168.10.2    YES NVRAM  up                    up
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,gateway,CLIENT1,25,T0247,cml_send_cli_command,20,default via 192.168.10.1 dev eth0
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,alternate,R1,7,T0234,cml_send_cli_command,42,O     192.168.10.0/24 [110/11] via 10.0.23.1
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,service,CLIENT1,20,T0246,cml_send_cli_command,15,64 bytes from 172.16.100.1:
+32,TOP-02-B03-P1,D32,TOP-02,Mistral,TOP-02-B03,True,neighborD,DSW1,21,T0255,cml_send_cli_command,3,3.3.3.3           1   EXSTART/DR      00:00:38    10.0.13.2       Ethernet0/3
+32,TOP-02-B03-P1,D32,TOP-02,Mistral,TOP-02-B03,True,override,DSW1,17,T0254,cml_send_cli_command,11,ip mtu 1400
+32,TOP-02-B03-P1,D32,TOP-02,Mistral,TOP-02-B03,True,peer,R1,18,T0253,cml_send_cli_command,5,interface Ethernet0/0 / ip address 10.0.13.2 255.255.255.252
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,neighborD,DSW1,10,T0352,cml_send_cli_command,269,3.3.3.3           1   EXSTART/DR      00:00:38    10.0.13.2       Ethernet0/3
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,override,DSW1,10,T0352,cml_send_cli_command,124,ip mtu 1400
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,peer,R1,17,T0358,cml_send_cli_command,116,interface Ethernet0/0 / ip address 10.0.13.2 255.255.255.252
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,ethernetD,DSW1,26,T0360,cml_send_cli_command,30,MTU 1500 bytes
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,access1,DSW1,10,T0352,cml_send_cli_command,105,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,access2,DSW2,9,T0353,cml_send_cli_command,105,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,accessA,ASW1,8,T0354,cml_send_cli_command,99,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,vlan,ASW1,8,T0354,cml_send_cli_command,100,switchport access vlan 10
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,svi,DSW1,10,T0352,cml_send_cli_command,126,interface Vlan10 / ip address 192.168.10.2 255.255.255.0
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,gateway,CLIENT1,11,T0355,cml_send_cli_command,17,default via 192.168.10.1 dev eth0
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,alternate,R1,19,T0359,cml_send_cli_command,166,O     192.168.10.0/24 [110/11] via 10.0.23.1
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,service,CLIENT1,11,T0355,cml_send_cli_command,36,64 bytes from 172.16.100.1:
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,neighbor1,R1,21,T0268,cml_send_cli_command,6,1.1.1.1           1   EXSTART/BDR     00:00:39    10.0.13.1       Ethernet0/0
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,neighborD,DSW1,23,T0267,cml_send_cli_command,27,3.3.3.3           1   EXSTART/DR      00:00:39    10.0.13.2       Ethernet0/3
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,override,DSW1,18,T0263,cml_send_cli_command,124,ip mtu 1400
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,peer,R1,19,T0262,cml_send_cli_command,116,interface Ethernet0/0 / ip address 10.0.13.2 255.255.255.252
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,ethernetD,DSW1,15,T0259,cml_send_cli_command,198,MTU 1500 bytes
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,access1,DSW1,18,T0263,cml_send_cli_command,105,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,access2,DSW2,17,T0264,cml_send_cli_command,105,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,accessA,ASW1,16,T0265,cml_send_cli_command,99,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,vlan,ASW1,13,T0260,cml_send_cli_command,14,"10   VLAN0010                         active    Et0/0, Et0/1, Et0/2"
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,svi,DSW1,15,T0259,cml_send_cli_command,9,Vlan10                 192.168.10.2    YES NVRAM  up                    up
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,gateway,CLIENT1,20,T0266,cml_send_cli_command,17,default via 192.168.10.1 dev eth0
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,alternate,R1,19,T0262,cml_send_cli_command,192,O     192.168.10.0/24 [110/11] via 10.0.23.1
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,service,CLIENT1,25,T0269,cml_send_cli_command,16,64 bytes from 172.16.100.1:
+35,TOP-02-B04-P1,D35,TOP-02,Mistral,TOP-02-B04,True,neighbor1,R1,16,T0275,cml_send_cli_command,6,1.1.1.1           1   EXSTART/BDR     00:00:39    10.0.13.1       Ethernet0/0
+35,TOP-02-B04-P1,D35,TOP-02,Mistral,TOP-02-B04,True,override,DSW1,15,T0273,cml_send_cli_command,122,ip mtu 1400
+35,TOP-02-B04-P1,D35,TOP-02,Mistral,TOP-02-B04,True,peer,R1,18,T0276,cml_send_cli_command,114,interface Ethernet0/0 / ip address 10.0.13.2 255.255.255.252
+35,TOP-02-B04-P1,D35,TOP-02,Mistral,TOP-02-B04,True,access1,DSW1,15,T0273,cml_send_cli_command,103,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+35,TOP-02-B04-P1,D35,TOP-02,Mistral,TOP-02-B04,True,accessA,ASW1,14,T0274,cml_send_cli_command,97,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+35,TOP-02-B04-P1,D35,TOP-02,Mistral,TOP-02-B04,True,vlan,ASW1,14,T0274,cml_send_cli_command,98,switchport access vlan 10
+35,TOP-02-B04-P1,D35,TOP-02,Mistral,TOP-02-B04,True,svi,DSW1,12,T0272,cml_send_cli_command,7,Vlan10                 192.168.10.2    YES NVRAM  up                    up
+35,TOP-02-B04-P1,D35,TOP-02,Mistral,TOP-02-B04,True,gateway,CLIENT1,19,T0277,cml_send_cli_command,1,default via 192.168.10.1 dev eth0
+35,TOP-02-B04-P1,D35,TOP-02,Mistral,TOP-02-B04,True,alternate,R1,22,T0278,cml_send_cli_command,18,O     192.168.10.0/24 [110/11] via 10.0.23.1
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,neighbor1,R1,18,T0284,cml_send_cli_command,37,1.1.1.1           1   EXSTART/BDR     00:00:39    10.0.13.1       Ethernet0/0
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,neighborD,DSW1,58,T0292,cml_send_cli_command,3,3.3.3.3           1   EXSTART/DR      00:00:37    10.0.13.2       Ethernet0/3
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,ethernetD,DSW1,45,T0287,cml_send_cli_command,4,MTU 1500 bytes
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,vlan,ASW1,32,T0285,cml_send_cli_command,6,"10   VLAN0010                         active    Et0/0, Et0/1, Et0/2"
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,gateway,CLIENT1,15,T0283,cml_send_cli_command,17,default via 192.168.10.1 dev eth0
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,alternate,R1,18,T0284,cml_send_cli_command,25,O     192.168.10.0/24 [110/11] via 10.0.23.1
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,service,CLIENT1,15,T0283,cml_send_cli_command,39,64 bytes from 172.16.100.1:
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,neighbor1,R1,6,T0362,cml_send_cli_command,14,1.1.1.1           1   EXSTART/BDR     00:00:36    10.0.13.1       Ethernet0/0
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,neighborD,DSW1,8,T0363,cml_send_cli_command,15,3.3.3.3           1   EXSTART/DR      00:00:38    10.0.13.2       Ethernet0/3
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,override,DSW1,4,T0361,cml_download_lab_topology,122,ip mtu 1400
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,peer,R1,4,T0361,cml_download_lab_topology,114,interface Ethernet0/0 / ip address 10.0.13.2 255.255.255.252
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,ethernetD,DSW1,8,T0363,cml_send_cli_command,102,MTU 1500 bytes
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,access1,DSW1,4,T0361,cml_download_lab_topology,103,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,access2,DSW2,4,T0361,cml_download_lab_topology,103,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,accessA,ASW1,4,T0361,cml_download_lab_topology,97,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,vlan,ASW1,12,T0367,cml_send_cli_command,65,"10   VLAN0010                         active    Et0/0, Et0/1, Et0/2"
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,svi,DSW1,8,T0363,cml_send_cli_command,9,Vlan10                 192.168.10.2    YES NVRAM  up                    up
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,gateway,CLIENT1,9,T0364,cml_send_cli_command,17,default via 192.168.10.1 dev eth0
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,alternate,R1,6,T0362,cml_send_cli_command,34,O     192.168.10.0/24 [110/11] via 10.0.23.1
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,service,CLIENT1,9,T0364,cml_send_cli_command,60,64 bytes from 172.16.100.1:
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,neighbor1,R1,17,T0377,cml_send_cli_command,6,1.1.1.1           1   INIT/DROTHER    00:00:38    10.0.13.1       Ethernet0/0
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,neighborD,DSW1,20,T0381,cml_send_cli_command,30,3.3.3.3           1   EXSTART/DR      00:00:38    10.0.13.2       Ethernet0/3
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,override,DSW1,10,T0373,cml_send_cli_command,268,ip mtu 1400
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,peer,R1,7,T0372,cml_send_cli_command,158,interface Ethernet0/0 / ip address 10.0.13.2 255.255.255.252
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,ip1,R1,30,T0382,cml_send_cli_command,5,MTU is 1500 bytes
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,ethernetD,DSW1,20,T0381,cml_send_cli_command,36,MTU 1500 bytes
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,access1,DSW1,10,T0373,cml_send_cli_command,249,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,access2,DSW2,9,T0374,cml_send_cli_command,251,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,accessA,ASW1,8,T0375,cml_send_cli_command,218,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,vlan,ASW1,8,T0375,cml_send_cli_command,95,"10   VLAN0010                         active    Et0/0, Et0/1, Et0/2"
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,svi,DSW1,10,T0373,cml_send_cli_command,109,Vlan10                 192.168.10.2    YES NVRAM  up                    up
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,alternate,R1,7,T0372,cml_send_cli_command,42,O     192.168.10.0/24 [110/11] via 10.0.23.1
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,neighbor1,R1,12,T0302,cml_send_cli_command,14,1.1.1.1           1   EXSTART/BDR     00:00:37    10.0.13.1       Ethernet0/0
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,neighborD,DSW1,18,T0307,cml_send_cli_command,15,3.3.3.3           1   DOWN/DROTHER       -        10.0.13.2       Ethernet0/3
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,override,DSW1,18,T0307,cml_send_cli_command,217,ip mtu 1400
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,peer,R1,12,T0302,cml_send_cli_command,46,interface Ethernet0/0 / ip address 10.0.13.2 255.255.255.252
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,ip1,R1,16,T0310,cml_send_cli_command,61,MTU is 1500 bytes
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,ethernetD,DSW1,24,T0315,cml_send_cli_command,5,MTU 1500 bytes
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,access1,DSW1,18,T0307,cml_send_cli_command,198,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,access2,DSW2,17,T0308,cml_send_cli_command,198,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,accessA,ASW1,15,T0309,cml_send_cli_command,146,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,vlan,ASW1,15,T0309,cml_send_cli_command,35,"10   VLAN0010                         active    Et0/0, Et0/1, Et0/2"
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,svi,DSW1,18,T0307,cml_send_cli_command,9,Vlan10                 192.168.10.2    YES NVRAM  up                    up
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,gateway,CLIENT1,14,T0306,cml_send_cli_command,17,default via 192.168.10.1 dev eth0
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,alternate,R1,12,T0302,cml_send_cli_command,40,O     192.168.10.0/24 [110/11] via 10.0.23.1
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,service,CLIENT1,23,T0314,cml_send_cli_command,24,64 bytes from 172.16.100.1:
+38,TOP-02-B05-P3,D38,TOP-02,Mistral,TOP-02-B05,True,svi,DSW1,13,T0317,cml_send_cli_command,7,Vlan10                 192.168.10.2    YES NVRAM  up                    up
+38,TOP-02-B05-P3,D38,TOP-02,Mistral,TOP-02-B05,True,alternate,R1,11,T0316,cml_send_cli_command,24,O     192.168.10.0/24 [110/11] via 10.0.23.1
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,neighbor1,R1,24,T0323,cml_send_cli_command,6,1.1.1.1           1   EXSTART/BDR     00:00:38    10.0.13.1       Ethernet0/0
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,neighborD,DSW1,22,T0324,cml_send_cli_command,5,3.3.3.3           1   EXSTART/DR      00:00:39    10.0.13.2       Ethernet0/3
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,override,DSW1,22,T0324,cml_send_cli_command,66,ip mtu 1400
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,peer,R1,24,T0323,cml_send_cli_command,55,interface Ethernet0/0 / ip address 10.0.13.2 255.255.255.252
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,ethernetD,DSW1,28,T0328,cml_send_cli_command,35,MTU 1500 bytes
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,access1,DSW1,22,T0324,cml_send_cli_command,50,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,access2,DSW2,23,T0325,cml_send_cli_command,51,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,accessA,ASW1,25,T0326,cml_send_cli_command,152,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,vlan,ASW1,12,T0320,cml_send_cli_command,21,"10   VLAN0010                         active    Et0/0, Et0/1, Et0/2"
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,svi,DSW1,13,T0319,cml_send_cli_command,9,Vlan10                 192.168.10.2    YES NVRAM  up                    up
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,gateway,CLIENT1,15,T0321,cml_send_cli_command,17,default via 192.168.10.1 dev eth0
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,neighborD,DSW1,42,T0526,cml_send_cli_command,24,3.3.3.3           1   DOWN/DROTHER       -        10.0.13.2       Ethernet0/3
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,override,DSW1,56,T0528,cml_send_cli_command,8,ip mtu 1400
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,peer,R1,53,T0527,cml_send_cli_command,32,interface Ethernet0/0 / ip address 10.0.13.2 255.255.255.252
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,access2,DSW2,35,T0523,cml_send_cli_command,5,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,accessA,ASW1,30,T0524,cml_send_cli_command,128,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,vlan,ASW1,21,T0522,cml_send_cli_command,5,"10   VLAN0010                         active    Et0/0, Et0/1, Et0/2"
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,svi,DSW1,23,T0521,cml_send_cli_command,56,Vlan10                 192.168.10.2    YES NVRAM  up                    up
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,gateway,CLIENT1,19,T0520,cml_send_cli_command,1,default via 192.168.10.1 dev eth0
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,alternate,R1,18,T0519,cml_send_cli_command,24,O     192.168.10.0/24 [110/11] via 10.0.23.1
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,service,CLIENT1,38,T0525,cml_send_cli_command,18,64 bytes from 172.16.100.1:
+41,TOP-02-B06-P3,D41,TOP-02,Mistral,TOP-02-B06,True,neighborD,DSW1,29,T0338,cml_send_cli_command,3,3.3.3.3           1   EXSTART/DR      00:00:38    10.0.13.2       Ethernet0/3
+41,TOP-02-B06-P3,D41,TOP-02,Mistral,TOP-02-B06,True,override,DSW1,17,T0335,cml_send_cli_command,8,ip mtu 1400
+41,TOP-02-B06-P3,D41,TOP-02,Mistral,TOP-02-B06,True,peer,R1,16,T0333,cml_send_cli_command,6,interface Ethernet0/0 / ip address 10.0.13.2 255.255.255.252
+41,TOP-02-B06-P3,D41,TOP-02,Mistral,TOP-02-B06,True,access1,DSW1,19,T0336,cml_send_cli_command,8,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+41,TOP-02-B06-P3,D41,TOP-02,Mistral,TOP-02-B06,True,svi,DSW1,12,T0331,cml_send_cli_command,7,Vlan10                 192.168.10.2    YES NVRAM  up                    up
+41,TOP-02-B06-P3,D41,TOP-02,Mistral,TOP-02-B06,True,gateway,CLIENT1,24,T0337,cml_send_cli_command,1,default via 192.168.10.1 dev eth0
+41,TOP-02-B06-P3,D41,TOP-02,Mistral,TOP-02-B06,True,alternate,R1,18,T0334,cml_send_cli_command,24,O     192.168.10.0/24 [110/11] via 10.0.23.1
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,neighbor1,R1,21,T0550,cml_send_cli_command,4,1.1.1.1           1   EXSTART/BDR     00:00:38    10.0.13.1       Ethernet0/0
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,neighborD,DSW1,19,T0551,cml_send_cli_command,32,3.3.3.3           1   EXSTART/DR      00:00:38    10.0.13.2       Ethernet0/3
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,override,DSW1,31,T0555,cml_send_cli_command,15,ip mtu 1400
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,peer,R1,29,T0554,cml_send_cli_command,117,interface Ethernet0/0 / ip address 10.0.13.2 255.255.255.252
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,ethernetD,DSW1,25,T0552,cml_send_cli_command,7,MTU 1500 bytes
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,access1,DSW1,3,T0542,cml_download_lab_topology,103,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,access2,DSW2,3,T0542,cml_download_lab_topology,103,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,accessA,ASW1,3,T0542,cml_download_lab_topology,97,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,vlan,ASW1,3,T0542,cml_download_lab_topology,98,switchport access vlan 10
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,svi,DSW1,3,T0542,cml_download_lab_topology,124,interface Vlan10 / ip address 192.168.10.2 255.255.255.0
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,gateway,CLIENT1,8,T0547,cml_send_cli_command,17,default via 192.168.10.1 dev eth0
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,alternate,R1,12,T0548,cml_send_cli_command,25,O     192.168.10.0/24 [110/11] via 10.0.23.1
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,service,CLIENT1,8,T0547,cml_send_cli_command,60,64 bytes from 172.16.100.1:
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,neighbor1,R1,10,T0340,cml_send_cli_command,14,1.1.1.1           1   EXSTART/BDR     00:00:35    10.0.13.1       Ethernet0/0
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,neighborD,DSW1,13,T0341,cml_send_cli_command,234,3.3.3.3           1   EXSTART/DR      00:00:39    10.0.13.2       Ethernet0/3
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,override,DSW1,13,T0341,cml_send_cli_command,294,ip mtu 1400
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,peer,R1,10,T0340,cml_send_cli_command,115,interface Ethernet0/0 / ip address 10.0.13.2 255.255.255.252
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,ethernetD,DSW1,13,T0341,cml_send_cli_command,159,MTU 1500 bytes
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,access1,DSW1,13,T0341,cml_send_cli_command,286,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,access2,DSW2,12,T0342,cml_send_cli_command,287,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,accessA,ASW1,11,T0343,cml_send_cli_command,195,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,vlan,ASW1,11,T0343,cml_send_cli_command,166,"10   VLAN0010                         active    Et0/0, Et0/1, Et0/2"
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,svi,DSW1,13,T0341,cml_send_cli_command,9,Vlan10                 192.168.10.2    YES NVRAM  up                    up
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,gateway,CLIENT1,14,T0344,cml_send_cli_command,17,default via 192.168.10.1 dev eth0
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,alternate,R1,10,T0340,cml_send_cli_command,40,O     192.168.10.0/24 [110/11] via 10.0.23.1
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,service,CLIENT1,14,T0344,cml_send_cli_command,44,64 bytes from 172.16.100.1:
+49,TOP-02-B07-P3,D49,TOP-02,Mistral,TOP-02-B07,True,neighbor1,R1,22,T0389,cml_send_cli_command,6,1.1.1.1           1   EXSTART/BDR     00:00:35    10.0.13.1       Ethernet0/0
+49,TOP-02-B07-P3,D49,TOP-02,Mistral,TOP-02-B07,True,override,DSW1,17,T0386,cml_send_cli_command,122,ip mtu 1400
+49,TOP-02-B07-P3,D49,TOP-02,Mistral,TOP-02-B07,True,peer,R1,14,T0385,cml_send_cli_command,114,interface Ethernet0/0 / ip address 10.0.13.2 255.255.255.252
+49,TOP-02-B07-P3,D49,TOP-02,Mistral,TOP-02-B07,True,access1,DSW1,17,T0386,cml_send_cli_command,103,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+49,TOP-02-B07-P3,D49,TOP-02,Mistral,TOP-02-B07,True,access2,DSW2,16,T0387,cml_send_cli_command,103,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+49,TOP-02-B07-P3,D49,TOP-02,Mistral,TOP-02-B07,True,accessA,ASW1,13,T0384,cml_send_cli_command,97,interface Ethernet0/0 / switchport access vlan 10 / switchport mode access
+49,TOP-02-B07-P3,D49,TOP-02,Mistral,TOP-02-B07,True,vlan,ASW1,13,T0384,cml_send_cli_command,98,switchport access vlan 10
+49,TOP-02-B07-P3,D49,TOP-02,Mistral,TOP-02-B07,True,svi,DSW1,17,T0386,cml_send_cli_command,124,interface Vlan10 / ip address 192.168.10.2 255.255.255.0
+49,TOP-02-B07-P3,D49,TOP-02,Mistral,TOP-02-B07,True,gateway,CLIENT1,18,T0388,cml_send_cli_command,1,default via 192.168.10.1 dev eth0
+49,TOP-02-B07-P3,D49,TOP-02,Mistral,TOP-02-B07,True,alternate,R1,23,T0390,cml_send_cli_command,24,O     192.168.10.0/24 [110/11] via 10.0.23.1
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,area1,R1,12,T0557,cml_send_cli_command,136,ipv6 address 2001:DB8:12::1/64 / ipv6 ospf 1 area 0
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,area2,R2,13,T0558,cml_send_cli_command,137,ipv6 address 2001:DB8:12::2/64 / ipv6 ospf 1 area 1
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,out,R2,13,T0558,cml_send_cli_command,132,ipv6 traffic-filter BRANCH-FILTER out
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,deny,R2,18,T0561,cml_send_cli_command,72,deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64 sequence 10
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,unused,R3,11,T0559,cml_send_cli_command,4,Ethernet0/0            unassigned      YES TFTP   administratively down down
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,branch,R2,13,T0558,cml_send_cli_command,4,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,v4HQ,R1,12,T0557,cml_send_cli_command,78,O        10.20.20.0/24 [110/20] via 10.0.12.2
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,v4BR,R2,13,T0558,cml_send_cli_command,76,O        10.10.10.0/24 [110/20] via 10.0.12.1
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,via,R3,11,T0559,cml_send_cli_command,68,O        10.0.12.0/30 [110/110] via 10.0.23.1
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,v6route,R1,17,T0560,cml_send_cli_command,61,"O   2001:DB8:20::/64 [110/210] / via FE80::A8BB:CCFF:FE00:1F10, Ethernet0/2"
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,area1,R1,12,T0394,cml_send_cli_command,120,ipv6 address 2001:DB8:12::1/64 / ipv6 ospf 1 area 0
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,area2,R2,11,T0395,cml_send_cli_command,121,ipv6 address 2001:DB8:12::2/64 / ipv6 ospf 1 area 1
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,out,R2,11,T0395,cml_send_cli_command,115,ipv6 traffic-filter BRANCH-FILTER out
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,deny,R2,11,T0395,cml_send_cli_command,158,sequence 10 deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,unused,R3,15,T0398,cml_send_cli_command,2,Ethernet0/0            unassigned      YES TFTP   administratively down down
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,branch,R2,14,T0397,cml_send_cli_command,2,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,v4HQ,R1,19,T0399,cml_send_cli_command,24,O        10.20.20.0/24 [110/20] via 10.0.12.2
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,v4BR,R2,20,T0400,cml_send_cli_command,22,O        10.10.10.0/24 [110/20] via 10.0.12.1
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,via,R3,21,T0401,cml_send_cli_command,17,O        10.0.12.0/30 [110/110] via 10.0.23.1
+51,TOP-03-B01-P3,D51,TOP-03,Luna,TOP-03-B01,True,unused,R3,13,T0406,cml_send_cli_command,41,Ethernet0/0            unassigned      YES TFTP   administratively down down
+51,TOP-03-B01-P3,D51,TOP-03,Luna,TOP-03-B01,True,branch,R2,15,T0405,cml_send_cli_command,41,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+51,TOP-03-B01-P3,D51,TOP-03,Luna,TOP-03-B01,True,v4HQ,R1,14,T0404,cml_send_cli_command,157,O        10.20.20.0/24 [110/20] via 10.0.12.2
+51,TOP-03-B01-P3,D51,TOP-03,Luna,TOP-03-B01,True,v4BR,R2,15,T0405,cml_send_cli_command,155,O        10.10.10.0/24 [110/20] via 10.0.12.1
+51,TOP-03-B01-P3,D51,TOP-03,Luna,TOP-03-B01,True,via,R3,13,T0406,cml_send_cli_command,121,O        10.0.12.0/30 [110/110] via 10.0.23.1
+52,TOP-03-B02-P2,D52,TOP-03,Mistral,TOP-03-B02,False,area1,R1,18,T0418,cml_send_cli_command,21,ipv6 address 2001:DB8:12::1/64 / ipv6 ospf 1 area 0
+52,TOP-03-B02-P2,D52,TOP-03,Mistral,TOP-03-B02,False,area2,R2,19,T0419,cml_send_cli_command,22,ipv6 address 2001:DB8:12::2/64 / ipv6 ospf 1 area 1
+52,TOP-03-B02-P2,D52,TOP-03,Mistral,TOP-03-B02,False,out,R2,19,T0419,cml_send_cli_command,10,ipv6 traffic-filter BRANCH-FILTER out
+52,TOP-03-B02-P2,D52,TOP-03,Mistral,TOP-03-B02,False,unused,R3,17,T0417,cml_send_cli_command,2,Ethernet0/0            unassigned      YES TFTP   administratively down down
+52,TOP-03-B02-P2,D52,TOP-03,Mistral,TOP-03-B02,False,branch,R2,16,T0416,cml_send_cli_command,2,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+52,TOP-03-B02-P2,D52,TOP-03,Mistral,TOP-03-B02,False,v4HQ,R1,18,T0418,cml_send_cli_command,63,O        10.20.20.0/24 [110/20] via 10.0.12.2
+52,TOP-03-B02-P2,D52,TOP-03,Mistral,TOP-03-B02,False,v4BR,R2,19,T0419,cml_send_cli_command,62,O        10.10.10.0/24 [110/20] via 10.0.12.1
+52,TOP-03-B02-P2,D52,TOP-03,Mistral,TOP-03-B02,False,via,R3,20,T0420,cml_send_cli_command,45,O        10.0.12.0/30 [110/110] via 10.0.23.1
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,unused,R3,10,T0423,cml_send_cli_command,4,Ethernet0/0            unassigned      YES TFTP   administratively down down
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,branch,R2,12,T0422,cml_send_cli_command,4,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,v4HQ,R1,11,T0421,cml_send_cli_command,33,O        10.20.20.0/24 [110/20] via 10.0.12.2
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,v4BR,R2,12,T0422,cml_send_cli_command,31,O        10.10.10.0/24 [110/20] via 10.0.12.1
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,via,R3,10,T0423,cml_send_cli_command,26,O        10.0.12.0/30 [110/110] via 10.0.23.1
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,area1,R1,26,T0439,cml_send_cli_command,122,Et0/1        1     0               3          10    DR    0/0
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,area2,R2,24,T0438,cml_send_cli_command,125,Et0/1        1     1               3          10    DR    0/0
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,out,R2,20,T0437,cml_send_cli_command,33,ipv6 traffic-filter BRANCH-FILTER out
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,deny,R2,24,T0438,cml_send_cli_command,129,sequence 10 deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,unused,R3,12,T0434,cml_send_cli_command,4,Ethernet0/0            unassigned      YES TFTP   administratively down down
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,branch,R2,13,T0433,cml_send_cli_command,4,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,v4HQ,R1,14,T0432,cml_send_cli_command,120,O        10.20.20.0/24 [110/20] via 10.0.12.2
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,v4BR,R2,13,T0433,cml_send_cli_command,118,O        10.10.10.0/24 [110/20] via 10.0.12.1
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,via,R3,12,T0434,cml_send_cli_command,84,O        10.0.12.0/30 [110/110] via 10.0.23.1
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,v6route,R1,26,T0439,cml_send_cli_command,105,"O   2001:DB8:20::/64 [110/210] / via FE80::A8BB:CCFF:FE00:1F10, Ethernet0/2"
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,area1,R1,10,T0441,cml_send_cli_command,120,ipv6 address 2001:DB8:12::1/64 / ipv6 ospf 1 area 0
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,area2,R2,11,T0442,cml_send_cli_command,121,ipv6 address 2001:DB8:12::2/64 / ipv6 ospf 1 area 1
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,out,R2,11,T0442,cml_send_cli_command,115,ipv6 traffic-filter BRANCH-FILTER out
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,deny,R2,11,T0442,cml_send_cli_command,158,sequence 10 deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,unused,R3,14,T0445,cml_send_cli_command,4,Ethernet0/0            unassigned      YES TFTP   administratively down down
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,branch,R2,15,T0444,cml_send_cli_command,4,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,v4HQ,R1,13,T0443,cml_send_cli_command,46,O        10.20.20.0/24 [110/20] via 10.0.12.2
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,v4BR,R2,15,T0444,cml_send_cli_command,44,O        10.10.10.0/24 [110/20] via 10.0.12.1
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,via,R3,14,T0445,cml_send_cli_command,38,O        10.0.12.0/30 [110/110] via 10.0.23.1
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,v6route,R1,13,T0443,cml_send_cli_command,73,"O   2001:DB8:20::/64 [110/210] / via FE80::A8BB:CCFF:FE00:1F10, Ethernet0/2"
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,area1,R1,26,T0458,cml_send_cli_command,47,"Area 0, Process ID 1, Instance ID 0, Router ID 1.1.1.1"
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,area2,R2,24,T0459,cml_send_cli_command,56,"Area 1, Process ID 1, Instance ID 0, Router ID 2.2.2.2"
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,out,R2,29,T0461,cml_send_cli_command,24,ipv6 traffic-filter BRANCH-FILTER out
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,deny,R2,33,T0462,cml_send_cli_command,4,deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64 (15 matches) sequence 10
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,unused,R3,15,T0455,cml_send_cli_command,4,Ethernet0/0            unassigned      YES TFTP   administratively down down
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,branch,R2,17,T0454,cml_send_cli_command,4,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,v4HQ,R1,16,T0453,cml_send_cli_command,46,O        10.20.20.0/24 [110/20] via 10.0.12.2
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,v4BR,R2,17,T0454,cml_send_cli_command,44,O        10.10.10.0/24 [110/20] via 10.0.12.1
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,via,R3,15,T0455,cml_send_cli_command,38,O        10.0.12.0/30 [110/110] via 10.0.23.1
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,v6route,R1,16,T0453,cml_send_cli_command,73,"O   2001:DB8:20::/64 [110/210] / via FE80::A8BB:CCFF:FE00:1F10, Ethernet0/2"
+58,TOP-03-B04-P2,D58,TOP-03,Mistral,TOP-03-B04,True,unused,R3,9,T0465,cml_send_cli_command,2,Ethernet0/0            unassigned      YES TFTP   administratively down down
+58,TOP-03-B04-P2,D58,TOP-03,Mistral,TOP-03-B04,True,branch,R2,7,T0464,cml_send_cli_command,2,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+58,TOP-03-B04-P2,D58,TOP-03,Mistral,TOP-03-B04,True,v4BR,R2,22,T0468,cml_send_cli_command,30,O        10.10.10.0/24 [110/20] via 10.0.12.1
+58,TOP-03-B04-P2,D58,TOP-03,Mistral,TOP-03-B04,True,via,R3,23,T0469,cml_send_cli_command,25,O        10.0.12.0/30 [110/110] via 10.0.23.1
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,area1,R1,12,T0603,cml_send_cli_command,200,ipv6 address 2001:DB8:12::1/64 / ipv6 ospf 1 area 0
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,area2,R2,11,T0604,cml_send_cli_command,201,ipv6 address 2001:DB8:12::2/64 / ipv6 ospf 1 area 1
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,out,R2,11,T0604,cml_send_cli_command,195,ipv6 traffic-filter BRANCH-FILTER out
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,deny,R2,11,T0604,cml_send_cli_command,238,sequence 10 deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,unused,R3,13,T0605,cml_send_cli_command,4,Ethernet0/0            unassigned      YES TFTP   administratively down down
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,branch,R2,11,T0604,cml_send_cli_command,4,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,v4HQ,R1,12,T0603,cml_send_cli_command,71,O        10.20.20.0/24 [110/20] via 10.0.12.2
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,v4BR,R2,11,T0604,cml_send_cli_command,69,O        10.10.10.0/24 [110/20] via 10.0.12.1
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,via,R3,13,T0605,cml_send_cli_command,61,O        10.0.12.0/30 [110/110] via 10.0.23.1
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,v6route,R1,19,T0606,cml_send_cli_command,22,"O   2001:DB8:20::/64 [110/210] / via FE80::A8BB:CCFF:FE00:1F10, Ethernet0/2"
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,area1,R1,13,T0475,cml_send_cli_command,72,"Area 0, Process ID 1, Instance ID 0, Router ID 1.1.1.1"
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,area2,R2,14,T0476,cml_send_cli_command,72,"Area 1, Process ID 1, Instance ID 0, Router ID 2.2.2.2"
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,out,R2,20,T0477,cml_send_cli_command,26,ipv6 traffic-filter BRANCH-FILTER out
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,deny,R2,22,T0478,cml_send_cli_command,4,deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64 (24 matches) sequence 10
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,unused,R3,11,T0474,cml_send_cli_command,4,Ethernet0/0            unassigned      YES TFTP   administratively down down
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,branch,R2,12,T0473,cml_send_cli_command,4,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,v4HQ,R1,10,T0472,cml_send_cli_command,46,O        10.20.20.0/24 [110/20] via 10.0.12.2
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,v4BR,R2,12,T0473,cml_send_cli_command,44,O        10.10.10.0/24 [110/20] via 10.0.12.1
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,via,R3,11,T0474,cml_send_cli_command,38,O        10.0.12.0/30 [110/110] via 10.0.23.1
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,v6route,R1,10,T0472,cml_send_cli_command,73,"O   2001:DB8:20::/64 [110/210] / via FE80::A8BB:CCFF:FE00:1F10, Ethernet0/2"
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,unused,R3,20,T0484,cml_send_cli_command,4,Ethernet0/0            unassigned      YES TFTP   administratively down down
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,branch,R2,17,T0482,cml_send_cli_command,2,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,v4HQ,R1,18,T0481,cml_send_cli_command,24,O        10.20.20.0/24 [110/20] via 10.0.12.2
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,v4BR,R2,19,T0483,cml_send_cli_command,22,O        10.10.10.0/24 [110/20] via 10.0.12.1
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,via,R3,21,T0485,cml_send_cli_command,55,O        10.0.12.0/30 [110/110] via 10.0.23.1
+80,TOP-03-B06-P1,D80,TOP-03,Sol,TOP-03-B06,True,area1,R1,8,T0607,cml_send_cli_command,82,Et0/1        1     0               3          10    DR    0/0
+80,TOP-03-B06-P1,D80,TOP-03,Sol,TOP-03-B06,True,area2,R2,7,T0608,cml_send_cli_command,83,Et0/1        1     1               3          10    DR    0/0
+80,TOP-03-B06-P1,D80,TOP-03,Sol,TOP-03-B06,True,out,R2,16,T0610,cml_send_cli_command,20,Outgoing access list BRANCH-FILTER
+80,TOP-03-B06-P1,D80,TOP-03,Sol,TOP-03-B06,True,deny,R2,7,T0608,cml_send_cli_command,87,deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64 sequence 10
+80,TOP-03-B06-P1,D80,TOP-03,Sol,TOP-03-B06,True,unused,R3,6,T0609,cml_send_cli_command,4,Ethernet0/0            unassigned      YES TFTP   administratively down down
+80,TOP-03-B06-P1,D80,TOP-03,Sol,TOP-03-B06,True,branch,R2,7,T0608,cml_send_cli_command,4,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+80,TOP-03-B06-P1,D80,TOP-03,Sol,TOP-03-B06,True,v4HQ,R1,8,T0607,cml_send_cli_command,53,O        10.20.20.0/24 [110/20] via 10.0.12.2
+80,TOP-03-B06-P1,D80,TOP-03,Sol,TOP-03-B06,True,v4BR,R2,7,T0608,cml_send_cli_command,53,O        10.10.10.0/24 [110/20] via 10.0.12.1
+80,TOP-03-B06-P1,D80,TOP-03,Sol,TOP-03-B06,True,via,R3,6,T0609,cml_send_cli_command,52,O        10.0.12.0/30 [110/110] via 10.0.23.1
+80,TOP-03-B06-P1,D80,TOP-03,Sol,TOP-03-B06,True,v6route,R1,8,T0607,cml_send_cli_command,68,"O   2001:DB8:20::/64 [110/210] / via FE80::A8BB:CCFF:FE00:1F10, Ethernet0/2"
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,area1,R1,20,T0503,cml_send_cli_command,120,ipv6 address 2001:DB8:12::1/64 / ipv6 ospf 1 area 0
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,area2,R2,21,T0504,cml_send_cli_command,121,ipv6 address 2001:DB8:12::2/64 / ipv6 ospf 1 area 1
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,out,R2,21,T0504,cml_send_cli_command,115,ipv6 traffic-filter BRANCH-FILTER out
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,deny,R2,21,T0504,cml_send_cli_command,158,sequence 10 deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,unused,R3,13,T0499,cml_send_cli_command,2,Ethernet0/0            unassigned      YES TFTP   administratively down down
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,branch,R2,11,T0498,cml_send_cli_command,2,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,v4HQ,R1,30,T0505,cml_send_cli_command,18,O        10.20.20.0/24 [110/20] via 10.0.12.2
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,v4BR,R2,31,T0506,cml_send_cli_command,18,O        10.10.10.0/24 [110/20] via 10.0.12.1
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,via,R3,32,T0507,cml_send_cli_command,17,O        10.0.12.0/30 [110/110] via 10.0.23.1
+62,TOP-03-B06-P3,D62,TOP-03,Luna,TOP-03-B06,True,area1,R1,14,T0511,cml_send_cli_command,162,ipv6 address 2001:DB8:12::1/64 / ipv6 ospf 1 area 0
+62,TOP-03-B06-P3,D62,TOP-03,Luna,TOP-03-B06,True,area2,R2,16,T0512,cml_send_cli_command,165,ipv6 address 2001:DB8:12::2/64 / ipv6 ospf 1 area 1
+62,TOP-03-B06-P3,D62,TOP-03,Luna,TOP-03-B06,True,out,R2,16,T0512,cml_send_cli_command,160,ipv6 traffic-filter BRANCH-FILTER out
+62,TOP-03-B06-P3,D62,TOP-03,Luna,TOP-03-B06,True,deny,R2,16,T0512,cml_send_cli_command,147,deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64 (24 matches) sequence 10
+62,TOP-03-B06-P3,D62,TOP-03,Luna,TOP-03-B06,True,unused,R3,12,T0510,cml_send_cli_command,4,Ethernet0/0            unassigned      YES TFTP   administratively down down
+62,TOP-03-B06-P3,D62,TOP-03,Luna,TOP-03-B06,True,branch,R2,11,T0509,cml_send_cli_command,4,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+62,TOP-03-B06-P3,D62,TOP-03,Luna,TOP-03-B06,True,v4HQ,R1,13,T0508,cml_send_cli_command,33,O        10.20.20.0/24 [110/20] via 10.0.12.2
+62,TOP-03-B06-P3,D62,TOP-03,Luna,TOP-03-B06,True,v4BR,R2,11,T0509,cml_send_cli_command,31,O        10.10.10.0/24 [110/20] via 10.0.12.1
+62,TOP-03-B06-P3,D62,TOP-03,Luna,TOP-03-B06,True,via,R3,12,T0510,cml_send_cli_command,26,O        10.0.12.0/30 [110/110] via 10.0.23.1
+62,TOP-03-B06-P3,D62,TOP-03,Luna,TOP-03-B06,True,v6route,R1,21,T0513,cml_send_cli_command,40,"O   2001:DB8:20::/64 [110/210] / via FE80::A8BB:CCFF:FE00:1F10, Ethernet0/2"
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,area1,R1,18,T0582,cml_send_cli_command,68,ipv6 address 2001:DB8:12::1/64 / ipv6 ospf 1 area 0
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,area2,R2,16,T0583,cml_send_cli_command,71,ipv6 address 2001:DB8:12::2/64 / ipv6 ospf 1 area 1
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,out,R2,16,T0583,cml_send_cli_command,68,ipv6 traffic-filter BRANCH-FILTER out
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,deny,R2,10,T0581,cml_send_cli_command,103,deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64 sequence 10
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,unused,R3,6,T0578,cml_send_cli_command,4,Ethernet0/0            unassigned      YES TFTP   administratively down down
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,branch,R2,5,T0577,cml_send_cli_command,4,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,v4HQ,R1,7,T0576,cml_send_cli_command,33,O        10.20.20.0/24 [110/20] via 10.0.12.2
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,v4BR,R2,5,T0577,cml_send_cli_command,31,O        10.10.10.0/24 [110/20] via 10.0.12.1
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,via,R3,6,T0578,cml_send_cli_command,26,O        10.0.12.0/30 [110/110] via 10.0.23.1
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,v6route,R1,18,T0582,cml_send_cli_command,40,"O   2001:DB8:20::/64 [110/210] / via FE80::A8BB:CCFF:FE00:1F10, Ethernet0/2"
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,area1,R1,20,T0617,cml_send_cli_command,5,"Area 0, Process ID 1, Instance ID 0, Router ID 1.1.1.1"
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,area2,R2,22,T0618,cml_send_cli_command,5,"Area 1, Process ID 1, Instance ID 0, Router ID 2.2.2.2"
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,out,R2,26,T0619,cml_send_cli_command,15,ipv6 traffic-filter BRANCH-FILTER out
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,deny,R2,14,T0615,cml_send_cli_command,75,deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64 (24 matches) sequence 10
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,unused,R3,12,T0616,cml_send_cli_command,4,Ethernet0/0            unassigned      YES TFTP   administratively down down
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,branch,R2,14,T0615,cml_send_cli_command,4,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,v4HQ,R1,13,T0614,cml_send_cli_command,53,O        10.20.20.0/24 [110/20] via 10.0.12.2
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,v4BR,R2,14,T0615,cml_send_cli_command,53,O        10.10.10.0/24 [110/20] via 10.0.12.1
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,via,R3,12,T0616,cml_send_cli_command,52,O        10.0.12.0/30 [110/110] via 10.0.23.1
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,v6route,R1,13,T0614,cml_send_cli_command,68,"O   2001:DB8:20::/64 [110/210] / via FE80::A8BB:CCFF:FE00:1F10, Ethernet0/2"
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,unused,R3,15,T0593,cml_send_cli_command,2,Ethernet0/0            unassigned      YES TFTP   administratively down down
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,branch,R2,14,T0592,cml_send_cli_command,2,Ethernet0/0            10.20.20.1      YES NVRAM  up                    up
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,via,R3,32,T0596,cml_send_cli_command,17,O        10.0.12.0/30 [110/110] via 10.0.23.1

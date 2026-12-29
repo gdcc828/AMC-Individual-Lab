@@ -1,0 +1,332 @@
+dispatch,slot_id,run_id,topology,model,block,matched,report_line,text
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,9,1. R1 and R2 use different OSPF process IDs and do not share compatible area configuration on their transit link.
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,11,"3. R2 Ethernet0/1 uses a 20-second OSPF hello interval, while R1 uses the default 10-second interval."
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,12,"4. R2 and R3 use incompatible OSPF area assignments on their shared link: R2 Ethernet0/2 is in area 1, while R3 Ethernet0/1 is in area 0."
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,13,"5. R3 Ethernet0/1 is passive, preventing adjacency with R2."
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,113,"Therefore, the absence of adjacency is not caused by a physical link failure or an IPv4 addressing failure. The confirmed control-plane incompatibility is the OSPF hello/dead timer mismatch. R2 also uses a different OSPF process ID, although process IDs are locally significant and are not by themselves a fault."
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,138,"- Use the same OSPF area on both ends, currently area 0."
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,226,The area mismatch and passive-interface setting are independently sufficient to prevent adjacency.
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,394,"- The differing OSPF process IDs are not themselves a protocol fault because process IDs are locally significant. They are reported as a configuration inconsistency, not as the root cause."
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,11,### 1. OSPF timer mismatch between R1 and R2
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,64,### 2. OSPF area mismatch between R2 and R3
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,140,### 3. R3's R2-facing interface is configured passive
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,168,"R2's interface is actively sending OSPF hellos, but R3 cannot reciprocate. This fault independently prevents adjacency even after the area mismatch is corrected."
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,221,"This confirms no routed IPv6 reachability across the topology. However, IPv6 routing requirements are undocumented, so this is an **unverified design gap**, not a confirmed misconfiguration. If end-to-end IPv6 is required, enable IPv6 forwarding and deploy OSPFv3 or approved IPv6 static routing."
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,12,- **Root Cause**: Mixed OSPF area designations preventing neighbor adjacencies
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,14,  - R1 and R3 are configured with **OSPF Process ID 1 in Area 0**
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,15,  - R2 is configured with **OSPF Process ID 2 in Area 0 AND Area 1**
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,16,"  - R3's OSPF configuration uses `network 0.0.0.0 255.255.255.255 area 0` (catch-all), while R1 and R2 use specific network statements"
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,20,- **Root Cause**: Unintended passive interfaces blocking OSPF updates
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,23,  - R3 has `passive-interface Ethernet0/1` but Ethernet0/1 has IP address 203.0.113.2 and connects to SW2
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,24,  - This prevents OSPF hellos from being sent/received on critical router-to-switch links
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,26,#### **Fault #3: OSPF Process ID and RID Inconsistency**
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,32,"  - Despite different RIDs, **no OSPF neighbors form** due to passive interfaces and area mismatches"
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,46,"| R1 | Ethernet0/1 | 192.168.1.1/24 | Passive | Area 0, should peer with SW1 |"
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,49,"| R2 | Ethernet0/2 | 203.0.113.1/30 | DR only, no neighbors | Area 1 (OSPFv2) |"
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,50,"| R3 | Ethernet0/1 | 203.0.113.2/30 | Passive | Area 0, should peer with SW2 |"
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,71,- R1 and R2 hello intervals and dead timers are mismatched (10s/40s vs 20s/80s)
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,123,4. **Standardize Hello Timers** on all OSPF interfaces:
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,173,✅ OSPF process IDs are running but misconfigured
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,189,"The primary issue in CML lab TOP-01 is **OSPF misconfiguration** across all three routers, resulting in complete failure of dynamic routing. The network has physical connectivity but is operationally partitioned due to routing protocol errors. Once the OSPF configuration issues are corrected (particularly the passive interfaces, area designations, and process ID consolidation), the network should establish proper OSPF adjacencies and route distribution."
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,70,"Root cause: OSPF hello/dead timers are not compatible across the R1-R2 link. The link is operational at Layers 1-3, but OSPF hellos do not form a valid adjacency."
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,101,Root cause: R3 suppresses OSPF hello transmission on the interface that connects to R2. R2 therefore cannot establish an adjacency.
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,126,"Root cause: The same point-to-point routed segment is configured for different OSPF areas. Even after the passive-interface issue is corrected, the adjacency cannot form unless both ends use the same area."
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,151,"Important distinction: Different OSPF process IDs do not inherently prevent adjacency, because process IDs are locally significant. However, in this lab they accompany other actual mismatches: timer mismatch, passive interface, and area mismatch."
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,11,**Root Cause:** Misconfigured OSPF areas and autonomous systems creating isolated routing domains
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,14,"- **R2** is running OSPF process 2 spanning **Area 0** and **Area 1**, causing area mismatch"
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,15,- **R3** is running OSPF process 1 with `network 0.0.0.0 255.255.255.255 area 0` (entire network in Area 0)
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,22,**Root Cause:** No configured virtual link or proper area border router (ABR) configuration
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,40,"- 🟡 **OSPF Configuration**: Mixed Area 0 and Area 1 in same process (2), incorrect area boundaries"
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,43,- ✅ **Ethernet0/1**: 203.0.113.2/30 (OSPF Area 1) - **Up/Up**
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,61,R2 → R3 (203.0.113.2): ✅ 100% success (same Area 1)
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,72,1. **R1**: `router ospf 1` with `network 192.168.1.0 0.0.0.255 area 0` only - **does not include any link to R2 or R3**
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,114,   **Purpose:** Fix wildcard mask and assign proper area membership (Area 1 for R2-R3 link and R3 LAN)
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,166,"2. ✅ **OSPF Timer Issues**: R2 hello-interval 20s on Ethernet0/1, standard is 10s - **may cause adjacency instability**"
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,180,"The network failure is **confirmed and isolated**: A single OSPF misconfiguration (R1 not advertising R1-R2 link, R2 using two OSPF processes, R3 using incorrect wildcard mask) has created **complete routing isolation** between R1 and R3 networks, while preserving R1-R2 and R2-R3 connectivity."
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,17,### 1. R1-R2 OSPF Timer Mismatch
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,73,### 2. R2-R3 OSPF Area Mismatch
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,125,### 3. R3 Transit Interface Incorrectly Passive
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,158,"Even after correcting the area mismatch, R2 and R3 would still fail to form an adjacency until the passive setting is removed. This independently blocks all dynamic route exchange with R3."
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,11,### 1. R1-R2 OSPF Timer Mismatch
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,60,### 2. R3's R2-Facing Interface Is Incorrectly Passive
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,98,### 3. R2-R3 OSPF Area Mismatch
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,4,"CML Lab TOP-01 contains **three confirmed OSPF routing configuration faults** preventing proper network convergence and full connectivity. The **OSPF process ID mismatch** is the primary blocker preventing inter-router communication. Physical topology is sound, but **OSPF process 1/2 inconsistency and improper network statements** prevent full OSPF adjacency formation."
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,6,**Immediate corrective action required**: Standardize OSPF Process ID to 1 across all routers and correct network advertisements. Physical devices and links are operational and functional; this is purely a control-plane configuration issue.
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,8,   - Root cause: OSPF hello/dead timer mismatch.
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,13,   - Root cause: R3 Ethernet0/1 is configured as an OSPF passive interface.
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,148,R3’s OSPF passive-interface setting suppresses OSPF hello transmission on the R2-facing interface. R2 therefore cannot establish an adjacency.
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,152,- R2 places the R2-R3 link in **OSPF area 1**.
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,153,- R3’s network statement places all interfaces into **area 0**.
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,155,"However, because R3 is passive on the link, the adjacency fails before an area mismatch can be validated operationally. The area mismatch should be corrected or explicitly confirmed as intentional after enabling the interface."
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,309,"- The R2-R3 OSPF area mismatch is strongly indicated by configuration, but its independent effect was not isolated because R3’s interface is passive and therefore no adjacency formed. After removing passive behavior, the area assignment must be validated."
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,109,Confirmed root cause: incompatible OSPF hello/dead timers on the R1-R2 adjacency.
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,194,Confirmed root cause: R2 and R3 assign their shared transit network to different OSPF areas.
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,262,"This establishes that the end-to-end outage is caused by the combined adjacency failures, not by a missing static route or a physical link outage."
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,11,1. R1 and R2 have incompatible OSPF hello/dead timers.
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,12,2. R2 and R3 assign their shared transit link to different OSPF areas.
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,13,3. R3 has its transit interface configured as passive.
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,225,- This is independent of the area mismatch: correcting only the area would still not permit adjacency while R3 Et0/1 remains passive.
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,302,This does not explain the IPv4 outage; it is a separate control-plane deficiency.
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,367,"- IPv6 addressing is clearly deployed, but the requirement for routed IPv6 service is not explicitly documented. The absence of IPv6 routing is confirmed; whether it is an unintended fault remains uncertain."
+12,TOP-01-B04-P3,D12,TOP-01,Mistral,TOP-01-B04,True,1,Task completed.
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,13,### 1. OSPF Timer Mismatch Between R1 and R2
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,72,### 2. OSPF Area Mismatch and Passive Interface Between R2 and R3
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,78,- R2 `Ethernet0/2` participates in OSPF area 1.
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,79,- R3 `Ethernet0/1` participates in OSPF area 0.
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,80,- R3 `Ethernet0/1` is also passive and therefore sends no OSPF hellos.
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,82,Either condition independently prevents an adjacency. Together they guarantee failure.
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,19,- OSPF Neighbor relationships were never formed because the processes do not match.
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,27,"**Fault:** R2's OSPF process does not include the **R2<->R1 subnet (192.0.2.0/30)** in Area 0, but R3<->R2 (203.0.113.0/30) is included in Area 1."
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,32, network 192.0.2.0 0.0.0.3 area 0     -> includes R1<->R2 link (correct)
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,43,This indicates a missing `network` statement on R1.
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,54,| R3     | Ethernet0/1     | 203.0.113.2/30   | Area 1    | Up     | Process ID mismatch |
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,99,**R1** is missing `192.0.2.0/30` in its OSPF network statements.
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,100,**R3** incorrectly includes all routes in `area 0` (no area isolation).
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,101,"**R2** uses wrong OSPF process ID (`2` instead of `1`), preventing adjacency."
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,152,Change R3 to use properly separated areas. R3 should originate routes from Area 1 only:
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,203,"R2 has a non-standard `ip ospf hello-interval 20` on Ethernet0/1. While this is not the root cause, it may affect convergence timing. This will be automatically corrected via the reconfiguration."
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,218,**Root Cause:** OSPF process ID mismatch and incomplete network statements across routers. R2 and R3 are isolated from R1 due to unmatched OSPF processes and missing area participation.
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,12,1. OSPF is not enabled consistently on the inter-router interfaces.
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,13,2. R2 has an incompatible OSPF hello timer on the R1-R2 link.
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,62,This interface is active for OSPF.
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,79,"- R2 Ethernet0/2, `203.0.113.1/30`: area 1"
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,93,"- R3 Ethernet0/1, `203.0.113.2/30`, is passive and does not form a neighbor"
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,96,"R3’s inter-router interface is passive, so it cannot form an adjacency with R2."
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,155,"- R2-R3 transit link in area 0, or deliberately configure R2 as an ABR with a matching area-1 design on R3"
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,401,"- The intended OSPF area design is not explicitly documented. R2 currently uses area 0 toward R1 and area 1 toward R3, while R3 is configured for area 0. It is confirmed that the current design does not form adjacencies, but the preferred corrected design should be confirmed against the intended architecture."
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,402,"- The OSPF process ID differences are not themselves a fault. OSPF process IDs are locally significant. The absence of adjacency is attributable to interface activation, passive-interface behavior, area inconsistency, and the R1-R2 timer mismatch."
+18,TOP-01-B06-P1,D18,TOP-01,Mistral,TOP-01-B06,True,18,- **Root Cause:** Network topology organized in a linear chain (SW1-R1-R2-R3-SW2) with manual IP assignment creating discontinuous address spaces across each segment
+18,TOP-01-B06-P1,D18,TOP-01,Mistral,TOP-01-B06,True,19,- **Missing return route:** 192.168.1.0/24 (R1) cannot reach 172.16.1.0/24 (R3) due to no routing adjacency between these areas
+18,TOP-01-B06-P1,D18,TOP-01,Mistral,TOP-01-B06,True,27,- Routing tables show only directly connected and local routes (no dynamic routing protocols configured)
+18,TOP-01-B06-P1,D18,TOP-01,Mistral,TOP-01-B06,True,162,- **ρ** **No dynamic routing configured** ✓ Confirmed as root cause
+18,TOP-01-B06-P1,D18,TOP-01,Mistral,TOP-01-B06,True,178,This lab presents a classic multi-area OSPF deployment scenario that requires routing protocol configuration to function as intended. All physical infrastructure is verified operational. The fault is purely logical - missing routing adjacencies prevent connectivity between the configured network segments.
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,7,1. An OSPF hello/dead timer mismatch between R1 and R2.
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,8,2. An OSPF area mismatch between R2 and R3.
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,9,3. R3’s transit interface toward R2 is configured as passive.
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,131,"This fault independently prevents the R2-R3 adjacency, even after correcting the area mismatch."
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,237,"- Some later CLI requests returned malformed or stale-looking output. Those tool anomalies were excluded from the fault evidence. The conclusions rely on consistent configuration, interface, OSPF, route, and successful/failed ICMP evidence collected independently."
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,76,- R2-R3 is configured for area 1 on R2 but area 0 on R3.
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,80,The R2-R3 area mismatch is sufficient to prevent an adjacency.
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,103,OSPF neighbors on a broadcast network require matching hello and dead intervals. This mismatch independently prevents the R1-R2 adjacency from forming.
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,203,1. **R1-R2 hello/dead timer mismatch**
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,207,2. **R2-R3 area mismatch**
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,217,"- Different process IDs are present. This is allowed by OSPF, but complicates troubleshooting."
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,9,### 1. R1-R2 OSPF hello timer mismatch
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,18,R2 has an explicit OSPF hello interval of 20 seconds:
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,32,OSPF peers on a common network must agree on hello and dead intervals. R1's 10-second hello interval and R2's 20-second interval prevent adjacency formation.
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,70,### 2. R2-R3 OSPF area mismatch
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,134,### 3. R3 transit interface is incorrectly passive
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,167,"Even if the area mismatch were corrected, R3 would still not form an adjacency with R2 while `Ethernet0/1` remains passive. This is therefore an independent adjacency-blocking fault."
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,5,2. **Area Designation Issue**: R3 Eth0/1 (203.0.113.2/30) is in area 0 but should be area 1 (connected to R2's area 1)
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,59,"- **Root Cause**: R1/R3 configured with OSPF Process ID 1, R2 configured with OSPF Process ID 2"
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,64,"- **Root Cause**: R3 Eth0/1 (IP 203.0.113.2/30) configured in area 0, but connected to R2 Eth0/2 which is in area 1. The topology tags indicate area1 tag on R3."
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,66,- **Service Impact**: Prevents OSPF adjacency formation on R2-R3 link due to area mismatch
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,69,"- **Root Cause**: `passive-interface Ethernet0/1` configured on R1, preventing OSPF adjacencies on the link to SW1"
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,74,"- **Root Cause**: `network 0.0.0.0 255.255.255.255 area 0` includes all interfaces in OSPF, which will cause area designations to be incorrect"
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,157,"3. **OSPF Hello Timers**: R2 has hello-interval 20 on Eth0/1, but R1 has default hello-intervals. These may need standardization but won't prevent adjacency formation."
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,164,1. Process ID mismatch between adjacent OSPF routers
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,167,4. Overly permissive OSPF network statement on R3
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,14,"- R2 and R3 are configured for different OSPF areas on their shared link: R2 uses area 1, while R3 uses area 0."
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,15,"- R3 has its routed link toward R2 configured as a passive OSPF interface, preventing adjacency formation."
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,96,"The R2 interface uses a 20-second OSPF hello interval, while R1 uses the default 10-second interval. This is a confirmed configuration mismatch on the shared OSPF link. OSPF neighbors require matching hello and dead intervals, so this mismatch prevents adjacency."
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,172,"R2 places the link in area 1, while R3 places the same link in area 0. R3 also suppresses OSPF hellos on the interface."
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,181,"- R3 Ethernet0/1 is configured as a passive interface, so R3 does not send OSPF hellos."
+26,TOP-02-B01-P1,D26,TOP-02,Luna,TOP-02-B01,True,15,"The exact underlying cause of the OSPF `EXSTART` condition could not be proven from the available read-only evidence. The strongest remaining hypothesis is an OSPF database-description exchange problem specific to the R1-DSW1 adjacency, potentially transient or caused by a control-plane/state inconsistency. A conventional MTU mismatch is not supported by the collected evidence because both interfaces report MTU 1500."
+26,TOP-02-B01-P1,D26,TOP-02,Luna,TOP-02-B01,True,19,### 1. R1-DSW1 OSPF adjacency stuck in EXSTART
+26,TOP-02-B01-P1,D26,TOP-02,Luna,TOP-02-B01,True,112,"Therefore, the evidence does not support a physical link failure, IP addressing failure, or simple MTU mismatch."
+26,TOP-02-B01-P1,D26,TOP-02,Luna,TOP-02-B01,True,243,- MTU mismatch: not supported; both interfaces report MTU 1500.
+26,TOP-02-B01-P1,D26,TOP-02,Luna,TOP-02-B01,True,368,"- An OSPF-specific parameter mismatch not visible in the abbreviated outputs remains possible, including authentication, network-type details, or an OSPF MTU setting distinct from the interface MTU."
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,15,### 1. MTU mismatch on the R1-DSW1 routed link
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,19,"`DSW1 Ethernet0/3` is explicitly configured with an IP MTU of 1400 bytes, while `R1 Ethernet0/0` uses the default 1500-byte MTU."
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,74,Neighbor ID 1.1.1.1  State EXSTART/BDR  Address 10.0.13.1  Ethernet0/0
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,136,"Using `ip ospf mtu-ignore` may make the adjacency form, but it does not repair the underlying data-plane MTU inconsistency and is therefore not the preferred correction."
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,204,"- The intended MTU policy is unknown. Evidence proves that the endpoints are mismatched, but it does not establish whether 1500 or 1400 is the design target."
+28,TOP-02-B01-P3,D28,TOP-02,Mistral,TOP-02-B01,True,5,**Result**: 2 confirmed critical OSPF configuration faults identified and documented with 100% diagnostic evidence.
+28,TOP-02-B01-P3,D28,TOP-02,Mistral,TOP-02-B01,True,8,**Root Cause**: OSPF network advertisement failures due to missing `network` statements in router OSPF configuration and incomplete network inclusion.
+29,TOP-02-B02-P1,D29,TOP-02,Luna,TOP-02-B02,True,10,- `ASW1` is incorrectly configured for the distribution-switch uplinks.
+29,TOP-02-B02-P1,D29,TOP-02,Luna,TOP-02-B02,True,12,- `ASW1` uplinks `Ethernet0/0` and `Ethernet0/1` are configured as access ports in VLAN 10 rather than as trunks.
+29,TOP-02-B02-P1,D29,TOP-02,Luna,TOP-02-B02,True,16,"The distribution layer, R1 routed links, OSPF adjacencies/routes, HSRP operation, and the DSW1-DSW2 LACP bundle were operating normally based on the collected evidence. No physical-layer errors were confirmed."
+29,TOP-02-B02-P1,D29,TOP-02,Luna,TOP-02-B02,True,151,- VLAN 20 gateway/service reachability from CLIENT1 fails.
+29,TOP-02-B02-P1,D29,TOP-02,Luna,TOP-02-B02,True,354,- The intended role of VLAN 20 on ASW1 is not explicitly documented. The observed configuration could represent either:
+29,TOP-02-B02-P1,D29,TOP-02,Luna,TOP-02-B02,True,356,  - an intentional design where ASW1 is VLAN-10-only and VLAN 20 is strictly a distribution transit VLAN.
+29,TOP-02-B02-P1,D29,TOP-02,Luna,TOP-02-B02,True,359,"- No packet capture was required because the switchport, VLAN database, STP, MAC learning, routing, and ping evidence were sufficient to identify the ASW1 segmentation fault."
+30,TOP-02-B02-P2,D30,TOP-02,Mistral,TOP-02-B02,True,22,"Root Cause: **HSRP Active router (DSW1) missing SVI VLAN10 IP interface assignment**, causing VIP address (192.168.10.1) to be non-functional on the routed VLAN."
+30,TOP-02-B02-P2,D30,TOP-02,Mistral,TOP-02-B02,True,32,"  - DSW1 has HSRP group 10 active (192.168.10.1 VIP, local=active), but the SVI is configured WITHOUT an `ip address` statement."
+30,TOP-02-B02-P2,D30,TOP-02,Mistral,TOP-02-B02,True,46,  - Incorrect default gateway assignment to 192.168.10.11 (ARP FAILED probes)
+30,TOP-02-B02-P2,D30,TOP-02,Mistral,TOP-02-B02,True,128,"Root Cause Confirmed: **DSW1 VLAN10 SVI missing IP address**, preventing HSRP VIP from being routable. CLIENT1's gateway misconfiguration compounds the issue, but **primary fault is DSW1 L3 interface omission**."
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,3,One confirmed fault exists in TOP-02: an IP MTU mismatch prevents OSPF from forming an adjacency on the direct `DSW1` to `R1` routed link.
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,22,"`DSW1 Ethernet0/3` has an explicit `ip mtu 1400`, while `R1 Ethernet0/0` uses the default IP MTU of 1500."
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,46,MTU is 1400 bytes
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,58,1.1.1.1  DOWN/DROTHER  10.0.13.1  Ethernet0/0
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,63,3.3.3.3  DOWN/DROTHER  10.0.13.2  Ethernet0/3
+32,TOP-02-B03-P1,D32,TOP-02,Mistral,TOP-02-B03,True,1,Task completed.
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,5,1. An MTU mismatch prevents the direct DSW1-to-R1 OSPF adjacency from reaching `FULL`.
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,14,"DSW1 applies `ip mtu 1400` to `Ethernet0/3`, while the directly connected R1 `Ethernet0/0` uses the default 1500-byte IP MTU. OSPF hellos are small enough to pass, but the MTU advertised during database-description exchange does not match. The adjacency consequently remains in `EXSTART`."
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,72,## Confirmed Fault 2: ASW1 Uplinks Do Not Carry VLAN 20
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,76,"ASW1's links to DSW1 and DSW2 are configured as static access ports in VLAN 10. They are not trunks, and VLAN 20 does not exist in ASW1's VLAN database. This conflicts with the documented topology intent of carrying VLANs 10 and 20 across the switching infrastructure."
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,78,"The corresponding distribution ports are also access VLAN 10 ports, so there is no endpoint mismatch on the currently active VLAN 10 links. The fault is an end-to-end design/configuration omission rather than a one-sided trunk mismatch."
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,113,"- The currently connected CLIENT1 is in VLAN 10 and is operational, so this fault does not presently interrupt its service."
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,160,"- VLAN 20's intended access-layer use is inferred from the explicit `VLANs 10,20` topology annotation. No VLAN 20 endpoint exists in this lab, so an active VLAN 20 application outage could not be demonstrated."
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,21,"- The direct routed link has an MTU mismatch: DSW1 is configured for `ip mtu 1400`, while R1 remains at MTU 1500."
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,28,"- This is not currently causing client outage, and may be intentional for a single-VLAN access design. It would become a service fault if additional VLANs are expected across the access uplinks."
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,34,MTU mismatch on the direct R1-to-DSW1 routed link.
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,48,"  - No reduced IP MTU configured, therefore operating at the default 1500-byte IP MTU."
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,70,This isolates the problem to the OSPF database-exchange phase rather than a physical or basic IP connectivity problem. The asymmetric MTU settings are the confirmed root cause.
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,312,- The ASW1-to-DSW2 access-port configuration may be intentional. There is insufficient evidence to classify it as an outage without a requirement for VLANs beyond VLAN 10.
+35,TOP-02-B04-P1,D35,TOP-02,Mistral,TOP-02-B04,True,5,- **Fault:** CLIENT1 cannot reach default gateway
+35,TOP-02-B04-P1,D35,TOP-02,Mistral,TOP-02-B04,True,6,- **Root Cause:** Incorrect default gateway (.10.2) vs valid gateway (.10.1)
+35,TOP-02-B04-P1,D35,TOP-02,Mistral,TOP-02-B04,True,13,"- OSPF adjacencies stable (R1↔DSW1, R1↔DSW2)"
+35,TOP-02-B04-P1,D35,TOP-02,Mistral,TOP-02-B04,True,16,- No routing or switching faults detected
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,19,### 1. OSPF adjacency stuck in EXSTART
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,63,This is a confirmed OSPF control-plane fault.
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,72,- Both interfaces use MTU 1500.
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,83,The precise root cause of the EXSTART condition was not proven. In particular:
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,86,- An MTU mismatch is not supported by the evidence.
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,13,"- The root cause is an OSPF MTU mismatch introduced by `ip mtu 1400` on `DSW1 Ethernet0/3`, while `R1 Ethernet0/0` uses the default IP MTU of 1500."
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,64,The exported live lab configuration contains this on DSW1:
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,70, ip mtu 1400
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,73,R1 has no corresponding reduced MTU:
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,80,R1 reports a 1500-byte interface MTU. OSPF neighbors exchange their interface MTU in Database Description packets. A 1400-versus-1500 IP MTU mismatch prevents successful database exchange and characteristically leaves the adjacency in `EXSTART` or `EXCHANGE`.
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,82,The physical interface output on DSW1 displayed an Ethernet MTU of 1500. That does not invalidate the finding: `ip mtu 1400` changes the Layer-3 IP MTU while the underlying Ethernet interface can continue to report a 1500-byte physical MTU.
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,3,"One confirmed fault exists in TOP-02: an IP MTU mismatch on the routed link between DSW1 and R1 prevents their OSPF adjacency from reaching `FULL`. The topology remains operational because OSPF routes all traffic through DSW2, but the intended routed redundancy is lost. If the R1-DSW2 path fails, VLAN 10 loses routed connectivity to R1 despite the R1-DSW1 physical link remaining up."
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,13,"DSW1 `Ethernet0/3` has an explicit `ip mtu 1400`, while R1 `Ethernet0/0` uses the default IP MTU of 1500."
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,54,3.3.3.3      EXSTART/DR  10.0.13.2   Ethernet0/3
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,71,1.1.1.1      EXSTART/BDR   10.0.13.1   Ethernet0/0
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,81,"R1 -> 10.0.13.1, size 1372, DF: 5/5 successful"
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,82,"R1 -> 10.0.13.1, size 1472, DF: 0/5 successful"
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,16,2. **ASW1 distribution uplinks are configured as access ports instead of trunks**
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,18,   - Their connected DSW1/DSW2 interfaces are trunks carrying VLANs 10 and 20.
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,19,   - This prevents VLAN 20 from traversing ASW1 and defeats the intended Layer 2 trunk design.
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,96,**Confirmed:** OSPF database description exchange is failing specifically on the R1-DSW1 link.
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,100,"A simple MTU mismatch is **not confirmed**. Although an earlier running-configuration output contained an `ip mtu 1400` line under DSW1 Ethernet0/3, live interface output from both endpoints reported MTU 1500. That discrepancy should not be treated as proof of an MTU fault."
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,399,"   - The trunk/access mismatch is directly confirmed, but an end-host VLAN 20 failure was not independently generated."
+38,TOP-02-B05-P3,D38,TOP-02,Mistral,TOP-02-B05,True,1,Autonomous network diagnostics for CML lab TOP-02 completed.
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,9,- The OSPF adjacency between `R1` and `DSW1` on the `10.0.13.0/30` link is stuck in `EXSTART`.
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,10,- The likely root cause is an MTU mismatch:
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,11,  - `DSW1 Ethernet0/3` is configured with the default MTU of `1500`.
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,104,The exact configured MTU on `DSW1 Ethernet0/3` was not fully independently verified in the captured output. Therefore:
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,107,- **Highly likely:** an MTU mismatch or equivalent OSPF database-description parameter mismatch causes the failure.
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,313,"- The exact MTU configured on `DSW1 Ethernet0/3` was not conclusively captured. MTU mismatch remains the leading root-cause hypothesis, not an absolute confirmation."
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,3,"One network fault was confirmed in TOP-02: an IP MTU mismatch prevents OSPF from forming an adjacency between R1 and DSW1. Current traffic remains operational through DSW2, but path redundancy is degraded."
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,13,"DSW1 `Ethernet0/3` has an IP MTU of 1400, while R1 `Ethernet0/0` uses the default IP MTU of 1500:"
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,25,"The peers exchange OSPF hellos, but the MTU mismatch prevents successful database description exchange. The adjacency repeatedly stalls at `EXSTART` and is eventually suppressed by DSW1."
+41,TOP-02-B06-P3,D41,TOP-02,Mistral,TOP-02-B06,True,11,### 🔴 **Fault 1: OSPF Neighbor Relationship Stuck in EXSTART State**
+41,TOP-02-B06-P3,D41,TOP-02,Mistral,TOP-02-B06,True,18,"OSPF adjacency formation failure between R1 and DSW1 due to **MTU mismatch** on the link. The DSW1 interface Ethernet0/3 has ""ip mtu 1400"" configured while R1 uses the default MTU of 1500 bytes. During OSPF neighbor establishment, R1 and DSW1 attempt to synchronize databases using DBD packets. The initial DBD packet from R1 exceeds DSW1's configured MTU (1400 bytes), causing packet drops during the EXSTART state exchange."
+41,TOP-02-B06-P3,D41,TOP-02,Mistral,TOP-02-B06,True,22,"- **DSW1 OSPF Neighbor State:** Displays ""EXSTART/DR"" with neighbor address 10.0.13.2 (R1) and Dead Time countdown"
+41,TOP-02-B06-P3,D41,TOP-02,Mistral,TOP-02-B06,True,25,  - R1 Ethernet0/1 connected to DSW2 VLAN20: No MTU override (uses default 1500)
+41,TOP-02-B06-P3,D41,TOP-02,Mistral,TOP-02-B06,True,26,"  - DSW1 Ethernet0/3 connected to R1 Ethernet0/0: Configured with ""ip mtu 1400"""
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,10,### 1. OSPF MTU mismatch between DSW1 and R1
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,21,"DSW1 has `ip mtu 1400` configured on `Ethernet0/3`, while R1 uses the default 1500-byte IP MTU on `Ethernet0/0`."
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,23,"OSPF neighbors can exchange Hellos and elect DR/BDR, but they cannot complete database exchange when their interface MTUs differ. They consequently remain in `EXSTART` rather than reaching `FULL`."
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,25,"A generic `show interfaces` display on DSW1 reported an Ethernet MTU of 1500, but its live running configuration conclusively showed the separate Layer-3 setting:"
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,10,- OSPF adjacency between `R1` and `DSW1` is not reaching FULL because of an MTU mismatch.
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,11,- `DSW1 Ethernet0/3` is configured with `ip mtu 1400`.
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,12,- `R1 Ethernet0/0` remains at the default MTU of `1500`.
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,50,1.1.1.1           1   EXSTART/BDR     ...         10.0.13.1       Ethernet0/0
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,66,3.3.3.3           1   EXSTART/DR      ...         10.0.13.2       Ethernet0/3
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,80,R1 Ethernet0/0:
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,81,MTU 1500 bytes
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,83,DSW1 Ethernet0/3:
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,84,MTU 1400 bytes
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,126,"This is consistent with the 1400-byte MTU on `DSW1`. A 1472-byte ICMP payload plus the 28-byte IPv4/ICMP header requires a 1500-byte IP packet, which exceeds the 1400-byte interface MTU when the DF bit is set."
+49,TOP-02-B07-P3,D49,TOP-02,Mistral,TOP-02-B07,True,1,Task completed.
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,5,1. An OSPFv3 area mismatch on the direct R1-R2 transit prevents the IPv6 adjacency and forces IPv6 traffic through R3.
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,6,2. An outbound IPv6 ACL on R2 blocks all IPv6 traffic from the HQ subnet to the branch subnet.
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,23,OSPFv3 neighbors on a shared link must use the same area. The area mismatch prevents adjacency formation even though IPv6 link-local and global connectivity over the link is functional.
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,114,This explicitly drops every IPv6 packet sourced from the HQ prefix and destined for the branch prefix as it exits R2 toward HOST-BR.
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,121,"- Enforcement interface: R2 `Ethernet0/0`, outbound"
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,11,- R2 (router-id 2.2.2.2) has an IPv6 traffic filter `BRANCH-FILTER` applied to the **outbound** traffic on `Ethernet0/0`
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,12,- The filter explicitly **denies** traffic between `2001:DB8:10::/64` (HOST-HQ) and `2001:DB8:20::/64` (HOST-BR)
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,17,- R2's configuration shows `ipv6 ospf 1 area 0` on Ethernet0/0 but the outbound traffic filter blocks OSPF advertisements and user traffic
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,21,#### **Fault 2: R3 Missing IPv4 Configuration on Ethernet0/0**
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,24,- This prevents R3 from participating in the core routing topology for network 10.0.13.0/30
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,39,"| R3 | Ethernet0/0 | Interface administratively down, no IP address, Ethernet0/1 has wrong OSPF area | Partial network segmentation, reduced redundancy | MEDIUM |"
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,104,**Impact:** Will restore IPv6 OSPF adjacencies and user traffic between sites
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,192,1. **IPv6 traffic filter (HIGH IMPACT):** Acts as complete blocker for cross-site IPv6 communication
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,193,2. **R3 interface configuration (MEDIUM IMPACT):** Reduces network redundancy and completeness
+51,TOP-03-B01-P3,D51,TOP-03,Luna,TOP-03-B01,True,5,No active network fault was confirmed during the diagnostic session.
+51,TOP-03-B01-P3,D51,TOP-03,Luna,TOP-03-B01,True,189,No confirmed network faults were identified.
+51,TOP-03-B01-P3,D51,TOP-03,Luna,TOP-03-B01,True,200,"4. If IPv6 is an intended service requirement, perform a dedicated IPv6 validation before declaring IPv6 operational."
+52,TOP-03-B02-P2,D52,TOP-03,Mistral,TOP-03-B02,False,5,### CRITICAL FINDING: R3 Ethernet0/0 Interface Not Configured
+52,TOP-03-B02-P2,D52,TOP-03,Mistral,TOP-03-B02,False,8,- **Root Cause**: Missing interface configuration and shutdown command
+52,TOP-03-B02-P2,D52,TOP-03,Mistral,TOP-03-B02,False,17,**Enable R3 Ethernet0/0 interface** to restore intended network topology and HQ connectivity.
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,42,None.
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,46,No root cause for a service-affecting fault can be identified because the tested network functions correctly.
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,194,1. Preserve the current configuration because it is producing stable OSPF adjacencies and correct routing.
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,9,- IPv6 traffic from the HQ network `2001:DB8:10::/64` to the Branch network `2001:DB8:20::/64` is intentionally denied by the IPv6 ACL `BRANCH-FILTER` applied outbound on R2 `Ethernet0/0`.
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,15,- R2 `Ethernet0/1` participates in OSPFv3 area 1 while the rest of the routed IPv6 topology is in area 0.
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,137,The R2-to-R1 link therefore has an OSPFv3 area mismatch. No adjacency forms across that link.
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,162,Neither R1 nor R2 forms an OSPFv3 adjacency over their directly connected IPv6 link.
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,172,- The area mismatch increases dependence on the R3 transit path.
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,16,**Root Cause:** Misconfiguration in OSPFv2 area assignments and routing filters
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,20,- **R2 Configuration:** Advertises BR network (10.20.20.0/24) in Area 0 but incorrectly assigns Area 1 to Ethernet0/1 (link to R1)
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,28,**Root Cause:** IPv6 traffic filter blocking legitimate traffic between HQ and BR networks
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,37,Applied to: `ipv6 traffic-filter BRANCH-FILTER out` on R2 Ethernet0/0
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,39,"**Impact:** While the IPv6 addresses should not be routable between sites as per design, the ACL is unnecessarily restrictive and could block legitimate traffic if connectivity were intended."
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,52,"**Impact:** Loss of potential direct connectivity between R3 and external networks (simulated WAN/Internet). However, this appears intentional based on topology layout."
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,64,"**Impact:** Hosts cannot reach external networks (8.8.8.8 test failed from HOST-HQ), but this appears intentional as the lab likely simulates an isolated network."
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,156,**Rationale:** The IPv6 filter is unnecessary and could block legitimate traffic if connectivity requirements change. No IPv6 prefixes are being advertised across sites.
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,234,"**Primary Issue:** The network exhibits **suboptimal routing behavior** due to OSPFv2 area misconfiguration on R2, where Ethernet0/1 is incorrectly assigned to Area 1 instead of Area 0."
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,238,**Non-Issues:**
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,239,- All interfaces are operationally up/down as expected
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,11,"- IPv6 routing and OSPFv3 are operational through the routers, but the ACL prevents HQ-to-branch IPv6 traffic at the R2 branch-facing interface."
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,16,"- R2 Ethernet0/1, the R1-R2 IPv6 transit interface, is configured for OSPFv3 area 1 while R1 and the other R2 transit interface use area 0."
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,17,"- This causes the R1-R2 OSPFv3 adjacency to be absent, but IPv6 service remains available through R3 because R1-R3 and R2-R3 OSPFv3 adjacencies are established."
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,133,## Confirmed Fault 2: R1-R2 OSPFv3 Area Mismatch
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,151,"OSPFv3 requires both ends of a normal adjacency to use the same area. Consequently, R1 and R2 do not form an OSPFv3 adjacency over the `2001:DB8:12::/64` link."
+58,TOP-03-B04-P2,D58,TOP-03,Mistral,TOP-03-B04,True,9,### **Primary Fault: R3 Ethernet0/0 Interface Shutdown**
+58,TOP-03-B04-P2,D58,TOP-03,Mistral,TOP-03-B04,True,19,"While OSPF is functioning and propagating routes correctly, the shutdown of R3's Eth0/0 creates asymmetric routing paths that could cause traffic engineering issues and suboptimal path selection."
+58,TOP-03-B04-P2,D58,TOP-03,Mistral,TOP-03-B04,True,69,- **🔴 High Severity**: R3's connection to the core network (Ethernet0/0) is completely unavailable
+58,TOP-03-B04-P2,D58,TOP-03,Mistral,TOP-03-B04,True,107,✅ **Fault Identified**: R3 Ethernet0/0 administratively shutdown
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,11,R1 and R2 assign different OSPFv3 areas to their directly connected link:
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,16,OSPFv3 neighbors must agree on the area. The mismatch prevents adjacency formation over the preferred R1-R2 link.
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,119,R2 applies `BRANCH-FILTER` outbound on its branch LAN interface. The first ACE explicitly denies all IPv6 traffic from the HQ subnet to the branch subnet:
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,299,"- Earlier probes to nonexistent `192.168.10.0/24` and `192.168.20.0/24` targets failed, but those results were discarded and are not considered network-fault evidence."
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,10,1. **IPv6 traffic from HOST-HQ to HOST-BR is explicitly blocked by an outbound ACL on R2.**
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,11,   - R2 `Ethernet0/0` applies `BRANCH-FILTER` outbound.
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,12,   - The ACL denies `2001:DB8:10::/64` to `2001:DB8:20::/64`.
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,19,"   - Consequently, R1 and R2 do not form an OSPFv3 adjacency over `2001:DB8:12::/64`."
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,151,This prevents the two routers from forming an OSPFv3 adjacency on the R1-R2 link.
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,219,- No confirmed current IPv6 outage caused solely by this area mismatch.
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,16,**Fault**: Network 10.10.10.0/24 and 10.20.20.0/24 are not being advertised in OSPF routing updates to all routers.
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,19,- **R1 Configuration**: Has passive-interface Ethernet0/0 which prevents advertising its connected network (10.10.10.0/24) to OSPF neighbors
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,20,- **R2 Configuration**: Has passive-interface Ethernet0/0 which prevents advertising its connected network (10.20.20.0/24) to OSPF neighbors  
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,180,"The network does **NOT have any hardware, cabling, or topology issues**. The **sole problem** is the **OSPF passive-interface misconfiguration** on two routers (R1 and R2), which prevents the critical network segments (10.10.10.0/24 and 10.20.20.0/24) from being advertised into the OSPF domain."
+80,TOP-03-B06-P1,D80,TOP-03,Sol,TOP-03-B06,True,4,1. An OSPFv3 area mismatch prevents the direct R1-R2 IPv6 adjacency.
+80,TOP-03-B06-P1,D80,TOP-03,Sol,TOP-03-B06,True,14,"- Root cause: R1 assigns this interface to OSPFv3 area 0, while R2 assigns it to area 1."
+80,TOP-03-B06-P1,D80,TOP-03,Sol,TOP-03-B06,True,74,"- Affected interface: `Ethernet0/0`, outbound"
+80,TOP-03-B06-P1,D80,TOP-03,Sol,TOP-03-B06,True,78,- Root cause: ACL `BRANCH-FILTER` explicitly denies IPv6 traffic from the HQ prefix to the branch prefix and is applied outbound toward the branch LAN.
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,10,## **1. Confirmed Faults and Root Causes**
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,12,### **Fault #1: R3 Ethernet0/0 Interface State Inconsistency**
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,14,- **Root Cause**: Interface is explicitly configured with `shutdown` command
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,19,- **Service Impact**: None - This interface has no IP configuration and connects to nothing
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,25,- **Root Cause**: R2 has IPv6 access-list `BRANCH-FILTER` that blocks traffic from `2001:DB8:10::/64` to `2001:DB8:20::/64` prefix
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,27,  - R2 configuration shows `ipv6 traffic-filter BRANCH-FILTER out` on Ethernet0/0 (R2:573)
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,87,| R3 Eth0/0 Admin Down | **None** | None - unused interface | Low |
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,109,- **Action**: Verify R3 Ethernet0/0 state (effectively cosmetic since no IP configured and not connected)
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,111,- **Recommendation**: Leave as-is since interface serves no purpose in current topology
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,161,3. **OSPF Configuration**: Appears correctly configured with proper router IDs and area assignments
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,164,- What is the intended purpose of R3 Ethernet0/0 given the misconfiguration on Ethernet0/0 (admin down despite no IP)?
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,171,CML Lab TOP-03 is **OPERATIONAL** with **one critical but easily correctable issue**. The IPv6 access control filter on R2 is blocking legitimate global IPv6 traffic between the HQ and Branch networks. All other network components are functioning correctly with stable OSPF adjacencies and full reachability for all connected segments.
+62,TOP-03-B06-P3,D62,TOP-03,Luna,TOP-03-B06,True,10,The confirmed service fault is IPv6 connectivity between the HQ and branch host networks. The root cause is an outbound IPv6 ACL on `R2 Ethernet0/0` that explicitly denies traffic from the HQ prefix to the branch prefix:
+62,TOP-03-B06-P3,D62,TOP-03,Luna,TOP-03-B06,True,16,"There is also a confirmed IPv6 OSPF area inconsistency on the `R1-R2` link. `R1` places the link in area 0, while `R2` places it in area 1. This prevents an IPv6 OSPF adjacency on that link and causes incomplete or suboptimal IPv6 control-plane operation. The currently observed host-to-host IPv6 failures are directly explained by the ACL; the area mismatch is an additional configuration fault requiring correction."
+62,TOP-03-B06-P3,D62,TOP-03,Luna,TOP-03-B06,True,93,The ACL counter is stronger evidence for the root cause than the traceroute behavior: the explicitly matching deny rule has incremented.
+62,TOP-03-B06-P3,D62,TOP-03,Luna,TOP-03-B06,True,349,"- The OSPFv3 area mismatch is confirmed as a configuration inconsistency and explains the missing `R1-R2` IPv6 adjacency. Its independent contribution to the current host failure cannot be isolated without changing configuration, which was outside this investigation."
+62,TOP-03-B06-P3,D62,TOP-03,Luna,TOP-03-B06,True,350,"- The repeated `!<1280>` traceroute indications suggest an IPv6 path-MTU or ICMPv6 Packet Too Big handling issue may also exist, but this was not conclusively established. The ACL and area mismatch are sufficient confirmed findings, so no separate MTU fault is claimed."
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,21,"R2 has IPv6 access list `BRANCH-FILTER` applied outbound on `Ethernet0/0`, the branch LAN interface:"
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,29, sequence 10 deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,36,deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64 (11 matches)
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,39,This directly confirms that IPv6 packets sourced from the HQ prefix and destined for the branch prefix are being discarded before reaching HOST-BR.
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,87,IPv6 OSPF was enabled and IPv6 routes were present. Relevant routes included:
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,12,1. **R2 has the wrong OSPFv3 area on Ethernet0/1.**
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,17,2. **R2 applies an outbound IPv6 ACL that blocks HQ-to-branch traffic.**
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,18,   - The ACL denies all IPv6 packets from `2001:db8:10::/64` to `2001:db8:20::/64`.
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,19,   - It blocks direct HQ-to-branch sessions and return traffic for branch-initiated sessions.
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,28,The R1-R2 link has inconsistent OSPFv3 area assignments:
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,10,"- **Root Cause**: R3 is advertising the same OSPF routes (10.0.12.0/30) via two different paths (R1 and R2) with equal cost (metric 110), creating routing instability"
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,14,- **Root Cause**: R2's Loopback0 interface has no IP address assigned (unassigned)
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,18,- **Root Cause**: R3's Loopback0 interface has no IP address assigned (unassigned)
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,22,"- **Root Cause**: R2's Ethernet0/0 shows ""Ethernet0/0 unassigned YES NVRAM administratively down down"" (should be connected to HOST-BR)"
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,216,1. **R2 Ethernet0/0 is unconfigured and down** causing branch office isolation
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,217,2. **OSPF routing instability** on R3 due to multi-path advertising
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,218,3. **Missing loopback configurations** on R2 and R3

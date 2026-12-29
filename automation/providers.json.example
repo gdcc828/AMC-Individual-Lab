@@ -1,0 +1,53 @@
+{
+  "share": "disabled",
+  "enabled_providers": [
+    "thki",
+    "thki_proxy"
+  ],
+  "provider": {
+    "thki": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "thki",
+      "options": {
+        "baseURL": "https://provider.example.invalid/api/v1",
+        "apiKey": "{env:THKI_API_KEY}",
+        "headerTimeout": 120000
+      },
+      "whitelist": [
+        "mistralai-mistral-small-4-119b-2603"
+      ],
+      "models": {
+        "mistralai-mistral-small-4-119b-2603": {}
+      }
+    },
+    "thki_proxy": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "thki_proxy",
+      "options": {
+        "baseURL": "http://127.0.0.1:8765/v1",
+        "apiKey": "local-placeholder",
+        "headerTimeout": 120000
+      },
+      "whitelist": [
+        "openai-gpt-5.6-sol",
+        "openai-gpt-5.6-luna"
+      ],
+      "models": {
+        "openai-gpt-5.6-sol": {
+          "name": "Sol",
+          "tool_call": true,
+          "options": {
+            "reasoningEffort": "none"
+          }
+        },
+        "openai-gpt-5.6-luna": {
+          "name": "Luna",
+          "tool_call": true,
+          "options": {
+            "reasoningEffort": "none"
+          }
+        }
+      }
+    }
+  }
+}

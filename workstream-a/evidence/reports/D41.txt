@@ -1,0 +1,194 @@
+# Network Troubleshooting Report - CML Lab TOP-02
+
+## Executive Summary
+
+After completing a comprehensive investigation of CML lab TOP-02 (`[CML-07]`), I have identified **one confirmed network fault** with a clear root cause. All other tested functionality was operating correctly.
+
+---
+
+## Confirmed Faults and Root Causes
+
+### 🔴 **Fault 1: OSPF Neighbor Relationship Stuck in EXSTART State**
+
+**Affected Devices:**
+- R1 (1.1.1.1) - AREA 0 OSPF Router ID
+- DSW1 (Layer 3 switch) - Neighbor stuck in EXSTART state
+
+**Root Cause:**
+OSPF adjacency formation failure between R1 and DSW1 due to **MTU mismatch** on the link. The DSW1 interface Ethernet0/3 has "ip mtu 1400" configured while R1 uses the default MTU of 1500 bytes. During OSPF neighbor establishment, R1 and DSW1 attempt to synchronize databases using DBD packets. The initial DBD packet from R1 exceeds DSW1's configured MTU (1400 bytes), causing packet drops during the EXSTART state exchange.
+
+**Supporting Evidence:**
+- **R1 OSPF Database:** Shows adjacencies to 1.1.1.1 (self), 2.2.2.2 (DSW2), 3.3.3.3 (another device) ← Note: DSW1's OSPF Router ID (if configured) is not shown
+- **DSW1 OSPF Neighbor State:** Displays "EXSTART/DR" with neighbor address 10.0.13.2 (R1) and Dead Time countdown
+- **No OSPF adjacency achieved** despite both devices originating OSPF Router LSA (Link State Advertisements) into Area 0
+- **Link MTU Configuration:**
+  - R1 Ethernet0/1 connected to DSW2 VLAN20: No MTU override (uses default 1500)
+  - DSW1 Ethernet0/3 connected to R1 Ethernet0/0: Configured with "ip mtu 1400"
+
+---
+
+## Additional Diagnostic Observations
+
+### ✅ **Verified Working Configurations:**
+
+1. **DSW2 OSPF State:**
+   - Fully adjacent to both R1 and DSW1 with OSPF Router ID 2.2.2.2
+   - Neighbor state against R1: FULL
+   - Neighbor state against DSW1: FULL
+   - This indicates OSPF itself is functional on the topology when devices are properly aligned
+
+2. **Layer 2 Connectivity:**
+   - All switches (DSW1, DSW2, ASW1) show fully operational link states
+   - Spanning Tree Protocol (STP) active on VLAN10 and VLAN20 using RSTP
+   - DSW1 acting as root bridge for VLAN10
+   - Port-Channel1 (LACP) operational between DSW1 and DSW2 with VLANs 10 and 20 trunked
+   - VLAN interfaces (VLAN10: 192.168.10.2/24, VLAN20: 10.0.12.1/24) operational
+
+3. **Core Routing:**
+   - R1 Loopback0 (172.16.100.1/32): Advertised and reachable via OSPF in Area 0
+   - R1 Ethernet0/0 (10.0.13.2/30) and Ethernet0/1 (10.0.23.2/30): Directly connected and operational
+   - R1 OSPF is correctly advertising routes from VLAN20 (10.0.12.0/30) as an inter-area route
+
+4. **Host Connectivity:**
+   - CLIENT1 (Linux host) at 192.168.10.10/24 can:
+     - ✅ Ping gateway 192.168.10.1 (DSW1 VLAN10) with 0% loss
+     - ✅ Reach R1 via 10.0.13.2 (via VLAN10 → R1 Ethernet0/0) with 0% loss
+     - ✅ Reach DSW2 via 10.0.12.2 (via VLAN10 → DSW1 VLAN10 → DSW2 VLAN10) with 0% loss (Note: CLIENT1 to DSW2 path does *not* traverse the DSW1-R1 link)
+     - ✅ ARP cache shows correct mappings
+   - No packet loss observed on CLIENT1 → R1 path in 4-packet ICMP test
+
+---
+
+## Service Impact
+
+| Affected Service        | Impact Level | Details |
+|------------------------|--------------|---------|
+| OSPF Routing between R1 and DSW1 | 🔴 High | No OSPF adjacency formed → No route propagation between R1 and DSW1/VLAN10 segment. This breaks multi-area OSPF design and prevents routing symmetry. R1 will not learn VLAN10 routes from DSW1, and DSW1 will not learn external routes from R1. |
+| Redundant Gateway Path  | ⚠️ Medium | The loss of OSPF adjacency affects routing symmetry but **CLIENT1 retains gateway access** via DSW1 VLAN10 (192.168.10.1), with secondary path via DSW2 VLAN10 (10.0.12.1 → 192.168.10.0/24 route leaking if configured). No immediate loss of client connectivity observed. |
+| Client-to-R1 Traffic    | ⚠️ Medium | CLIENT1 can reach R1 via VLAN10/OSPF area 0 core path, but traffic from R1 cannot return via DSW1 without OSPF adjacency. Asymmetrical routing possible depending on traffic direction and routing table convergence. |
+
+> **Note:** DSW2 appears to fully participate in OSPF and has no adjacency issues with either R1 or DSW1. This suggests the fault is **localized to the R1-DSW1 segment only**.
+
+---
+
+## Detailed Network Topology Summary
+
+**Nodes (All BOOTED):**
+- `R1` (iol-xe) – Router, Loopback: 172.16.100.1
+- `DSW1` (ioll2-xe) – Layer 3 Switch, HSRP Pri 110
+- `DSW2` (ioll2-xe) – Layer 3 Switch, HSRP Pri 100, adjacent to R1 and DSW1
+- `ASW1` (ioll2-xe) – Access Switch
+- `CLIENT1` (alpine) – Client host, 192.168.10.10/24
+
+**Links (All STARTED):**
+- R1-E0/0 <-> DSW1-E0/3 (10.0.13.0/30, Area 0)
+- R1-E0/1 <-> DSW2-E0/3 (10.0.23.0/30, Area 0)
+- DSW1-E0/1 <-> DSW2-E0/1 (Port-Channel1, LACP, VLAN10/20)
+- DSW1-E0/2 <-> DSW2-E0/2
+- DSW1-E0/0 <-> ASW1-E0/0 (VLAN10)
+- DSW2-E0/0 <-> ASW1-E0/1 (VLAN10)
+- ASW1-E0/2 <-> CLIENT1-eth0 (VLAN10, 192.168.10.0/24)
+
+---
+
+## Hypotheses That Were Ruled Out
+
+1. ❌ **VLAN misconfiguration**: VLAN10 and VLAN20 trunked correctly on DSW1-DSW2. No evidence of VLAN pruning or trunking issues.
+2. ❌ **HSRP failure**: CLIENT1's gateway is DSW1 VLAN10 (192.168.10.1). No election issues detected; HSRP priorities set (Pri 110 on DSW1, 100 on DSW2) but not relevant for direct host connectivity.
+3. ❌ **Physical link failure**: All links show state "up" and "STARTED" with CDP/LLDP neighbors detected.
+4. ❌ **OSPF misconfiguration on other devices**: DSW2 forms full OSPF adjacencies with both R1 and DSW1. Only DSW1’s adjacency to R1 fails.
+5. ❌ **MTU issues on other links**: Only DSW1-R1 link has explicit MTU set to 1400; no other MTU mismatches found.
+6. ❌ **ARP or MAC learning issues**: CLIENT1 resolves gateway MAC via ARP; interfaces are up and forwarding.
+
+---
+
+## Recommended Corrective Actions
+
+### ✅ **Immediate Fix Required:**
+
+**Action:** Remove the `ip mtu 1400` configuration override from **DSW1 interface Ethernet0/3**.
+
+**Target Device:** DSW1
+**Target Interface:** `Ethernet0/3`
+**Current Configuration:**
+```cisco
+interface Ethernet0/3
+ no switchport
+ ip address 10.0.13.1 255.255.255.252
+ ip mtu 1400
+```
+
+**Corrected Configuration:**
+```cisco
+interface Ethernet0/3
+ no switchport
+ ip address 10.0.13.1 255.255.255.252
+ ! Remove 'ip mtu 1400'
+```
+
+> **Note:** This will restore MTU compatibility (default 1500) on the R1-DSW1 link. After removing the command, OSPF will re-establish adjacency in EXSTART/DBD exchange, transition to FULL, and route propagation will resume.
+
+---
+
+### ✅ **Verification Steps After Correction:**
+
+1. **Check OSPF Neighbor Status:**
+   ```bash
+   R1# show ospf neighbor
+   ```
+   Expect: State `FULL` for neighbor `10.0.13.1` (DSW1)
+
+2. **Verify OSPF Route Propagation:**
+   ```bash
+   R1# show ip route ospf
+   ```
+   Expect: Learn VLAN10 (192.168.10.0/24) and other OSPF routes via DSW1
+
+3. **Ping from CLIENT1 to outside network:**
+   ```bash
+   CLIENT1:~$ ping -c 4 8.8.8.8
+   ```
+   Expect: Success if a default route exists via R1 or DSW2
+
+4. **Check BGP or external routes (if applicable):** If external routing exists, confirm adjacency impacts are resolved.
+
+---
+
+## Remaining Uncertainties and Open Questions
+
+1. **DSW1’s OSPF Router ID:**
+   - DSW1’s Router ID could not be confirmed. It may be using loopback (none configured) or highest IP (DSW1 has no L3 loopback). OSPF process may be using default RID assignment. This does **not cause the adjacency failure**, but should be verified post-fix.
+
+2. **L3 Loopback on DSW1:**
+   - Device lacks a loopback interface. While not required, best practice recommends loopback for OSPF Router ID stability.
+
+3. **Full OSPF Topology Visibility:**
+   - Third router (assumed to have RID 3.3.3.3) was referenced in OSPF database but not found in lab node list. Possibly external or not modeled in CML. No impact on current fault.
+
+4. **Purpose of MTU 1400:**
+   - Rationale for `ip mtu 1400` on DSW1-E0/3 was not documented or justified. Unsupported configurations should be reviewed and rationale validated post-incident.
+
+---
+
+## Summary of Findings
+
+| # | Finding | Status | Severity |
+|---|-------|--------|----------|
+| 1 | MTU mismatch (1400 vs 1500) on R1—DSW1 link causing OSPF adjacency stuck in EXSTART | ✅ Confirmed | 🔴 High |
+| 2 | OSPF adjacency not formed between R1 and DSW1 | ✅ Root Cause Found | 🔴 High |
+| 3 | CLIENT1 has partial reachability via VLAN10 through DSW1 | ✅ Verified Working | 🟢 None |
+| 4 | DSW2 forms OSPF adjacencies with R1 and DSW1 | ✅ Verified | 🟢 None |
+| 5 | Spanning Tree and LACP functional; no STP loops | ✅ Verified | 🟢 None |
+
+---
+
+## Final Recommendation
+
+Apply the MTU configuration fix to **DSW1 interface Ethernet0/3** without delay. This will restore OSPF adjacency and routing symmetry. No configuration changes are required on R1 or other devices.
+
+After correction, retest OSPF adjacency and route propagation. Monitor for OSPF database stability and client reachability improvements.
+
+---
+
+> **Investigation Complete.** No further anomalies observed after exhaustive testing of topology, routing, switching, and host connectivity.
+> All available interfaces and protocols were tested within operational constraints.

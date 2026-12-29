@@ -1,0 +1,408 @@
+# TOP-02 Network Troubleshooting Report
+
+Lab: `TOP-02`  
+Lab ID: `[CML-07]`
+
+## Executive Summary
+
+Two configuration faults were identified:
+
+1. **OSPF adjacency failure between R1 and DSW1**
+   - The adjacency repeatedly remains in `EXSTART`.
+   - Both devices report repeated DBD retransmissions.
+   - The equivalent R1-to-DSW2 OSPF adjacency is healthy in `FULL` state.
+   - The exact underlying parameter mismatch was not exposed by the permitted diagnostic commands, so the root cause is confirmed as an OSPF database-exchange failure on the R1-DSW1 segment, but the specific configuration cause remains unverified.
+
+2. **ASW1 distribution uplinks are configured as access ports instead of trunks**
+   - ASW1 Ethernet0/0 and Ethernet0/1 are statically configured as access VLAN 10.
+   - Their connected DSW1/DSW2 interfaces are trunks carrying VLANs 10 and 20.
+   - This prevents VLAN 20 from traversing ASW1 and defeats the intended Layer 2 trunk design.
+   - Current client VLAN 10 connectivity remains operational because VLAN 10 is the access VLAN and is available on both sides.
+
+No physical link-down faults, interface errors, or packet loss were found.
+
+## Confirmed Fault 1: OSPF R1-DSW1 Adjacency Stuck in EXSTART
+
+### Affected devices and interfaces
+
+- R1 `Ethernet0/0`: `10.0.13.2/30`
+- DSW1 `Ethernet0/3`: `10.0.13.1/30`
+- OSPF process: `1`
+- Area: `0`
+- R1 router ID: `3.3.3.3`
+- DSW1 router ID: `1.1.1.1`
+
+### Evidence
+
+R1 initially reported:
+
+```text
+1.1.1.1  EXSTART/BDR  10.0.13.1  Ethernet0/0
+```
+
+DSW1 reported:
+
+```text
+3.3.3.3  DOWN/DROTHER  10.0.13.2  Ethernet0/3
+```
+
+After rechecking, the adjacency remained unstable and progressed only to `EXSTART`:
+
+```text
+Neighbor 3.3.3.3 ... State is EXSTART
+Number of retransmissions for last database description packet 9
+```
+
+R1 showed the reciprocal condition:
+
+```text
+Neighbor 1.1.1.1 ... State is EXSTART
+Number of retransmissions for last database description packet 9
+```
+
+Both devices reported:
+
+```text
+Options is 0x12 in Hello
+Options is 0x12 in DBD
+Adjacent neighbor count is 0
+```
+
+The physical interfaces are operational:
+
+```text
+DSW1 Ethernet0/3: up, line protocol is up
+R1 Ethernet0/0: up, line protocol is up
+```
+
+Both interfaces reported:
+
+```text
+MTU 1500 bytes
+0 input errors
+0 CRC
+0 output errors
+```
+
+The equivalent R1-DSW2 adjacency is healthy:
+
+```text
+R1 <-> DSW2: FULL
+DSW2 <-> R1: FULL
+```
+
+### Root cause assessment
+
+**Confirmed:** OSPF database description exchange is failing specifically on the R1-DSW1 link.
+
+**Not confirmed:** The exact configuration cause. The available evidence does not prove whether the cause is an OSPF interface parameter mismatch, a transient OSPF state issue, or another control-plane exchange problem.
+
+A simple MTU mismatch is **not confirmed**. Although an earlier running-configuration output contained an `ip mtu 1400` line under DSW1 Ethernet0/3, live interface output from both endpoints reported MTU 1500. That discrepancy should not be treated as proof of an MTU fault.
+
+### Service impact
+
+Current routing remains partially functional because R1 has a healthy OSPF adjacency with DSW2.
+
+Observed DSW1 route to R1’s loopback:
+
+```text
+O 172.16.100.1/32 via 10.0.12.2
+```
+
+DSW1 is learning R1’s loopback through DSW2 rather than directly over the R1-DSW1 link.
+
+Potential impact includes:
+
+- Loss of the intended direct OSPF path between R1 and DSW1.
+- Reduced routing redundancy.
+- Suboptimal traffic paths through DSW2.
+- Increased impact if the R1-DSW2 link or DSW2 fails.
+- Possible failure to converge correctly during a distribution/uplink failure.
+
+The current client path was still reachable during testing.
+
+### Recommended corrective actions
+
+1. Compare and normalize the OSPF interface parameters on:
+   - R1 Ethernet0/0
+   - DSW1 Ethernet0/3
+
+   Validate at minimum:
+   - IP MTU and OSPF MTU
+   - Network type
+   - Hello/dead timers
+   - Area
+   - Authentication, if configured
+   - OSPF priority
+   - Any interface-level OSPF options
+
+2. Verify that both endpoints use the same OSPF network type and compatible interface settings.
+
+3. After correcting the mismatch, clear or reset only the affected OSPF adjacency if necessary, then allow it to reform.
+
+4. Do not alter the healthy R1-DSW2 adjacency unless required by the final design.
+
+### Recommended verification
+
+Run on R1 and DSW1:
+
+```text
+show ip ospf neighbor
+show ip ospf neighbor detail
+show ip ospf interface Ethernet0/0
+show ip ospf interface Ethernet0/3
+show ip route
+```
+
+Expected result:
+
+```text
+R1 <-> DSW1: FULL
+```
+
+Then verify:
+
+- DSW1 learns `172.16.100.1/32` directly through `10.0.13.2`.
+- R1 has the expected routes through both distribution switches.
+- No continuing DBD retransmissions occur.
+- Client-to-loopback and gateway reachability remain successful.
+
+## Confirmed Fault 2: ASW1 Uplinks Configured as Access Ports
+
+### Affected devices and interfaces
+
+ASW1:
+
+- Ethernet0/0 connected to DSW1 Ethernet0/0
+- Ethernet0/1 connected to DSW2 Ethernet0/0
+
+Distribution-side configuration:
+
+- DSW1 Ethernet0/0: trunk, allowed VLANs `10,20`
+- DSW2 Ethernet0/0: trunk, allowed VLANs `10,20`
+
+### Evidence
+
+ASW1 Ethernet0/0:
+
+```text
+Administrative Mode: static access
+Operational Mode: static access
+Access Mode VLAN: 10
+```
+
+ASW1 Ethernet0/1:
+
+```text
+Administrative Mode: static access
+Operational Mode: static access
+Access Mode VLAN: 10
+```
+
+ASW1 Ethernet0/2, the client-facing port, is also access VLAN 10, which is expected:
+
+```text
+Access Mode VLAN: 10
+Spanning-tree portfast
+```
+
+The intended distribution-facing DSW ports are trunks:
+
+```text
+DSW1 Ethernet0/0:
+switchport trunk allowed vlan 10,20
+switchport mode trunk
+
+DSW2 Ethernet0/0:
+switchport trunk allowed vlan 10,20
+switchport mode trunk
+```
+
+ASW1’s spanning-tree output shows:
+
+```text
+Et0/0 Root FWD
+Et0/1 Altn BLK
+Et0/2 Desg FWD
+```
+
+The client MAC is learned on ASW1 Ethernet0/2:
+
+```text
+[NIC-02]  DYNAMIC  Et0/2
+```
+
+### Root cause
+
+**Confirmed:** ASW1 Ethernet0/0 and Ethernet0/1 are incorrectly configured as access VLAN 10 ports instead of trunk ports.
+
+This creates a trunk/access mismatch with both distribution switches and prevents normal carriage of VLAN 20 across the access switch.
+
+### Service impact
+
+Current VLAN 10 services are working:
+
+- CLIENT1 reaches HSRP VIP `192.168.10.1`.
+- CLIENT1 reaches DSW1 SVI `192.168.10.2`.
+- CLIENT1 reaches DSW2 SVI `192.168.10.3`.
+- CLIENT1 reaches R1 loopback `172.16.100.1`.
+- All tested pings had 0% packet loss.
+
+However, the fault impacts the intended design by:
+
+- Blocking or mishandling VLAN 20 across ASW1.
+- Preventing ASW1 from operating as a proper dual-homed trunk access switch.
+- Potentially breaking future VLAN 20 services.
+- Creating an inconsistent STP/trunk topology.
+- Increasing the risk of traffic disruption during uplink failover.
+- Leaving the access layer dependent on VLAN 10 behavior rather than correctly transporting the configured trunk VLAN set.
+
+### Recommended corrective actions
+
+Configure ASW1 Ethernet0/0 and Ethernet0/1 as trunks with the same allowed VLAN list as the distribution switches:
+
+```text
+interface Ethernet0/0
+ switchport trunk encapsulation dot1q
+ switchport trunk allowed vlan 10,20
+ switchport mode trunk
+
+interface Ethernet0/1
+ switchport trunk encapsulation dot1q
+ switchport trunk allowed vlan 10,20
+ switchport mode trunk
+```
+
+The exact commands should be applied according to the organization’s change-control standards. No configuration was changed during this investigation.
+
+Keep ASW1 Ethernet0/2 as an access port in VLAN 10 with PortFast, assuming CLIENT1 is intended to remain in VLAN 10.
+
+### Recommended verification
+
+On ASW1:
+
+```text
+show interfaces Ethernet0/0 switchport
+show interfaces Ethernet0/1 switchport
+show interfaces trunk
+show spanning-tree vlan 10
+show spanning-tree vlan 20
+show mac address-table dynamic vlan 10
+```
+
+Expected results:
+
+- Ethernet0/0 and Ethernet0/1 operate as trunks.
+- VLANs 10 and 20 are allowed and active.
+- The client MAC remains learned on Ethernet0/2.
+- STP presents the expected root and alternate-port roles.
+- No unexpected native VLAN mismatch is reported.
+
+On DSW1 and DSW2:
+
+```text
+show interfaces trunk
+show spanning-tree vlan 10
+show spanning-tree vlan 20
+```
+
+Then test:
+
+```text
+CLIENT1: ping -c 3 192.168.10.1
+CLIENT1: ping -c 3 192.168.10.2
+CLIENT1: ping -c 3 192.168.10.3
+CLIENT1: ping -c 3 172.16.100.1
+```
+
+## Validated Healthy Components
+
+### Node and link state
+
+All five nodes were booted:
+
+- R1
+- DSW1
+- DSW2
+- ASW1
+- CLIENT1
+
+All seven topology links reported `STARTED`.
+
+All connected interfaces reported operationally up.
+
+### EtherChannel
+
+DSW1 and DSW2 both reported a healthy LACP bundle:
+
+```text
+Po1(SU)  LACP
+Et0/1(P)
+Et0/2(P)
+```
+
+No EtherChannel fault was confirmed.
+
+### HSRP
+
+DSW1:
+
+```text
+Vlan10 priority 110
+State Active
+Virtual IP 192.168.10.1
+```
+
+DSW2:
+
+```text
+Vlan10 priority 100
+State Standby
+Virtual IP 192.168.10.1
+```
+
+HSRP behavior matches the documented design. No HSRP fault was found.
+
+### Client connectivity
+
+CLIENT1 addressing:
+
+```text
+192.168.10.10/24
+Default gateway 192.168.10.1
+```
+
+Successful tests:
+
+- `192.168.10.1`: 0% loss
+- `192.168.10.2`: 0% loss
+- `192.168.10.3`: 0% loss
+- `10.0.13.1`: 0% loss
+- `10.0.23.1`: 0% loss
+- `172.16.100.1`: 0% loss
+
+No current Layer 3 outage was observed for the tested VLAN 10 path.
+
+## Remaining Hypotheses and Uncertainties
+
+1. **Exact OSPF EXSTART cause remains unresolved**
+   - The fault is confirmed at the adjacency/database-exchange level.
+   - The live MTU outputs both showed 1500, so an MTU mismatch is not proven.
+   - Additional interface-level OSPF parameter comparison is required to identify the precise mismatch.
+
+2. **The OSPF adjacency may be transient**
+   - It changed from `DOWN` to `EXSTART` during observation.
+   - Continued polling after a corrective parameter review is needed to determine whether it eventually reaches `FULL`.
+
+3. **VLAN 20 service impact was inferred, not directly tested from a host**
+   - CLIENT1 is in VLAN 10 and has no VLAN 20 address.
+   - The trunk/access mismatch is directly confirmed, but an end-host VLAN 20 failure was not independently generated.
+
+4. **No physical-layer fault was found**
+   - Interfaces were up.
+   - Error counters showed zero CRC, input, and output errors.
+   - The reported interface resets are not sufficient evidence of an active physical fault.
+
+5. **No packet loss was observed on the tested active path**
+   - The current network is functioning for VLAN 10 traffic despite the design faults.
+   - The main present risk is loss of redundancy, incorrect VLAN transport, and impaired failover rather than a complete current outage.

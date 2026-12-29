@@ -1,0 +1,272 @@
+**Investigation Summary**
+
+TOP-01 has three confirmed IPv4 OSPF configuration faults across its two transit links. The physical topology and directly connected IPv4 forwarding are operational, but no OSPF adjacencies form. Consequently, none of the routers learns remote LAN routes, and IPv4 connectivity between `192.168.1.0/24` and `172.16.1.0/24` is unavailable.
+
+No configuration, topology, link state, or device state was changed.
+
+## Confirmed Faults
+
+### 1. R1-R2 OSPF hello timer mismatch
+
+**Affected devices and interfaces**
+
+- R1 `Ethernet0/2`, `192.0.2.1/30`
+- R2 `Ethernet0/1`, `192.0.2.2/30`
+
+**Root cause**
+
+R2 has an explicit OSPF hello interval of 20 seconds:
+
+```text
+interface Ethernet0/1
+ ip address 192.0.2.2 255.255.255.252
+ ip ospf hello-interval 20
+```
+
+R1 uses the default OSPF timers:
+
+```text
+Hello 10, Dead 40
+```
+
+OSPF peers on a common network must agree on hello and dead intervals. R1's 10-second hello interval and R2's 20-second interval prevent adjacency formation.
+
+**Supporting evidence**
+
+- Both interfaces are `up/up`.
+- R1 can ping R2's transit address:
+
+```text
+R1 -> 192.0.2.2
+Success rate is 100 percent (5/5)
+```
+
+- ARP resolves correctly:
+  - R1 learns `192.0.2.2` on `Ethernet0/2`.
+  - R2 learns `192.0.2.1` on `Ethernet0/1`.
+- R1 reports zero OSPF neighbors on `Ethernet0/2`.
+- `show ip ospf neighbor` is empty on both routers.
+- Both routers place this link in OSPF area 0, eliminating an area mismatch on this segment.
+
+**Service impact**
+
+- R1 does not learn `172.16.1.0/24`.
+- R2 does not learn R1's `192.168.1.0/24`.
+- R1 cannot reach the remote R3 LAN:
+
+```text
+R1 -> 172.16.1.1
+Success rate is 0 percent (0/5)
+```
+
+**Recommended correction**
+
+Standardize OSPF timers on the link. The minimal correction is to remove the non-default `ip ospf hello-interval 20` from R2 `Ethernet0/1`, allowing the interface to return to the default 10/40 timers.
+
+If non-default timers are intentional, explicitly configure identical hello and dead intervals on both ends instead.
+
+---
+
+### 2. R2-R3 OSPF area mismatch
+
+**Affected devices and interfaces**
+
+- R2 `Ethernet0/2`, `203.0.113.1/30`
+- R3 `Ethernet0/1`, `203.0.113.2/30`
+
+**Root cause**
+
+The two ends assign the same transit network to different OSPF areas:
+
+```text
+R2:
+network 203.0.113.0 0.0.0.3 area 1
+```
+
+R2 confirms `Ethernet0/2` is in area 1.
+
+```text
+R3:
+network 0.0.0.0 255.255.255.255 area 0
+```
+
+R3 confirms `Ethernet0/1` is in area 0.
+
+OSPF neighbors on a shared segment must belong to the same area.
+
+**Supporting evidence**
+
+- Both interfaces are `up/up`.
+- R2 can ping R3's transit address:
+
+```text
+R2 -> 203.0.113.2
+Success rate is 100 percent (5/5)
+```
+
+- ARP resolves in both directions.
+- Transit interfaces show no input errors, CRC errors, output errors, or output drops.
+- R2 reports `Ethernet0/2` in area 1 with zero neighbors.
+- R3 reports `Ethernet0/1` in area 0 with zero neighbors.
+- All router OSPF neighbor tables are empty.
+
+**Service impact**
+
+- No OSPF adjacency can form between R2 and R3.
+- R2 cannot learn `172.16.1.0/24`.
+- R3 cannot learn `192.168.1.0/24`.
+- Inter-area routing through R2 is unavailable.
+
+**Recommended correction**
+
+Assign both ends of `203.0.113.0/30` to the same intended area.
+
+Topology tags identify R2 as participating in areas 0 and 1 and R3 as an area 1 device, so area 1 is likely intended. Under that design:
+
+- Keep R2 `Ethernet0/2` in area 1.
+- Move R3 `Ethernet0/1` to area 1.
+- Advertise R3's `172.16.1.0/24` LAN in area 1 as a passive interface.
+
+The intended area should still be checked against the authoritative design before implementation.
+
+---
+
+### 3. R3 transit interface is incorrectly passive
+
+**Affected device and interface**
+
+- R3 `Ethernet0/1`, `203.0.113.2/30`
+
+**Root cause**
+
+R3 explicitly configures its R2-facing transit interface as passive:
+
+```text
+router ospf 1
+ passive-interface Ethernet0/1
+```
+
+Operational output confirms:
+
+```text
+No Hellos (Passive interface)
+Neighbor Count is 0
+```
+
+A passive OSPF interface advertises its connected prefix but does not send OSPF hellos, so it cannot establish a neighbor relationship.
+
+**Supporting evidence**
+
+- R3 `Ethernet0/1` is physically and operationally `up/up`.
+- Direct communication to R2 works.
+- R3 explicitly reports that no hellos are sent because the interface is passive.
+- R3's OSPF neighbor table is empty.
+
+**Service impact**
+
+Even if the area mismatch were corrected, R3 would still not form an adjacency with R2 while `Ethernet0/1` remains passive. This is therefore an independent adjacency-blocking fault.
+
+**Recommended correction**
+
+Remove passive status from R3 `Ethernet0/1`.
+
+For safer OSPF design, consider:
+
+```text
+passive-interface default
+no passive-interface Ethernet0/1
+```
+
+This keeps LAN-facing interfaces passive while explicitly enabling the router-facing transit interface.
+
+## Aggregate Service Impact
+
+The current IPv4 routing tables contain only connected and local routes:
+
+- R1 knows `192.168.1.0/24` and `192.0.2.0/30`.
+- R2 knows only `192.0.2.0/30` and `203.0.113.0/30`.
+- R3 knows `203.0.113.0/30` and `172.16.1.0/24`.
+- R1 reports `172.16.1.0` is not in its routing table.
+- R2 reports `192.168.1.0` is not in its routing table.
+- R3 reports `192.168.1.0` is not in its routing table.
+
+Observed end-to-end failures:
+
+```text
+R1 -> 172.16.1.1: 0/5
+R3 -> 192.168.1.1: 0/5
+```
+
+Therefore:
+
+- Cross-site IPv4 communication between the two LANs is unavailable.
+- R2 is not functioning as the intended OSPF area border router.
+- Directly connected transit communication remains operational.
+- Local LAN gateway interfaces remain `up/up`.
+
+## Recommended Post-Correction Verification
+
+1. Verify OSPF interface parameters:
+
+```text
+show ip ospf interface Ethernet0/2
+show ip ospf interface Ethernet0/1
+```
+
+Confirm:
+
+- R1-R2 timers match.
+- R2-R3 uses the same area at both ends.
+- R3 `Ethernet0/1` sends hellos and is not passive.
+
+2. Verify neighbor formation:
+
+```text
+show ip ospf neighbor
+```
+
+Expected:
+
+- R1 has R2 in `FULL` state.
+- R2 has both R1 and R3 in `FULL` state.
+- R3 has R2 in `FULL` state.
+
+3. Verify route propagation:
+
+```text
+show ip route ospf
+show ip route 192.168.1.0
+show ip route 172.16.1.0
+```
+
+Expected:
+
+- R1 learns `172.16.1.0/24`, likely as an OSPF inter-area route if the R2-R3 link remains in area 1.
+- R3 learns `192.168.1.0/24` as an inter-area route.
+- R2 learns both LAN prefixes.
+
+4. Verify forwarding with finite tests:
+
+```text
+R1: ping 172.16.1.1 repeat 5
+R3: ping 192.168.1.1 repeat 5
+```
+
+5. Test actual LAN hosts in both directions if hosts are later attached to SW1 and SW2.
+
+6. Verify transit interfaces remain error-free:
+
+```text
+show interfaces Ethernet0/1
+show interfaces Ethernet0/2
+```
+
+7. Save the corrected configuration only after adjacency, route, and end-to-end validation succeeds.
+
+## Remaining Hypotheses And Uncertainties
+
+- **Area intent:** The topology tags strongly suggest R2 is the area 0/1 ABR and R3 belongs to area 1. That makes R3's area 0 assignment the likely error. This design intent was not documented in lab notes, so it remains an informed inference rather than a confirmed requirement.
+- **No attached endpoints:** SW1 and SW2 have only their router-facing CML links. Their other virtual ports report connected at the emulation layer but have no CML links or learned endpoint MAC addresses. End-host service impact cannot be tested directly; router LAN interfaces were used as representative destinations.
+- **IPv6:** IPv6 addresses exist on router interfaces, but no `ipv6 unicast-routing`, IPv6 OSPF, or other IPv6 routing configuration was found. R1's IPv6 table contains only connected/local routes. IPv6 end-to-end routing is therefore not configured, but without an explicit requirement it is not classified as a fault.
+- **Switching:** SW1 and SW2 show VLAN 1 active, all ports forwarding, and learned router MAC addresses on `Ethernet0/0`. No switching fault was identified.
+- **Rejected requests:** Some combined diagnostic tool requests were rejected by campaign policy. Those failures were not treated as evidence of network faults.

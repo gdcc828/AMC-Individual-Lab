@@ -1,0 +1,51 @@
+line,text
+10,"| **0 – 15 s** – pre‑call | PBX up, 0 calls; WAN interfaces reporting ≈ 0 bps (link down). | Nothing transmitted. |"
+11,"| **15.6 s** – *answer* | PBX up, 2 up‑channels (call answered). | Call signalling OK. |"
+12,| **45 s** – *TX start* | **TX** rate ≈ 100 kbps (375 kB in 30 s). **RX** rate ≈ 59 kbps (228 kB in 3 s). | Media flow begins. |
+13,"| **45 – 46 s** (first RTP scrape) | RTP pps ≈ 49.8, **rtp_jitter ≈ 0.9 ms**, **rtcp_loss = 0 %**, **gaps = 0**. | **Excellent quality** – jitter well under 5 ms, no loss. |"
+14,"| **46 – 50 s** | rtcp_jitter spikes to **10 ms**, RTP jitter **≈ 10–15 ms**, RTP pps drops to **29–30 pps**, **gaps ≈ 75** (≈ 1.5 s of audio), **rtcp_loss ≈ 19 %** (35 lost packets reported). | **Sudden degradation** – jitter > 10 ms, visible loss. |"
+15,"| **50 – 94 s** | Jitter settles in the **15–17 ms** band, rtcp_loss returns to **0 %** (still 75 lost packets accumulated), **gaps = 75** remain constant. | **Sustained moderate degradation** – high jitter, missing packets, but loss reporting stabilises. |"
+16,"| **94 – 106 s** | rtcp_jitter falls to **≈ 6–7 ms**, RTP jitter **≈ 5–6 ms**, **rtcp_loss = 0 %**, **gaps still = 75**. | **Partial recovery** – jitter improves to < 10 ms, loss metric clears, but a hole of 75 packets persists. |"
+17,"| **106 – 180 s** | Jitter remains **≈ 5–7 ms** (occasionally up to ≈ 6 ms), **rtcp_loss = 0 %**, **gaps = 75** throughout. | **Stable but imperfect** – jitter in acceptable‑to‑borderline range, the earlier 1.5 s audio gap never recovers. |"
+18,| **180 – 195 s** – *hangup* | No further RTP scrapes; RTCP reports still present with low jitter (≈ 1 ms) and 0 % loss. | Call ends cleanly. |
+22,* After the brief “link‑down” at t≈14 s the WAN instantly ramps to **≈ 200 kbps** inbound/outbound on both sides (well above the configured 125 kbps capacity). No interface discards are reported at any time.  
+23,
+24,**RTCP / RTP loss counters**  
+25,
+26,* **RX lost_datagrams = 50** (≈ 4 % of 1251 UDP payloads).  
+27,* **gaps_pkts** jumps from 0 to 75 at t≈46 s and stays constant.  
+31,"* No interface‑level discards or errors are observed, so loss must be occurring upstream (network congestion, buffering, or middle‑box drops).  "
+40,| **Jitter rise (10 → 17 ms)** | Congestion on the WAN path causing variable queuing delay. | WAN bps climbs from ~0.6 Mbps (pre‑call) to > 200 Mbps shortly after media start; the burst coincides with jitter spikes. |
+41,"| **Packet gaps (75 packets ≈ 1.5 s)** | Queue overflow or silent drop in the network path (e.g., upstream ISP shaping, middlebox buffer overrun). | No discards on the local Ethernet counters → loss must be remote. Gap count appears once (t≈46 s) and never recovers, implying a single burst loss event. |"
+42,"| **Temporary RTCP loss ≈ 19 %** | Same burst of congestion; RTCP reports packet loss based on cumulative sequence numbers. | RTCP loss spikes only during the first 5 s of the degradation phase, then falls to 0 % while gaps stay at 75. |"
+43,"| **Partial jitter recovery (5‑7 ms)** | Network stabilises after the initial congestion burst; buffers may have “settled”. | After t≈94 s jitter drops and stays around 5‑6 ms, while gap count remains. |"
+44,| **Sustained 75‑packet gap** | Lost packets cannot be retransmitted in UDP; the missing audio segment remains unrecoverable. | Gap count never decrements despite later low jitter and zero loss reports. |
+45,
+46,**Alternative explanations (less supported)**  
+47,
+48,* **Clock drift** – would affect RTP timestamps globally but not cause a single gap burst.  
+49,"* **Endpoint processing overload** – would likely produce increasing packet loss or jitter *and* rising discard counters on the local interface, which are absent.  "
+53,## 3. Assessment of Service Impact  
+54,
+55,| Phase | Expected VoIP MOS (qualitative) | Impact |
+56,|------|----------------------------------|--------|
+57,| **0 – 45 s (pre‑media)** | N/A | Signalling OK. |
+58,| **45 – 46 s (good period)** | MOS ≈ 4.5‑5 (clear audio) | No user‑perceivable problem. |
+59,"| **46 – 94 s (high jitter & loss)** | MOS ≈ 3.0‑3.5 (noticeable artifacts, occasional dropouts) | Users would hear “choppy” speech and a ~1.5 s audio gap. |"
+60,"| **94 – 180 s (moderate jitter, gap persists)** | MOS ≈ 3.5‑4.0 (still noticeable jitter, but speech intelligible) | The earlier gap remains a permanent “hole” in the conversation. |"
+61,| **180 – 195 s (final clean‑up)** | MOS ≈ 4‑5 | Call termination OK. |
+62,
+63,**Conclusion:** The evidence **clearly indicates multimedia service degradation** during the middle portion of the call. The degradation is **persistent** (the 75‑packet gap never resolves) and **partially recovers** (jitter reduces) but never returns to the pristine early‑call state.
+71,"| **Enable DSCP marking for VoIP (e.g., EF 46)** on the PBX and ensure upstream routers honour it. | At the PBX → WAN ingress point. | Gives the VoIP flow priority over other traffic, reducing queuing delay spikes that produced the jitter burst. | Requires configuration on all routers in the path; verify by capturing QoS counters and re‑running a test call. |"
+72,"| **Apply traffic shaping / policing** to limit bulk traffic (e.g., file transfers, video) to ≤ 80 % of the installed WAN capacity. | At the edge router (RA/RC). | Prevents the WAN link from being saturated, limiting congestion‑induced jitter. | May throttle non‑critical traffic; monitor shaper bucket utilisation. |"
+73,"| **Deploy RED/WRED** (Random Early Detection) on the WAN interfaces. | On the interface queues of RA/RC. | Early drop of lower‑priority packets before buffers overflow, protecting latency‑sensitive RTP streams. | Needs tuning of min/max thresholds; verify by observing queue drop counters and jitter after implementation. |"
+74,"| **Increase jitter buffer size** on the VoIP endpoint (C). | Receiver side. | Can absorb remaining 5‑7 ms jitter without impacting MOS, at the cost of a small additional end‑to‑end delay (≈ 20 ms). | Must stay below acceptable delay budget (< 150 ms total). Verify by measuring post‑buffer jitter in a test call. |"
+75,"| **Add passive monitoring** (packet capture or NetFlow) on the WAN link to pinpoint the exact hop where loss occurs. | Between RA and the ISP. | Provides visibility into whether loss is on the ISP side or within the enterprise network, guiding further remediation. | Increases storage/processing load. |"
+76,| **Re‑evaluate the configured “capacity_kbps” (125 kbps)** – it is well below the observed traffic (≈ 200 kbps). | PBX/codec configuration. | Aligning the configured capacity with real traffic (≈ 200 kbps) may prevent the system from falsely flagging “over‑utilisation” and triggering protective actions. | Higher capacity may reduce the aggressiveness of any built‑in throttling; test for stability. |
+77,
+78,"**When no change is warranted** – If the WAN link is dedicated to VoIP and no other traffic competes, the observed spikes may be inevitable due to transient ISP congestion; in that case, only monitoring is required. However, the current metrics show a clear correlation with WAN utilisation, so corrective QoS actions are justified."
+86,| **One‑way delay / round‑trip time** | Without delay data we cannot separate jitter caused by variable propagation vs. buffering. | Add SIP/RTCP “delay” report fields or use a dedicated latency probe. |
+87,"| **Queue length / drop counters on the WAN routers** | Interface counters show *no* discards, but internal queue overflow may still occur. | Enable queue depth statistics or SNMP “queue‑drop” metrics. |"
+88,| **Traffic mix on the WAN link** | Unknown background traffic may be responsible for the congestion bursts. | Capture NetFlow/flow‑records or enable port‑mirroring for a short test period. |
+89,| **Exact timing of the 75‑packet gap** | Gap appears abrupt at 46 s but we lack per‑packet timestamps. | Use a higher‑resolution RTP capture (pcap) to see the exact loss pattern. |
+95,"**Multimedia service degradation is confirmed** – an early‑call burst of congestion caused a 1.5 s audio gap and high jitter (≈ 15 ms). The situation partially recovers but the gap remains, indicating a lasting impact on call quality. Implementing the QoS measures above, especially DSCP prioritisation and traffic shaping, should mitigate the observed jitter spikes and prevent future packet gaps. Ongoing monitoring is essential to verify that the corrective actions keep jitter ≤ 5 ms and loss < 1 % throughout calls."

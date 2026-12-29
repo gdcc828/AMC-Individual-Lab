@@ -1,0 +1,11 @@
+{
+  "mcp": {
+    "cml": {
+      "type": "local",
+      "command": [
+        "@HOME@/.config/cml-mcp/start.sh"
+      ],
+      "enabled": true
+    }
+  }
+}

@@ -1,0 +1,13 @@
+Host amc-v2-desktop
+  HostName REPLACE_DESKTOP_MGMT
+Host amc-v2-sipc
+  HostName REPLACE_SIPC_MGMT
+Host amc-v2-desktop amc-v2-sipc
+  User REPLACE_GUEST_ACCOUNT
+  IdentityFile ~/.config/amc-voip-qos-v2/telemetry_ed25519
+  UserKnownHostsFile ~/.config/amc-voip-qos-v2/known_hosts
+  IdentitiesOnly yes
+  StrictHostKeyChecking yes
+  BatchMode yes
+  ForwardAgent no
+  ClearAllForwardings yes

@@ -1,0 +1,313 @@
+# TOP-01 Troubleshooting Report
+
+## Executive Summary
+
+The lab has two confirmed routing-control faults:
+
+1. **OSPF adjacency failure between R1 and R2**
+   - Root cause: OSPF hello/dead timer mismatch.
+   - R1 uses hello/dead timers of `10/40` seconds.
+   - R2 uses `20/80` seconds on the shared link.
+
+2. **OSPF adjacency failure between R2 and R3**
+   - Root cause: R3 Ethernet0/1 is configured as an OSPF passive interface.
+   - R3 receives no OSPF hellos and does not transmit any.
+
+The physical topology and Ethernet links are operational. Directly connected IP reachability works on both router-to-router links, but routed reachability beyond each directly connected subnet is unavailable because no OSPF routes are being exchanged.
+
+The switches are powered and their links are up, but they have no connected end hosts. Their access ports show zero received packets and only the attached router MAC address is learned. This is not a confirmed switch fault.
+
+## Lab Inventory
+
+| Device | State | Relevant interfaces |
+|---|---|---|
+| R1 | BOOTED | Ethernet0/1 to SW1, Ethernet0/2 to R2 |
+| R2 | BOOTED | Ethernet0/1 to R1, Ethernet0/2 to R3 |
+| R3 | BOOTED | Ethernet0/1 to R2, Ethernet0/2 to SW2 |
+| SW1 | BOOTED | Ethernet0/0 to R1 |
+| SW2 | BOOTED | Ethernet0/0 to R3 |
+
+All four CML links were reported as `STARTED`, and all connected interfaces were reported as physically and operationally up.
+
+## Confirmed Fault 1: R1-R2 OSPF Timer Mismatch
+
+### Affected devices and interfaces
+
+- R1 `Ethernet0/2`: `192.0.2.1/30`
+- R2 `Ethernet0/1`: `192.0.2.2/30`
+- CML link: `R1 Ethernet0/2 <-> R2 Ethernet0/1`
+
+### Evidence
+
+The underlying IP link is healthy:
+
+- R1 to R2 ping: `5/5`, 100% success
+- R2 to R1 ping: `5/5`, 100% success
+- Both interfaces: `up/up`
+- No CRC errors, input errors, output errors, or collisions
+- ARP entries exist for both neighbors
+- CDP identifies the expected opposite router
+
+OSPF is not forming:
+
+- R1 `show ip ospf neighbor`: no neighbors
+- R2 `show ip ospf neighbor`: no neighbors
+- R1 OSPF interface timers:
+  - Hello `10`
+  - Dead `40`
+- R2 OSPF interface timers:
+  - Hello `20`
+  - Dead `80`
+
+The R1 configuration contains OSPF on Ethernet0/2:
+
+```text
+interface Ethernet0/2
+ ip address 192.0.2.1 255.255.255.252
+ ip ospf 1 area 0
+```
+
+R2 has the mismatched timer configuration:
+
+```text
+interface Ethernet0/1
+ ip address 192.0.2.2 255.255.255.252
+ ip ospf hello-interval 20
+```
+
+### Root cause
+
+OSPF neighbor interfaces on a common broadcast segment must use matching hello and dead intervals. R1 and R2 use incompatible hello/dead timers, so they do not establish an adjacency.
+
+### Service impact
+
+R1 has no route to:
+
+- `203.0.113.0/30`
+- `172.16.1.0/24`
+
+R2 has no route to:
+
+- `192.168.1.0/24`
+- `172.16.1.0/24`
+
+Consequently:
+
+- R1 cannot reach R3 or the R3-side LAN through IPv4.
+- R2 cannot reach either router-side LAN.
+- Any services behind SW1 or SW2 would be isolated from the opposite side of the topology.
+- Direct R1-R2 communication on `192.0.2.0/30` remains available.
+
+## Confirmed Fault 2: R2-R3 OSPF Adjacency Suppressed on R3
+
+### Affected devices and interfaces
+
+- R2 `Ethernet0/2`: `203.0.113.1/30`
+- R3 `Ethernet0/1`: `203.0.113.2/30`
+- CML link: `R2 Ethernet0/2 <-> R3 Ethernet0/1`
+
+### Evidence
+
+The underlying IP link is healthy:
+
+- R2 to R3 ping: `5/5`, 100% success
+- R3 to R2 ping: `5/5`, 100% success
+- Both interfaces: `up/up`
+- ARP entries exist
+- CDP identifies the expected neighbor
+- Interface counters show no physical errors
+
+OSPF is not forming:
+
+- R2 `show ip ospf neighbor`: no neighbors
+- R3 `show ip ospf neighbor`: no neighbors
+
+R3 explicitly reports:
+
+```text
+No Hellos (Passive interface)
+```
+
+R3’s configuration includes:
+
+```text
+router ospf 1
+ passive-interface Ethernet0/1
+ network 0.0.0.0 255.255.255.255 area 0
+```
+
+R2’s Ethernet0/2 is active OSPF in area 1:
+
+```text
+router ospf 2
+ network 203.0.113.0 0.0.0.3 area 1
+```
+
+### Root cause
+
+R3’s OSPF passive-interface setting suppresses OSPF hello transmission on the R2-facing interface. R2 therefore cannot establish an adjacency.
+
+There is also an apparent design inconsistency:
+
+- R2 places the R2-R3 link in **OSPF area 1**.
+- R3’s network statement places all interfaces into **area 0**.
+
+However, because R3 is passive on the link, the adjacency fails before an area mismatch can be validated operationally. The area mismatch should be corrected or explicitly confirmed as intentional after enabling the interface.
+
+### Service impact
+
+R3 has no route to:
+
+- `192.0.2.0/30`
+- `192.168.1.0/24`
+
+R2 has no route to:
+
+- `172.16.1.0/24`
+
+Consequently:
+
+- R2 cannot reach the R3-side LAN.
+- R3 cannot reach R1 or the R1-side LAN through IPv4.
+- Direct R2-R3 communication on `203.0.113.0/30` remains available.
+
+## IPv6 Observations
+
+IPv6 link-local/global connectivity is working on the directly connected router links:
+
+- R1 to R2 IPv6 ping: successful
+- R2 to R3 IPv6 ping: successful
+
+However, there is no IPv6 dynamic routing protocol configured or operating. The IPv6 routing tables contain only directly connected and local routes. For example, R1 has no route to R3’s `2000:3::/64`, and R3 has no route to R1’s `2000:2::/64`.
+
+This is not necessarily a fault unless IPv6 inter-subnet routing is an intended requirement. It is a confirmed limitation of the current configuration.
+
+## Switch Findings
+
+### SW1
+
+- All Ethernet interfaces are `connected` and in VLAN 1.
+- STP is operating normally.
+- SW1 is the VLAN 1 root bridge.
+- No interface errors were reported.
+- Only R1’s MAC address is learned on Ethernet0/0.
+- Ethernet0/1 through Ethernet0/3 have zero received packets.
+
+### SW2
+
+- All Ethernet interfaces are `connected` and in VLAN 1.
+- STP is operating normally.
+- SW2 is the VLAN 1 root bridge.
+- No interface errors were reported.
+- Only R3’s MAC address is learned on Ethernet0/0.
+- Ethernet0/1 through Ethernet0/3 have zero received packets.
+
+The switches have no configured management IP addresses and no attached end-host nodes in the CML topology. This explains the absence of end-host traffic. No switch hardware or VLAN fault was confirmed.
+
+## Recommended Corrective Actions
+
+### 1. Correct R1-R2 OSPF timers
+
+Use the same hello and dead timers on both ends. The smallest correction is to remove R2’s non-default hello timer so it returns to the standard `10/40` values, or explicitly configure matching values on both interfaces.
+
+Recommended target:
+
+```text
+R1 Ethernet0/2: hello 10, dead 40
+R2 Ethernet0/1: hello 10, dead 40
+```
+
+Do not apply this during the diagnostic session. The recommendation is based on the confirmed mismatch.
+
+### 2. Remove passive OSPF behavior from R3-R2 link
+
+R3 Ethernet0/1 must be an active OSPF interface if R2-R3 is intended to be a routed adjacency.
+
+Recommended target:
+
+```text
+R3 Ethernet0/1: active OSPF interface
+```
+
+Retain passive behavior only on LAN-facing interfaces where no OSPF neighbor should form.
+
+### 3. Resolve the R2-R3 OSPF area assignment
+
+Choose and apply the intended design consistently:
+
+- If R2-R3 is intended to be an area 0 backbone link, place both R2 Ethernet0/2 and R3 Ethernet0/1 in area 0.
+- If R2-R3 is intended to be area 1, configure both ends in area 1 and ensure the topology includes an area 0 path through R2 as the ABR.
+
+Given the current configuration, R2 is explicitly configured as an ABR with:
+
+```text
+192.0.2.0/30 in area 0
+203.0.113.0/30 in area 1
+```
+
+The most likely intended design is therefore to place R3’s R2-facing link in area 1, while keeping the R3 LAN in the appropriate area according to the intended architecture.
+
+### 4. Configure IPv6 routing if required
+
+If IPv6 inter-subnet connectivity is part of the lab objective, configure an IPv6 routing protocol or static routes. Current IPv6 reachability is limited to directly connected subnets.
+
+## Recommended Verification Steps
+
+After corrections:
+
+1. On R1 and R2, verify matching OSPF timers:
+   ```text
+   show ip ospf interface Ethernet0/2
+   show ip ospf interface Ethernet0/1
+   ```
+
+2. On R3, verify Ethernet0/1 is no longer passive:
+   ```text
+   show ip ospf interface Ethernet0/1
+   ```
+
+3. Verify OSPF neighbors:
+   ```text
+   show ip ospf neighbor
+   ```
+   Expected:
+   - R1 sees R2.
+   - R2 sees R1 and R3.
+   - R3 sees R2.
+
+4. Verify learned routes:
+   ```text
+   show ip route ospf
+   ```
+   Expected:
+   - R1 learns `203.0.113.0/30` and `172.16.1.0/24`.
+   - R2 learns `192.168.1.0/24` and `172.16.1.0/24`.
+   - R3 learns `192.0.2.0/30` and `192.168.1.0/24`.
+
+5. Test end-to-end IPv4 reachability:
+   ```text
+   R1# ping 203.0.113.2
+   R1# ping 172.16.1.1
+   R3# ping 192.0.2.1
+   R3# ping 192.168.1.1
+   ```
+
+6. Confirm no new interface errors:
+   ```text
+   show interfaces Ethernet0/1
+   show interfaces Ethernet0/2
+   ```
+
+7. If IPv6 service is required, verify the chosen IPv6 routing protocol and test:
+   ```text
+   ping ipv6 2000:3::2
+   ping ipv6 2000:4::1
+   ```
+
+## Remaining Hypotheses and Uncertainties
+
+- The R2-R3 OSPF area mismatch is strongly indicated by configuration, but its independent effect was not isolated because R3’s interface is passive and therefore no adjacency formed. After removing passive behavior, the area assignment must be validated.
+- The intended OSPF area design is not documented in the lab metadata. The report identifies the inconsistency but does not assume whether area 0 or area 1 is the desired assignment for R3.
+- No end-host devices are present behind SW1 or SW2. Therefore, host-to-host service impact could not be tested directly.
+- IPv6 routing beyond directly connected links is absent. This is confirmed configuration state, but whether it is a fault depends on the lab’s intended IPv6 requirements.
+- The CML controller and compute health are normal. No infrastructure-level resource or platform fault was observed.

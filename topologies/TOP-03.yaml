@@ -1,0 +1,778 @@
+annotations:
+- border_color: '#00000000'
+  border_style: ''
+  color: '#808080FF'
+  rotation: 0
+  text_bold: false
+  text_content: Transit
+  text_font: monospace
+  text_italic: false
+  text_size: 12
+  text_unit: pt
+  thickness: 1
+  type: text
+  x1: -29.948230769974952
+  y1: 46.701179486683365
+  z_index: 0
+- border_color: '#00000000'
+  border_style: ''
+  color: '#808080FF'
+  rotation: 0
+  text_bold: false
+  text_content: |-
+    10.10.10.0/24
+    2001:db8:10::/64
+  text_font: monospace
+  text_italic: false
+  text_size: 10
+  text_unit: pt
+  thickness: 1
+  type: text
+  x1: -303.6149065983925
+  y1: -45.78297414174381
+  z_index: 1
+- border_color: '#00000000'
+  border_style: ''
+  color: '#808080FF'
+  rotation: 0
+  text_bold: false
+  text_content: |-
+    10.20.20.0/24
+    2001:db8:20::/64
+  text_font: monospace
+  text_italic: false
+  text_size: 10
+  text_unit: pt
+  thickness: 1
+  type: text
+  x1: 185.54256464564043
+  y1: -44.819145118119835
+  z_index: 1
+- border_color: '#00000000'
+  border_style: ''
+  color: '#808080FF'
+  rotation: 0
+  text_bold: false
+  text_content: |-
+    10.0.12.0/30
+    2001:db8:12::/64
+  text_font: monospace
+  text_italic: false
+  text_size: 10
+  text_unit: pt
+  thickness: 1
+  type: text
+  x1: -54.45743535435958
+  y1: -163.8553160944959
+  z_index: 1
+- border_color: '#00000000'
+  border_style: ''
+  color: '#808080FF'
+  rotation: 0
+  text_bold: false
+  text_content: |-
+    R1-R3
+    10.0.13.0/30
+    2001:db8:13::/64
+    R2-R3
+    10.0.23.0/30
+    2001:db8:23::/64
+  text_font: monospace
+  text_italic: false
+  text_size: 10
+  text_unit: pt
+  thickness: 1
+  type: text
+  x1: -54.70733392764038
+  y1: 71.24223926295733
+  z_index: 1
+smart_annotations: []
+nodes:
+- boot_disk_size: null
+  configuration:
+  - name: ios_config.txt
+    content: |-
+      Building configuration...
+
+      Current configuration : 3553 bytes
+      !
+      !
+      version 17.18
+      service timestamps debug datetime msec
+      service timestamps log datetime msec
+      !
+      hostname R3
+      !
+      boot-start-marker
+      boot-end-marker
+      !
+      !
+      no logging console
+      no aaa new-model
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      ip cef
+      login on-success log
+      ipv6 unicast-routing
+      ipv6 cef
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      memory free low-watermark processor 79866
+      !
+      !
+      spanning-tree mode rapid-pvst
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      interface Ethernet0/0
+       no ip address
+       shutdown
+      !
+      interface Ethernet0/1
+       ip address 10.0.13.2 255.255.255.252
+       ip ospf cost 100
+       ipv6 address 2001:DB8:13::2/64
+       ipv6 ospf 1 area 0
+       ipv6 ospf cost 100
+      !
+      interface Ethernet0/2
+       ip address 10.0.23.2 255.255.255.252
+       ip ospf cost 100
+       ipv6 address 2001:DB8:23::2/64
+       ipv6 ospf 1 area 0
+       ipv6 ospf cost 100
+      !
+      interface Ethernet0/3
+       no ip address
+       shutdown
+      !
+      router ospf 1
+       router-id 3.3.3.3
+       network 10.0.13.0 0.0.0.3 area 0
+       network 10.0.23.0 0.0.0.3 area 0
+      !
+      ip forward-protocol nd
+      !
+      !
+      ip http server
+      ip http secure-server
+      ip ssh bulk-mode 131072
+      no logging btrace
+      ipv6 router ospf 1
+       router-id 3.3.3.3
+      !
+      !
+      !
+      !
+      control-plane
+      !
+      !
+      !
+      line con 0
+       exec-timeout 0 0
+       activation-character 13
+       logging synchronous
+      line aux 0
+       activation-character 13
+      line vty 0 4
+       exec-timeout 0 0
+       activation-character 13
+       login
+       transport input ssh
+      !
+      !
+      !
+      !
+      end
+  cpu_limit: null
+  cpus: null
+  data_volume: null
+  hide_links: false
+  id: n0
+  image_definition: null
+  label: R3
+  node_definition: iol-xe
+  parameters: {}
+  priority: null
+  pyats:
+    username: null
+    password: null
+    enable_password: null
+  ram: null
+  tags: []
+  x: 0
+  y: 0
+  interfaces:
+  - id: i0
+    label: Loopback0
+    mac_address: null
+    type: loopback
+  - id: i1
+    label: Ethernet0/0
+    mac_address: null
+    type: physical
+    slot: 0
+  - id: i2
+    label: Ethernet0/1
+    mac_address: null
+    type: physical
+    slot: 1
+  - id: i3
+    label: Ethernet0/2
+    mac_address: null
+    type: physical
+    slot: 2
+  - id: i4
+    label: Ethernet0/3
+    mac_address: null
+    type: physical
+    slot: 3
+- boot_disk_size: null
+  configuration:
+  - name: ios_config.txt
+    content: |-
+      Building configuration...
+
+      Current configuration : 3714 bytes
+      !
+      !
+      version 17.18
+      service timestamps debug datetime msec
+      service timestamps log datetime msec
+      !
+      hostname R1
+      !
+      boot-start-marker
+      boot-end-marker
+      !
+      !
+      no logging console
+      no aaa new-model
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      ip cef
+      login on-success log
+      ipv6 unicast-routing
+      ipv6 cef
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      memory free low-watermark processor 79866
+      !
+      !
+      spanning-tree mode rapid-pvst
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      interface Ethernet0/0
+       ip address 10.10.10.1 255.255.255.0
+       ipv6 address 2001:DB8:10::1/64
+       ipv6 ospf 1 area 0
+      !
+      interface Ethernet0/1
+       ip address 10.0.12.1 255.255.255.252
+       ip ospf cost 10
+       ipv6 address 2001:DB8:12::1/64
+       ipv6 ospf 1 area 0
+       ipv6 ospf cost 10
+      !
+      interface Ethernet0/2
+       ip address 10.0.13.1 255.255.255.252
+       ip ospf cost 100
+       ipv6 address 2001:DB8:13::1/64
+       ipv6 ospf 1 area 0
+       ipv6 ospf cost 100
+      !
+      interface Ethernet0/3
+       no ip address
+       shutdown
+      !
+      router ospf 1
+       router-id 1.1.1.1
+       passive-interface Ethernet0/0
+       network 10.0.12.0 0.0.0.3 area 0
+       network 10.0.13.0 0.0.0.3 area 0
+       network 10.10.10.0 0.0.0.255 area 0
+      !
+      ip forward-protocol nd
+      !
+      !
+      ip http server
+      ip http secure-server
+      ip ssh bulk-mode 131072
+      no logging btrace
+      ipv6 router ospf 1
+       router-id 1.1.1.1
+       passive-interface Ethernet0/0
+      !
+      !
+      !
+      !
+      control-plane
+      !
+      !
+      !
+      line con 0
+       exec-timeout 0 0
+       activation-character 13
+       logging synchronous
+      line aux 0
+       activation-character 13
+      line vty 0 4
+       exec-timeout 0 0
+       activation-character 13
+       login
+       transport input ssh
+      !
+      !
+      !
+      !
+      end
+  cpu_limit: null
+  cpus: null
+  data_volume: null
+  hide_links: false
+  id: n1
+  image_definition: null
+  label: R1
+  node_definition: iol-xe
+  parameters: {}
+  priority: null
+  pyats:
+    username: null
+    password: null
+    enable_password: null
+  ram: null
+  tags: []
+  x: -160
+  y: -120
+  interfaces:
+  - id: i0
+    label: Loopback0
+    mac_address: null
+    type: loopback
+  - id: i1
+    label: Ethernet0/0
+    mac_address: null
+    type: physical
+    slot: 0
+  - id: i2
+    label: Ethernet0/1
+    mac_address: null
+    type: physical
+    slot: 1
+  - id: i3
+    label: Ethernet0/2
+    mac_address: null
+    type: physical
+    slot: 2
+  - id: i4
+    label: Ethernet0/3
+    mac_address: null
+    type: physical
+    slot: 3
+- boot_disk_size: null
+  configuration:
+  - name: ios_config.txt
+    content: |-
+      Building configuration...
+
+      Current configuration : 3876 bytes
+      !
+      !
+      version 17.18
+      service timestamps debug datetime msec
+      service timestamps log datetime msec
+      !
+      hostname R2
+      !
+      boot-start-marker
+      boot-end-marker
+      !
+      !
+      no logging console
+      no aaa new-model
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      ip cef
+      login on-success log
+      ipv6 unicast-routing
+      ipv6 cef
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      memory free low-watermark processor 79866
+      !
+      !
+      spanning-tree mode rapid-pvst
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      !
+      interface Ethernet0/0
+       ip address 10.20.20.1 255.255.255.0
+       ipv6 address 2001:DB8:20::1/64
+       ipv6 traffic-filter BRANCH-FILTER out
+       ipv6 ospf 1 area 0
+      !
+      interface Ethernet0/1
+       ip address 10.0.12.2 255.255.255.252
+       ip ospf cost 10
+       ipv6 address 2001:DB8:12::2/64
+       ipv6 ospf 1 area 1
+       ipv6 ospf cost 10
+      !
+      interface Ethernet0/2
+       ip address 10.0.23.1 255.255.255.252
+       ip ospf cost 100
+       ipv6 address 2001:DB8:23::1/64
+       ipv6 ospf 1 area 0
+       ipv6 ospf cost 100
+      !
+      interface Ethernet0/3
+       no ip address
+       shutdown
+      !
+      router ospf 1
+       router-id 2.2.2.2
+       passive-interface Ethernet0/0
+       network 10.0.12.0 0.0.0.3 area 0
+       network 10.0.23.0 0.0.0.3 area 0
+       network 10.20.20.0 0.0.0.255 area 0
+      !
+      ip forward-protocol nd
+      !
+      !
+      ip http server
+      ip http secure-server
+      ip ssh bulk-mode 131072
+      no logging btrace
+      ipv6 router ospf 1
+       router-id 2.2.2.2
+       passive-interface Ethernet0/0
+      !
+      !
+      !
+      !
+      ipv6 access-list BRANCH-FILTER
+       sequence 10 deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64
+       sequence 20 permit ipv6 any any
+      !
+      control-plane
+      !
+      !
+      !
+      line con 0
+       exec-timeout 0 0
+       activation-character 13
+       logging synchronous
+      line aux 0
+       activation-character 13
+      line vty 0 4
+       exec-timeout 0 0
+       activation-character 13
+       login
+       transport input ssh
+      !
+      !
+      !
+      !
+      end
+  cpu_limit: null
+  cpus: null
+  data_volume: null
+  hide_links: false
+  id: n2
+  image_definition: null
+  label: R2
+  node_definition: iol-xe
+  parameters: {}
+  priority: null
+  pyats:
+    username: null
+    password: null
+    enable_password: null
+  ram: null
+  tags: []
+  x: 160
+  y: -120
+  interfaces:
+  - id: i0
+    label: Loopback0
+    mac_address: null
+    type: loopback
+  - id: i1
+    label: Ethernet0/0
+    mac_address: null
+    type: physical
+    slot: 0
+  - id: i2
+    label: Ethernet0/1
+    mac_address: null
+    type: physical
+    slot: 1
+  - id: i3
+    label: Ethernet0/2
+    mac_address: null
+    type: physical
+    slot: 2
+  - id: i4
+    label: Ethernet0/3
+    mac_address: null
+    type: physical
+    slot: 3
+- boot_disk_size: null
+  configuration:
+  - name: node.cfg
+    content: |-
+      # this is a shell script which will be sourced at boot
+      hostname HOST-HQ
+
+      ifconfig eth0 10.10.10.10 netmask 255.255.255.0
+      route add -net 0.0.0.0 gw 10.10.10.1
+
+      ip -6 address add 2001:db8:10::10/64 dev eth0
+      ip -6 route add default via 2001:db8:10::1 dev eth0
+
+      # configurable user account
+
+      #ip -6 addr show dev eth0
+      #ip -6 route show
+      #ping -6 2001:db8:20::10
+  cpu_limit: null
+  cpus: null
+  data_volume: null
+  hide_links: false
+  id: n3
+  image_definition: null
+  label: HOST-HQ
+  node_definition: alpine
+  parameters: {}
+  priority: null
+  pyats:
+    username: null
+    password: null
+    enable_password: null
+  ram: null
+  tags: []
+  x: -160
+  y: 80
+  interfaces:
+  - id: i0
+    label: eth0
+    mac_address: null
+    type: physical
+    slot: 0
+- boot_disk_size: null
+  configuration:
+  - name: node.cfg
+    content: |-
+      # this is a shell script which will be sourced at boot
+      hostname HOST-BR
+
+      ifconfig eth0 10.20.20.10 netmask 255.255.255.0
+      route add -net 0.0.0.0 gw 10.20.20.1
+
+      ip -6 address add 2001:db8:20::10/64 dev eth0
+      ip -6 route add default via 2001:db8:20::1 dev eth0
+
+      # configurable user account
+
+      #ip -6 addr show dev eth0
+      #ip -6 route show
+      #ping -6 2001:db8:10::10
+  cpu_limit: null
+  cpus: null
+  data_volume: null
+  hide_links: false
+  id: n4
+  image_definition: null
+  label: HOST-BR
+  node_definition: alpine
+  parameters: {}
+  priority: null
+  pyats:
+    username: null
+    password: null
+    enable_password: null
+  ram: null
+  tags: []
+  x: 160
+  y: 80
+  interfaces:
+  - id: i0
+    label: eth0
+    mac_address: null
+    type: physical
+    slot: 0
+links:
+- id: l0
+  n1: n1
+  n2: n3
+  i1: i1
+  i2: i0
+  conditioning: {}
+  label: R1-Ethernet0/0<->HOST-HQ-eth0
+- id: l1
+  n1: n2
+  n2: n4
+  i1: i1
+  i2: i0
+  conditioning: {}
+  label: R2-Ethernet0/0<->HOST-BR-eth0
+- id: l2
+  n1: n1
+  n2: n2
+  i1: i2
+  i2: i2
+  conditioning: {}
+  label: R1-Ethernet0/1<->R2-Ethernet0/1
+- id: l3
+  n1: n1
+  n2: n0
+  i1: i3
+  i2: i2
+  conditioning: {}
+  label: R1-Ethernet0/2<->R3-Ethernet0/1
+- id: l4
+  n1: n2
+  n2: n0
+  i1: i3
+  i2: i3
+  conditioning: {}
+  label: R2-Ethernet0/2<->R3-Ethernet0/2
+lab:
+  description: ''
+  notes: ''
+  title: TOP-03
+  node_staging:
+    enabled: false
+    start_remaining: true
+    abort_on_failure: false
+  version: 0.3.1

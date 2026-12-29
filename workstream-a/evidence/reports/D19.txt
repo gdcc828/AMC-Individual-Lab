@@ -1,0 +1,332 @@
+# TOP-01 Network Troubleshooting Report
+
+**Lab:** `TOP-01`  
+**Lab ID:** `[CML-03]`  
+**Investigation type:** Read-only diagnostics only  
+**Topology:** `SW1-R1-R2-R3-SW2`
+
+## Executive Summary
+
+One confirmed service-affecting fault was identified:
+
+- **OSPF routing adjacencies are not forming across the R1-R2 and R2-R3 routed links.**
+- As a result, no dynamic routes are learned and the three routed segments cannot communicate beyond their directly connected networks.
+- The physical links, interface states, IP addressing, and direct neighbor reachability are operational.
+- The primary confirmed root cause is inconsistent OSPF configuration across the devices. A specific timer mismatch is also confirmed on the R1-R2 link.
+
+No physical-layer fault, switch forwarding fault, packet loss, CRC problem, or interface error was confirmed.
+
+## Confirmed Fault 1: OSPF Adjacencies Down
+
+### Affected devices and interfaces
+
+| Link | Device/interface | Address | OSPF configuration |
+|---|---|---:|---|
+| R1-R2 | R1 `Ethernet0/2` | `192.0.2.1/30` | OSPF process 1, area 0, default hello timer |
+| R1-R2 | R2 `Ethernet0/1` | `192.0.2.2/30` | OSPF process 2, area 0, hello timer 20 seconds |
+| R2-R3 | R2 `Ethernet0/2` | `203.0.113.1/30` | OSPF process 2, area 1 |
+| R2-R3 | R3 `Ethernet0/1` | `203.0.113.2/30` | OSPF process 1, area 0 |
+
+### Supporting evidence
+
+#### No OSPF neighbors
+
+`show ip ospf neighbor` returned no neighbors on R1, R2, or R3.
+
+The OSPF interface summaries showed:
+
+- R1: both OSPF interfaces had `Nbrs F/C 0/0`
+- R2: both OSPF interfaces had `Nbrs F/C 0/0`
+- R3: OSPF interface had `Nbrs F/C 0/0`
+
+#### Inconsistent OSPF process and area design
+
+R1:
+
+```text
+router ospf 1
+ passive-interface Ethernet0/1
+ network 192.168.1.0 0.0.0.255 area 0
+```
+
+R1 `Ethernet0/2` is enabled with:
+
+```text
+ip ospf 1 area 0
+```
+
+R2:
+
+```text
+router ospf 2
+ network 192.0.2.0 0.0.0.3 area 0
+ network 203.0.113.0 0.0.0.3 area 1
+```
+
+R3:
+
+```text
+router ospf 1
+ network 0.0.0.0 255.255.255.255 area 0
+```
+
+The process ID itself does not need to match between routers, so the differing process IDs are not independently a protocol fault. However, the active OSPF configuration is inconsistent in other important ways:
+
+- R1-R2 is configured for area 0 on both sides.
+- R2-R3 is configured for area 1 on R2 but area 0 on R3.
+- R3 uses a broad `network 0.0.0.0 255.255.255.255 area 0`, which places all eligible interfaces into area 0.
+- R1’s OSPF process configuration only explicitly advertises the LAN network, while the routed interface is enabled separately with an interface-level command.
+
+The R2-R3 area mismatch is sufficient to prevent an adjacency.
+
+#### Confirmed hello timer mismatch on R1-R2
+
+R2 `Ethernet0/1` reported:
+
+```text
+Timer intervals configured, Hello 20, Dead 80
+```
+
+R1 `Ethernet0/2` reported the default:
+
+```text
+Timer intervals configured, Hello 10, Dead 40
+```
+
+R2’s running configuration confirms:
+
+```text
+interface Ethernet0/1
+ ip ospf hello-interval 20
+```
+
+OSPF neighbors on a broadcast network require matching hello and dead intervals. This mismatch independently prevents the R1-R2 adjacency from forming.
+
+### Direct connectivity is working
+
+R1 successfully pinged R2:
+
+```text
+ping 192.0.2.2
+Success rate is 100 percent (5/5)
+```
+
+R2 successfully pinged R1 and R3:
+
+```text
+ping 192.0.2.1
+Success rate is 100 percent (5/5)
+
+ping 203.0.113.2
+Success rate is 100 percent (5/5)
+```
+
+This confirms that:
+
+- The R1-R2 and R2-R3 links are operational at Layer 1/2.
+- The IP addresses and subnet masks on each directly connected link are compatible.
+- The failure is above the directly connected forwarding layer.
+
+### Routing-table evidence
+
+R1 contained only connected routes for:
+
+- `192.168.1.0/24`
+- `192.0.2.0/30`
+
+R2 contained only connected routes for:
+
+- `192.0.2.0/30`
+- `203.0.113.0/30`
+
+R3 contained only connected routes for:
+
+- `203.0.113.0/30`
+- `172.16.1.0/24`
+
+No OSPF-learned routes were present.
+
+### Service impact
+
+The following traffic is affected:
+
+- R1 LAN `192.168.1.0/24` to R3 LAN `172.16.1.0/24`
+- R1 LAN to any R3-side destination
+- R3 LAN to any R1-side destination
+- Transit reachability through R2 beyond directly connected subnets
+
+Observed failures included:
+
+```text
+R1 -> 203.0.113.2: 0/5
+R1 -> 172.16.1.1: 0/5
+R2 -> 192.168.1.1: 0/5
+R2 -> 172.16.1.1: 0/5
+```
+
+Directly connected reachability remained successful, so this is a **routing/control-plane outage**, not a complete topology outage.
+
+## Switch Findings
+
+### SW1
+
+Confirmed operational:
+
+- All switch ports reported `connected`.
+- `Ethernet0/0`, connected to R1, was up/up.
+- No input errors, CRC errors, overruns, output errors, collisions, or drops were reported.
+- MAC table learned R1’s MAC on `Ethernet0/0`.
+- VLAN 1 was active.
+- Spanning Tree placed all ports in forwarding state.
+- SW1 was the STP root.
+
+### SW2
+
+Confirmed operational:
+
+- All switch ports reported `connected`.
+- `Ethernet0/0`, connected to R3, was up/up.
+- No input errors, CRC errors, overruns, output errors, collisions, or drops were reported.
+- MAC table learned R3’s MAC on `Ethernet0/0`.
+- VLAN 1 was active.
+- Spanning Tree placed all ports in forwarding state.
+- SW2 was the STP root.
+
+The unused switch ports also appeared connected in the IOSv-L2 simulation, but there is no evidence that this caused a forwarding loop or service fault. No topology change or error condition indicating a switching problem was observed.
+
+## Root Cause Assessment
+
+### Confirmed root cause
+
+The routed links have incompatible OSPF parameters and area assignments:
+
+1. **R1-R2 hello/dead timer mismatch**
+   - R1: 10/40 seconds
+   - R2: 20/80 seconds
+
+2. **R2-R3 area mismatch**
+   - R2: area 1
+   - R3: area 0
+
+These conditions prevent OSPF adjacency formation.
+
+### Contributing configuration issue
+
+R1, R2, and R3 use inconsistent OSPF design conventions:
+
+- Different process IDs are present. This is allowed by OSPF, but complicates troubleshooting.
+- R1 uses interface-level OSPF activation for the transit link while R2 and R3 use network statements.
+- R3’s wildcard network statement enables OSPF broadly on all eligible interfaces and places them in area 0.
+
+These are configuration-quality issues and increase the likelihood of unintended OSPF participation or area mismatches, although not every difference is itself a fault.
+
+## Recommended Corrective Actions
+
+No changes were made during this investigation.
+
+### R1-R2
+
+Choose and apply one common OSPF configuration design:
+
+- Match the OSPF area on both ends: area 0.
+- Remove the non-default R2 hello timer, or configure the same timer on R1.
+- Ensure the dead interval also matches.
+- Verify that both transit interfaces participate in the intended OSPF process and area.
+
+The simplest correction would normally be to restore R2 `Ethernet0/1` to the default hello/dead timers and retain area 0 on both sides.
+
+### R2-R3
+
+- Place both ends of the R2-R3 transit link in the same intended OSPF area.
+- If the design is a single-area OSPF topology, configure both sides for area 0.
+- If area 1 is intentional, configure R3’s transit interface for area 1 and ensure the area-boundary design is deliberate.
+- Avoid relying on R3’s broad `network 0.0.0.0 255.255.255.255 area 0`; use explicit interface or network statements so the intended area assignment is unambiguous.
+
+### Routing policy
+
+After adjacency restoration:
+
+- Ensure R1 advertises `192.168.1.0/24`.
+- Ensure R3 advertises `172.16.1.0/24`.
+- Ensure R2 acts as the transit router and learns both LAN prefixes.
+- Add a default route only if the lab’s intended design requires one. No default route was present during the investigation.
+
+## Recommended Verification Steps
+
+After corrections, perform the following read-only checks:
+
+1. On R1, R2, and R3:
+
+```text
+show ip ospf neighbor
+```
+
+Expected result:
+
+- R1 has R2 in `FULL` state.
+- R2 has R1 and R3 in `FULL` state.
+- R3 has R2 in `FULL` state.
+
+2. Verify matching interface parameters:
+
+```text
+show ip ospf interface Ethernet0/2
+show ip ospf interface Ethernet0/1
+```
+
+Confirm:
+
+- Matching area IDs on each link.
+- Matching hello and dead timers.
+- Interfaces are not passive.
+- Neighbor count is nonzero.
+
+3. Verify learned routes:
+
+```text
+show ip route ospf
+show ip route 192.168.1.0
+show ip route 172.16.1.0
+```
+
+Expected result:
+
+- R2 learns both LAN prefixes.
+- R1 learns `172.16.1.0/24` through R2.
+- R3 learns `192.168.1.0/24` through R2.
+
+4. Test end-to-end reachability:
+
+```text
+R1: ping 172.16.1.1 repeat 5
+R3: ping 192.168.1.1 repeat 5
+```
+
+Expected result: 100 percent success.
+
+5. Verify path selection:
+
+```text
+R1: traceroute 172.16.1.1
+R3: traceroute 192.168.1.1
+```
+
+Expected path: traffic traverses R2.
+
+6. Recheck interface health:
+
+```text
+show interfaces Ethernet0/1
+show interfaces Ethernet0/2
+```
+
+Confirm no new CRC errors, input errors, output drops, or carrier transitions.
+
+## Remaining Hypotheses and Uncertainties
+
+- The R1-R2 timer mismatch is confirmed and is sufficient to prevent that adjacency.
+- The R2-R3 area mismatch is confirmed and is sufficient to prevent that adjacency.
+- The exact intended OSPF design, especially whether R2-R3 should be area 0 or area 1, is not stated in the lab metadata. The corrective action must follow the intended design standard.
+- Some follow-up CLI requests were rejected by the diagnostic policy or timed out. Those failures were not treated as network evidence.
+- No packet capture was required because successful direct pings, interface counters, OSPF configuration, zero neighbor counts, and routing tables provided sufficient evidence.
+- No evidence was found for a physical link fault, switch loop, interface errors, or packet loss on the tested directly connected paths.

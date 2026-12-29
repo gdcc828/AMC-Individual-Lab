@@ -1,0 +1,18 @@
+[
+  {
+    "targets": [
+      "REPLACE_R1_MGMT"
+    ],
+    "labels": {
+      "router": "R1-IOL"
+    }
+  },
+  {
+    "targets": [
+      "REPLACE_R2_MGMT"
+    ],
+    "labels": {
+      "router": "R2-IOL"
+    }
+  }
+]

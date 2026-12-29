@@ -1,0 +1,36 @@
+{
+  "lab_id": "@AMC_TOP01@",
+  "nodes": {
+    "R1": [
+      {"command": "show running-config", "require": "^hostname R1$"},
+      {"command": "show ip interface brief", "require": "^Interface\\s+IP-Address"},
+      {"command": "show ip route", "require": "^Codes:"},
+      {"command": "show ip ospf neighbor", "expect_empty": true},
+      {"command": "show ip ospf interface brief", "require": "^Et0/2\\s+1\\s+0\\s+192\\.0\\.2\\.1/30\\s+\\d+\\s+\\S+\\s+0/0$"}
+    ],
+    "R2": [
+      {"command": "show running-config", "require": "^hostname R2$"},
+      {"command": "show ip interface brief", "require": "^Interface\\s+IP-Address"},
+      {"command": "show ip route", "require": "^Codes:"},
+      {"command": "show ip ospf neighbor", "expect_empty": true},
+      {"command": "show ip ospf interface brief", "require": "(?s)(?=.*^Et0/1\\s+2\\s+0\\s+192\\.0\\.2\\.2/30\\s+\\d+\\s+\\S+\\s+0/0$)(?=.*^Et0/2\\s+2\\s+1\\s+203\\.0\\.113\\.1/30\\s+\\d+\\s+\\S+\\s+0/0$)Interface"}
+    ],
+    "R3": [
+      {"command": "show running-config", "require": "^hostname R3$"},
+      {"command": "show ip interface brief", "require": "^Interface\\s+IP-Address"},
+      {"command": "show ip route", "require": "^Codes:"},
+      {"command": "show ip ospf neighbor", "expect_empty": true},
+      {"command": "show ip ospf interface brief", "require": "^Et0/1\\s+1\\s+0\\s+203\\.0\\.113\\.2/30\\s+\\d+\\s+\\S+\\s+0/0$"}
+    ],
+    "SW1": [
+      {"command": "show running-config", "require": "^hostname inserthostname-here$"},
+      {"command": "show interfaces status", "require": "^Port\\s+Name\\s+Status"},
+      {"command": "show vlan brief", "require": "^VLAN\\s+Name\\s+Status"}
+    ],
+    "SW2": [
+      {"command": "show running-config", "require": "^hostname inserthostname-here$"},
+      {"command": "show interfaces status", "require": "^Port\\s+Name\\s+Status"},
+      {"command": "show vlan brief", "require": "^VLAN\\s+Name\\s+Status"}
+    ]
+  }
+}

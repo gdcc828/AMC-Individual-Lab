@@ -1,0 +1,299 @@
+## TOP-03 Investigation Report
+
+The lab has two confirmed IPv6 faults. IPv4 service is operating normally. No configuration, topology, or operational state was changed.
+
+### 1. OSPFv3 Area Mismatch
+
+**Status:** Confirmed fault
+
+**Root cause**
+
+R1 and R2 assign different OSPFv3 areas to their directly connected link:
+
+- R1 `Ethernet0/1`: OSPFv3 area 0
+- R2 `Ethernet0/1`: OSPFv3 area 1
+
+OSPFv3 neighbors must agree on the area. The mismatch prevents adjacency formation over the preferred R1-R2 link.
+
+**Affected devices and interfaces**
+
+- R1 `Ethernet0/1`, `2001:db8:12::1/64`
+- R2 `Ethernet0/1`, `2001:db8:12::2/64`
+- Indirectly affects IPv6 paths between:
+  - HQ: `2001:db8:10::/64`
+  - Branch: `2001:db8:20::/64`
+
+**Evidence**
+
+R1 configuration and operational state:
+
+```text
+interface Ethernet0/1
+ ipv6 address 2001:DB8:12::1/64
+ ipv6 ospf 1 area 0
+ ipv6 ospf cost 10
+```
+
+```text
+Ethernet0/1:
+  Area 0
+  Neighbor Count is 0
+  Adjacent neighbor count is 0
+```
+
+R2 configuration and operational state:
+
+```text
+interface Ethernet0/1
+ ipv6 address 2001:DB8:12::2/64
+ ipv6 ospf 1 area 1
+ ipv6 ospf cost 10
+```
+
+```text
+Ethernet0/1:
+  Area 1
+  Neighbor Count is 0
+  Adjacent neighbor count is 0
+```
+
+Both routers form OSPFv3 adjacencies with R3, but not with each other:
+
+```text
+R1: neighbor 3.3.3.3 FULL on Ethernet0/2
+R2: neighbor 3.3.3.3 FULL on Ethernet0/2
+R3: neighbors 1.1.1.1 and 2.2.2.2 FULL
+```
+
+The resulting R1 IPv6 route to the branch is routed through R3 at metric 210:
+
+```text
+2001:DB8:20::/64 [110/210]
+ via R3 link-local address, Ethernet0/2
+```
+
+IPv6 traceroute confirms the detour:
+
+```text
+R1 -> 2001:db8:20::10
+1  2001:DB8:13::2   R3
+2  2001:DB8:23::1   R2
+```
+
+The intended direct R1-R2 link has cost 10, while both R3-facing links have cost 100. IPv4 correctly uses the direct path:
+
+```text
+HOST-HQ -> HOST-BR IPv4:
+10.10.10.1 -> 10.0.12.2 -> 10.20.20.10
+```
+
+**Service impact**
+
+- The preferred direct IPv6 route between R1 and R2 is unavailable.
+- IPv6 traffic is detoured through R3.
+- IPv6 path cost rises from the intended direct cost to 210.
+- R3 becomes an unnecessary transit dependency.
+- Redundancy is degraded. If either R1-R3 or R2-R3 fails, IPv6 connectivity between HQ and branch will fail even though the direct R1-R2 physical link remains up.
+- The detour exposes traffic to the second confirmed fault on R2.
+
+**Recommended correction**
+
+Place both ends of the R1-R2 link in the same intended OSPFv3 area. Based on every other active OSPFv3 link being in area 0, the likely correction is:
+
+```text
+R2 Ethernet0/1:
+ no ipv6 ospf 1 area 1
+ ipv6 ospf 1 area 0
+```
+
+Validate the intended design before applying the change. If area 1 were intentional, the area boundary would need to be designed differently; a single shared link cannot form an adjacency when its two ends use different areas.
+
+---
+
+### 2. R2 IPv6 ACL Blocks HQ-to-Branch Traffic
+
+**Status:** Confirmed fault
+
+**Root cause**
+
+R2 applies `BRANCH-FILTER` outbound on its branch LAN interface. The first ACE explicitly denies all IPv6 traffic from the HQ subnet to the branch subnet:
+
+```text
+interface Ethernet0/0
+ ipv6 traffic-filter BRANCH-FILTER out
+```
+
+```text
+ipv6 access-list BRANCH-FILTER
+ deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64
+ permit ipv6 any any
+```
+
+This is an explicit configuration fault if HQ-to-branch IPv6 communication is required, as indicated by the dual-stack topology and functioning IPv4 equivalent.
+
+**Affected devices and interfaces**
+
+- R2 `Ethernet0/0`, outbound toward HOST-BR
+- HOST-HQ IPv6 addresses in `2001:db8:10::/64`
+- HOST-BR IPv6 addresses in `2001:db8:20::/64`
+
+**Evidence**
+
+End-to-end host tests:
+
+```text
+HOST-HQ -> 2001:db8:20::10:
+5 transmitted, 0 received, 100% packet loss
+```
+
+```text
+HOST-BR -> 2001:db8:10::10:
+5 transmitted, 0 received, 100% packet loss
+```
+
+The ACL counter increased during testing:
+
+```text
+deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64 (14 matches)
+permit ipv6 any any (5 matches)
+```
+
+R1-originated traffic with an HQ source was explicitly rejected at R2:
+
+```text
+R1 ping 2001:db8:20::10 source 2001:db8:10::1:
+0/5 successful
+```
+
+The corresponding traceroute reached R2 and then returned administratively prohibited indications:
+
+```text
+1  2001:DB8:13::2
+2  2001:DB8:23::1
+3  2001:DB8:23::1 !S !S !S
+```
+
+The routing path itself is functional. R3 can reach both hosts:
+
+```text
+R3 -> HOST-HQ IPv6: 5/5 successful
+R3 -> HOST-BR IPv6: 5/5 successful
+```
+
+R2 can also reach HOST-HQ when sourced from `2001:db8:20::1`:
+
+```text
+R2 -> HOST-HQ IPv6: 5/5 successful
+```
+
+That succeeds because the ACL is applied outbound on R2 `Ethernet0/0`, not on traffic leaving R2 toward HQ. HOST-BR-initiated ping still fails because its echo replies return from the HQ subnet toward the branch and match the outbound deny on R2.
+
+**Service impact**
+
+- All IPv6 packets sourced from `2001:db8:10::/64` and destined for `2001:db8:20::/64` are dropped.
+- HQ cannot initiate IPv6 communication with branch systems.
+- Branch-initiated bidirectional sessions also fail when return packets use an HQ source and branch destination.
+- IPv4 is unaffected.
+- Local IPv6 gateway communication on each LAN remains functional.
+
+**Recommended correction**
+
+Review the intended security policy. If normal HQ-to-branch IPv6 communication should be allowed:
+
+- Remove the deny ACE, or
+- Replace it with the intended granular policy permitting required applications and ICMPv6.
+
+Do not broadly block essential ICMPv6 functions. IPv6 depends on ICMPv6 for Neighbor Discovery, Path MTU Discovery, and error signaling.
+
+If the deny is an intentional security policy, this behavior is expected rather than faulty; however, the observed loss of all bidirectional HQ/branch IPv6 service must then be documented as intentional.
+
+## Healthy Components
+
+The following were validated as operational:
+
+- All five nodes are booted.
+- All five topology links are started.
+- All active routed interfaces are `up/up`.
+- Interface diagnostics showed:
+  - No CRC errors
+  - No input errors
+  - No output errors
+  - No collisions
+  - No output drops
+- IPv4 OSPF adjacencies are full across all three router links.
+- IPv4 HQ-to-branch reachability works in both directions:
+  - HOST-HQ to HOST-BR: 5/5
+  - HOST-BR to HOST-HQ: 5/5
+- IPv4 uses the intended direct R1-R2 path.
+- Host IPv4 addressing and gateways are correct:
+  - HOST-HQ: `10.10.10.10/24`, gateway `10.10.10.1`
+  - HOST-BR: `10.20.20.10/24`, gateway `10.20.20.1`
+- Each host can reach its local IPv6 gateway with 0% packet loss.
+- OSPFv3 over R1-R3 and R2-R3 is healthy.
+
+## Post-Correction Verification
+
+After correcting the OSPFv3 area and ACL policy:
+
+1. Verify R1 and R2 form a full adjacency on `Ethernet0/1`:
+
+```text
+show ipv6 ospf neighbor
+show ipv6 ospf interface Ethernet0/1
+```
+
+Expected: R1 and R2 appear as `FULL` neighbors, with both interfaces in the same area.
+
+2. Verify route preference:
+
+```text
+show ipv6 route 2001:db8:20::/64
+show ipv6 route 2001:db8:10::/64
+```
+
+Expected: R1 and R2 use the direct `Ethernet0/1` link, with a substantially lower metric than the R3 path.
+
+3. Verify end-to-end IPv6 from both hosts:
+
+```text
+HOST-HQ: ping -6 -c 10 2001:db8:20::10
+HOST-BR: ping -6 -c 10 2001:db8:10::10
+```
+
+Expected: 0% loss in both directions.
+
+4. Verify the path:
+
+```text
+traceroute -6 -n 2001:db8:20::10
+traceroute -6 -n 2001:db8:10::10
+```
+
+Expected: transit directly through R1-R2, not R3.
+
+5. Verify ACL behavior:
+
+```text
+show ipv6 access-list BRANCH-FILTER
+show ipv6 interface Ethernet0/0
+```
+
+Expected: permitted service traffic passes; no unintended deny counter increments.
+
+6. Verify IPv4 has not regressed:
+
+```text
+HOST-HQ: ping -c 10 10.20.20.10
+HOST-BR: ping -c 10 10.10.10.10
+show ip ospf neighbor
+show ip route
+```
+
+7. Perform a controlled redundancy test during an approved maintenance window by removing the preferred path and confirming IPv6 reconverges through R3. No such interruption was performed during this investigation.
+
+## Remaining Hypotheses And Uncertainties
+
+- The intended ACL security policy was not documented in the lab metadata. The ACL is conclusively causing IPv6 service loss, but whether it was accidentally introduced or intentionally restrictive cannot be proven from device state alone.
+- The intended OSPFv3 area design was not documented. Area 0 on R1 is strongly indicated as correct because R1-R3, R2-R3, and R1’s side of R1-R2 all use area 0. Nevertheless, configuration intent should be confirmed before repair.
+- No application-specific services were present or specified, so validation was limited to routing, ICMP reachability, path selection, and interface health.
+- Earlier probes to nonexistent `192.168.10.0/24` and `192.168.20.0/24` targets failed, but those results were discarded and are not considered network-fault evidence.

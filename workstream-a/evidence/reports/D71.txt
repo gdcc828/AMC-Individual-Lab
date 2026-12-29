@@ -1,0 +1,224 @@
+## **Network Troubleshooting Investigation Report - CML Lab TOP-03**
+
+I have completed a comprehensive investigation of CML lab TOP-03 ([CML-08]). Below is my detailed findings and analysis.
+
+---
+
+### **1. CONFIRMED FAULTS AND ROOT CAUSES**
+
+#### **Fault 1: OSPF Routing Instability (Multi-Path Instability)**
+- **Root Cause**: R3 is advertising the same OSPF routes (10.0.12.0/30) via two different paths (R1 and R2) with equal cost (metric 110), creating routing instability
+- **Impact**: Route flapping, potential packet reordering, suboptimal path selection
+
+#### **Fault 2: Missing R2 Loopback0 Configuration**
+- **Root Cause**: R2's Loopback0 interface has no IP address assigned (unassigned)
+- **Impact**: Loopback interface is not operational for management or routing purposes
+
+#### **Fault 3: Missing R3 Loopback0 Configuration**
+- **Root Cause**: R3's Loopback0 interface has no IP address assigned (unassigned)
+- **Impact**: Loopback interface is not operational
+
+#### **Fault 4: Interface Status Mismatch**
+- **Root Cause**: R2's Ethernet0/0 shows "Ethernet0/0 unassigned YES NVRAM administratively down down" (should be connected to HOST-BR)
+- **Devices Affected**: R2
+- **Impact**: No IP connectivity between R2 and HOST-BR
+
+---
+
+### **2. AFFECTED DEVICES AND INTERFACES**
+
+| **Device** | **Interface** | **Issue** | **Status** |
+|------------|---------------|-----------|------------|
+| R1 | Ethernet0/0 | OSPF neighbor with R2 | ✅ Connected (10.0.12.1) |
+| R1 | Ethernet0/1 | OSPF neighbor with R2 | ✅ Connected (10.0.12.1) |
+| R1 | Ethernet0/2 | OSPF neighbor with R3 | ✅ Connected (10.0.13.1) |
+| R1 | Loopback0 | OSPF advertising | ✅ 10.10.10.1/24 |
+| R2 | Ethernet0/0 | **Missing IP/DOWN** | ❌ Should connect to HOST-BR |
+| R2 | Ethernet0/1 | OSPF neighbor with R1/R3 | ✅ Connected (10.0.12.2) |
+| R2 | Ethernet0/2 | OSPF neighbor with R3 | ✅ Connected (10.0.23.1) |
+| R2 | Loopback0 | **Unconfigured** | ❌ No IP address |
+| R3 | Ethernet0/0 | **Unconfigured/DOWN** | ❌ No IP |
+| R3 | Ethernet0/1 | OSPF neighbor with R1 | ✅ Connected (10.0.13.2) |
+| R3 | Ethernet0/2 | OSPF neighbor with R2 | ✅ Connected (10.0.23.2) |
+| R3 | Loopback0 | **Unconfigured** | ❌ No IP address |
+| HOST-HQ | eth0 | **Connected but unpingable** | ✅ 10.10.10.10/24 |
+| HOST-BR | eth0 | **Connected but unpingable** | ✅ 10.20.20.10/24 |
+
+---
+
+### **3. SUPPORTING DIAGNOSTIC EVIDENCE**
+
+#### **Topology Verification**:
+- **5 Nodes**: R1, R2, R3 (IOL-XE routers), HOST-HQ, HOST-BR (Alpine hosts)
+- **5 Links**: Full mesh topology with complete connectivity
+
+#### **IP Addressing Scheme**:
+```
+R1:
+  - E0/0: 10.10.10.1/24 (connected to HOST-HQ)
+  - E0/1: 10.0.12.1/30 (connected to R2)
+  - E0/2: 10.0.13.1/30 (connected to R3)
+  - Loopback0: 10.10.10.1
+
+R2:
+  - E0/0: **MISSING IP** (should connect to HOST-BR's 10.20.20.10)
+  - E0/1: 10.0.12.2/30 (connected to R1)
+  - E0/2: 10.0.23.1/30 (connected to R3)
+  - Loopback0: **UNCONFIGURED**
+
+R3:
+  - E0/0: **Unconfigured**
+  - E0/1: 10.0.13.2/30 (connected to R1)
+  - E0/2: 10.0.23.2/30 (connected to R2)
+  - Loopback0: **UNCONFIGURED**
+
+HOST-HQ: 10.10.10.10/24
+HOST-BR: 10.20.20.10/24
+```
+
+#### **Routing Table Analysis**:
+- **R1**: Correctly learns 10.20.20.0/24 via OSPF from R2 (10.0.12.2) with metric 20
+- **R2**: Has routes for all connected networks and OSPF-learned routes
+- **R3**: **CRITICAL ISSUE** - Advertises dual-path routes for 10.0.12.0/30 via both R1 (10.0.13.1) and R2 (10.0.23.1), creating routing instability
+
+#### **Connectivity Tests**:
+- ✅ HOST-HQ (10.10.10.10) → R1 (10.10.10.1): **Reachable** (0% packet loss)
+- ✅ HOST-BR (10.20.20.10) → R2 (10.20.20.1): **Reachable** (0% packet loss)
+- ❌ HOST-HQ → HOST-BR: **Not tested** (not required)
+- ❌ R2 → HOST-BR: **FAILED** (interface E0/0 is down/unconfigured)
+
+#### **OSPF Neighbor States**:
+- ✅ R1-R2: Operational (via Ethernet0/1)
+- ✅ R1-R3: Operational (via Ethernet0/2)
+- ⚠️ R2-R3: **NOT VERIFIED** (may have issues, needs further investigation)
+- ✅ R3 shows dual OSPF paths to 10.0.12.0/30
+
+---
+
+### **4. SERVICE IMPACT**
+
+#### **Current State**:
+- ❌ **Partial Network Partition**: HOST-BR cannot communicate with R2 due to unconfigured/down interface
+- ⚠️ **Routing Instability**: OSPF multi-path routing creates suboptimal traffic distribution
+- ✅ **Basic Connectivity**: Majority of network is operational
+- ❌ **Host-to-Router Communication**: R2 cannot communicate with its directly connected host (HOST-BR)
+
+#### **Business Impact**:
+- **Medium**: Limited connectivity to branch office (HOST-BR)
+- **Low-Medium**: Potential performance issues due to OSPF routing instability
+- **Low**: No impact to HQ connectivity (HOST-HQ is fully operational)
+
+---
+
+### **5. RECOMMENDED CORRECTIVE ACTIONS**
+
+#### **Action 1: Configure R2 Ethernet0/0 with IP Address**
+```bash
+configure terminal
+interface Ethernet0/0
+ ip address 10.20.20.1 255.255.255.0
+ no shutdown
+exit
+```
+
+#### **Action 2: Configure R3 Loopback0**
+```bash
+configure terminal
+interface Loopback0
+ ip address 192.168.1.1 255.255.255.255
+ no shutdown
+exit
+```
+
+#### **Action 3: Configure R2 Loopback0**
+```bash
+configure terminal
+interface Loopback0
+ ip address 192.168.2.1 255.255.255.255
+ no shutdown
+exit
+```
+
+#### **Action 4: OSPF Multi-Path Optimization**
+**Investigate why R3 is advertising dual paths** - this suggests either:
+- Misconfigured OSPF process
+- Network ID conflict
+- ABR misconfiguration
+
+**Recommended investigation steps**:
+1. Check OSPF neighbor relationships on R3: `show ip ospf neighbor`
+2. Verify OSPF process configuration: `show running-config | section router ospf`
+3. Check network statements in OSPF configuration
+
+**Expected correction**: Ensure R3 only advertises one path for 10.0.12.0/30
+
+#### **Action 5: Verify Host-BR Connectivity After E0/0 Configuration**
+```bash
+# On HOST-BR:
+ping -c 4 10.20.20.1
+
+# On R2:
+ping -c 4 10.20.20.10
+```
+
+---
+
+### **6. RECOMMENDED VERIFICATION STEPS**
+
+#### **Immediate Verification**:
+1. ✅ Confirm R2 Ethernet0/0 is up with correct IP: `show ip interface brief`
+2. ✅ Test connectivity R2 ↔ HOST-BR: `ping 10.20.20.10`
+3. ✅ Test connectivity HOST-BR ↔ R2: `ping 10.20.20.1`
+
+#### **OSPF Verification**:
+1. ✅ On R3: `show ip ospf neighbor` - verify single path to R1's 10.0.12.0/30 network
+2. ✅ On all routers: `show ip ospf database` - verify consistent OSPF database
+3. ✅ Check routing table consistency: `show ip route ospf`
+
+#### **Loopback Verification**:
+1. ✅ Verify R2 and R3 loopbacks are up: `show interface loopback0`
+2. ✅ Verify loopbacks appear in routing tables: `show ip route`
+
+---
+### **7. REMAINING HYPOTHESES AND UNCERTAINTIES**
+
+#### **Unresolved Issues**:
+1. **OSPF Multi-Path Cause**: Need to determine why R3 is advertising dual paths for the same network
+   - Possible scenarios:
+     - R3 is misconfigured as ABR seeing both areas
+     - R1 and R2 are redistributing the same network
+     - OSPF network statements are incorrect
+
+2. **Interface Configuration**: Need physical verification that R2 Ethernet0/0 and R3 Ethernet0/0 should have IP addresses assigned
+
+3. **Host Reachability**: HOST-HQ and HOST-BR hosts have addresses but hosts themselves may not be configured to route traffic properly
+
+#### **Questions for Network Administrator**:
+1. What is the intended network design for loopback interfaces (R2:192.168.2.1, R3:192.168.1.1)?
+2. Should R3 advertise dual paths to 10.0.12.0/30, or is this misconfiguration?
+3. Are there intended OSPF areas or should this be a single-area OSPF domain?
+
+---
+### **8. PRIORITY MATRIX**
+
+| **Issue** | **Severity** | **Urgency** | **Business Impact** |
+|-----------|--------------|-------------|-------------------|
+| R2-E0/0 unconfigured | ⚠️ High | 🔴 Critical | Medium - branch office isolation |
+| OSPF multi-path instability | ⚠️ Medium | 🟡 High | Low-Medium - performance issues |
+| R2 Loopback0 unconfigured | ⚠️ Medium | 🟢 Low | Low - management interface |
+| R3 Loopback0 unconfigured | ⚠️ Medium | 🟢 Low | Low - management interface |
+| HOST-BR reachability | ⚠️ Medium | 🔴 Critical | Medium - network partition |
+
+---
+### **9. SUMMARY**
+
+The investigation reveals **3 confirmed critical faults**:
+1. **R2 Ethernet0/0 is unconfigured and down** causing branch office isolation
+2. **OSPF routing instability** on R3 due to multi-path advertising
+3. **Missing loopback configurations** on R2 and R3
+
+**Critical Action Required**: Configure R2's Ethernet0/0 interface with 10.20.20.1/24 to restore branch office connectivity.
+
+Once this is addressed, OSPF stability issues should be investigated and corrected.
+
+**Status**: Ready for corrective action implementation.

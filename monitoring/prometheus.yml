@@ -1,0 +1,37 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+  evaluation_interval: 3s
+rule_files:
+  - /etc/prometheus/pilot/wan.rules.yml
+scrape_configs:
+  - job_name: pilot-media-workload
+    scrape_interval: 3s
+    scrape_timeout: 2s
+    static_configs:
+      - targets: [127.0.0.1:19651]
+  - job_name: pilot-asterisk-ami
+    scrape_interval: 3s
+    scrape_timeout: 2s
+    static_configs:
+      - targets: [127.0.0.1:19650]
+  - job_name: pilot-snmp-exporter
+    static_configs:
+      - targets: [127.0.0.1:19116]
+  - job_name: pilot-router-snmp
+    scrape_interval: 3s
+    scrape_timeout: 2500ms
+    metrics_path: /snmp
+    params:
+      auth: [pilot_v3]
+      module: [system, if_mib]
+    file_sd_configs:
+      - files: [/etc/prometheus/pilot/snmp-targets.json]
+        refresh_interval: 5s
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 127.0.0.1:19116

@@ -1,0 +1,22 @@
+# Multimedia Diagnosis v1.0 · Method and limits
+
+## Recorded evidence
+
+The [RC1 acquisition record](acquisition.md) covers the only three formal recordings. The conditioned WAN was set to 125 kbps. Asterisk anchored PCMU voice with 20 ms frames. The 195 s observation comprised 15 s idle, 30 s voice alone, 30 s voice plus competing UDP and 120 s recovery. Acquisition followed 20, 60 and 100 kbps in fixed order with idle resets. The iperf3 3.19.1 prefix20 adjustment extended the final-result exchange wait. Each transmitted UDP payload contained 300 bytes. All three recordings passed on first acquisition. The December 27 live replay is outside this experiment.
+
+The [SNMP acceptance thresholds](SNMP.md) retain their original proposal heading. RC1 adopted these thresholds. The acquisition required healthy sources, registered idle endpoints before setup, verified call and traffic timing, successful native completion, continuous counters and adequate coverage. No result was rejected for the magnitude or absence of impairment. Each telemetry folder contains the full sampled series including pre-roll, native TX/RX intervals, missingness, technical decision and UDP accounting. Relative times use the acquisition clock. The model-visible files have their own bounded scope and anonymous source labels. See the [metric dictionary](../../explorer/DATA_DICTIONARY.md).
+
+Use actual sender start and end for analysis. Baseline medians use the last 18 s before sending. A sustained run needs three consecutive valid samples with 2–4 s spacing. The reference checks arrival rate below 90% of baseline and capture jitter more than 5 ms above baseline. Sustained joint return requires rate within ±10% and jitter within the upper band. Receiver loss uses separate RTCP evidence. The [original calculation code](../tools/reference/measure.py) implements the windows, paired observations and recovery rules. The references are grading aids. They were never supplied as diagnostic inputs.
+
+## Evaluation and adjudication
+
+On 22 December 2026 four deployments each received the same three records, in [randomized evaluation order](schedule.csv). Each fresh nonstreaming request contained one user message consisting of the exact [prompt bytes](../inputs/prompt.txt) followed immediately by the corresponding evidence.txt bytes. No additional separator, tools, reference diagnosis, sampling overrides, reasoning override or client completion cap were added. Institutional defaults applied. The protocol specified one outstanding request, a 15 s connection limit within a 180 s wall limit and no quality retries. All 12 responses were accepted on the first attempt. Text was evaluated as delivered, including apparent omissions.
+
+The [original rubric](rubric.md) reserves 0, 1 or 2 points per dimension. The archival controller-only heading identifies its role during evaluation. No dimension was ineligible. Two AI-assisted readings supplied line references and rationales. The first analyst had seen execution, so concealment from that analyst is uncertain. Before adjudication, 67 of 72 cells agreed, with Cohen’s κ of 0.8886 and linearly weighted κ of 0.9289. These paired judgments share reports and traces. The human controller ratified the five differences before the identity join. See the [ratifications](../adjudication/ratification.csv) and [cell audit](../adjudication/cell_verification.csv). In the cell audit, reference_sha256 is the source diagnosis digest. The public header and links changed without shifting diagnosis lines.
+
+## Limits of interpretation
+
+* Only three network recordings and one response per deployment–scenario were observed. Load and acquisition order covary. The descriptive scores cannot establish a dose effect, a stable model ranking or repeatability.
+* Only the forward RTP leg was sampled. Three-second sampling, 15 s trailing WAN rates, clock uncertainty and RTCP holding up to 12 s bound event timing. Repeated scrapes may represent the same report. RTP capture gaps, UDP receiver gaps and RTCP voice losses are different observations.
+* The rates cannot locate a specific dropping queue. There was no synchronized one-way delay, decoded audio or listener playout measure. UDP logs cannot independently count duplicates or arrivals after cutoff.
+* Model labels identify the studied deployments. Server defaults, model revisions and accounting may vary. Timing and token totals are descriptive. Reasoning tokens are already included in completion tokens.

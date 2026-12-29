@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-21",
+  "status": "frozen",
+  "ledger_sha256": "7315fd36013c690e4de929a2fed2d6c6b39f35831b13d2db9ed4c5c13038d466",
+  "approved_cases": 23,
+  "pending_reports": 0,
+  "authority": "Controller approved the AI-assisted proposals subject to verification, then explicitly resolved case 2129 under A11. All other 22 proposals stand.",
+  "exception": {
+    "case_id": "2129",
+    "dispatch": 61,
+    "run_id": "D61",
+    "provisional_fp": 1,
+    "proposed_fp": 0,
+    "final_fp": 1,
+    "strict_tp": [
+      "F2"
+    ],
+    "permissive_tp": [
+      "F2"
+    ],
+    "precedent": "A11",
+    "report_lines": [
+      12,
+      87,
+      109,
+      111,
+      164,
+      171
+    ],
+    "controller_text": "I approve retaining 1 false positive for case 2129\n(D61) under the established A11 precedent.\n\nThe additional passage in the original terminal report\nchanges the initial adjudication interpretation and\nconfirms that the false diagnosis was not withdrawn."
+  }
+}

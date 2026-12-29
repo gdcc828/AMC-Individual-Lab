@@ -1,0 +1,371 @@
+# Network Troubleshooting Report: TOP-02
+
+Lab: `TOP-02`  
+Lab ID: `[CML-07]`
+
+## Executive Summary
+
+One confirmed control-plane fault was identified:
+
+- The OSPF adjacency between `R1` and `DSW1` is stuck in `EXSTART` and has not reached `FULL`.
+- The adjacency between `R1` and `DSW2` is healthy and `FULL`.
+- The failed adjacency does not currently cause a client outage because R1 has a valid alternate path through DSW2.
+- No physical interface errors, MTU mismatch, VLAN trunk failure, LACP failure, HSRP failure, or client-to-gateway connectivity failure were confirmed.
+
+The exact underlying cause of the OSPF `EXSTART` condition could not be proven from the available read-only evidence. The strongest remaining hypothesis is an OSPF database-description exchange problem specific to the R1-DSW1 adjacency, potentially transient or caused by a control-plane/state inconsistency. A conventional MTU mismatch is not supported by the collected evidence because both interfaces report MTU 1500.
+
+## Confirmed Faults
+
+### 1. R1-DSW1 OSPF adjacency stuck in EXSTART
+
+**Affected devices and interfaces**
+
+- `R1 Ethernet0/0`: `10.0.13.2/30`
+- `DSW1 Ethernet0/3`: `10.0.13.1/30`
+- OSPF area: `0`
+- R1 router ID: `3.3.3.3`
+- DSW1 router ID: `1.1.1.1`
+
+**Evidence**
+
+On R1:
+
+```text
+Neighbor ID     State
+1.1.1.1         EXSTART/BDR
+```
+
+On DSW1:
+
+```text
+Neighbor ID     State
+3.3.3.3         EXSTART/DR
+```
+
+Detailed OSPF state on both devices showed:
+
+```text
+Neighbor ... State is EXSTART
+Number of retransmissions for last database description packet 14
+Adjacent neighbor count is 0
+```
+
+The OSPF relationship had remained in this condition for approximately one minute during the investigation, with three state changes reported.
+
+By comparison, the alternate R1-DSW2 adjacency was healthy:
+
+```text
+R1 -> DSW2: FULL/BDR
+DSW2 -> R1: FULL/DR
+```
+
+The R1-DSW2 adjacency had a retransmission queue length of zero and was stable for approximately eleven minutes.
+
+### 2. OSPF is relying on the DSW2 path for the client VLAN
+
+R1’s route to the client network was learned only through DSW2:
+
+```text
+Routing entry for 192.168.10.0/24
+Known via "ospf 1"
+* 10.0.23.1, via Ethernet0/1
+```
+
+R1 did not have a usable OSPF adjacency through DSW1, so DSW1 was not providing an equivalent learned route to R1 over the affected link.
+
+This is a confirmed loss of intended routing redundancy, even though forwarding remained operational through DSW2.
+
+## Healthy Components
+
+### Physical links and interfaces
+
+All seven topology links were reported as started. Relevant interfaces were operational:
+
+- R1 `Ethernet0/0`: up/up
+- R1 `Ethernet0/1`: up/up
+- DSW1 `Ethernet0/3`: up/up
+- DSW2 `Ethernet0/3`: up/up
+- ASW1 `Ethernet0/0`, `Ethernet0/1`, `Ethernet0/2`: up/up
+
+Interface counters on the affected R1-DSW1 path showed:
+
+```text
+0 input errors
+0 CRC
+0 frame errors
+0 overruns
+0 output errors
+0 output drops
+```
+
+Both ends reported:
+
+```text
+MTU 1500 bytes
+```
+
+Both endpoints also successfully exchanged ICMP:
+
+- R1 to DSW1 `10.0.13.1`: 5/5 successful
+- DSW1 to R1 `10.0.13.2`: 5/5 successful
+
+Therefore, the evidence does not support a physical link failure, IP addressing failure, or simple MTU mismatch.
+
+### LACP and distribution switch interconnect
+
+DSW1 and DSW2 both showed the expected LACP bundle:
+
+```text
+Po1(SU) LACP
+Et0/1(P)
+Et0/2(P)
+```
+
+The port-channel was trunking VLANs 10 and 20:
+
+```text
+Vlans allowed on trunk: 10,20
+Vlans in forwarding state: 10,20
+```
+
+No LACP member failure was observed.
+
+### HSRP
+
+HSRP was operating normally on VLAN 10:
+
+```text
+DSW1: Active, priority 110
+DSW2: Standby, priority 100
+Virtual IP: 192.168.10.1
+```
+
+The client successfully reached the HSRP virtual address.
+
+### Spanning Tree
+
+ASW1 was operating with normal redundancy behavior:
+
+```text
+VLAN 10:
+Et0/0 Root FWD
+Et0/1 Alternate BLK
+Et0/2 Designated FWD
+```
+
+The blocked `Et0/1` port is expected under the observed STP topology and prevents a Layer 2 loop. No inconsistent ports were reported.
+
+### Client reachability
+
+`CLIENT1` had:
+
+```text
+Address: 192.168.10.10/24
+Default gateway: 192.168.10.1
+```
+
+Successful tests:
+
+```text
+192.168.10.1: 4/4, 0% loss
+192.168.10.2: 4/4, 0% loss
+192.168.10.3: 4/4, 0% loss
+10.0.13.1: 4/4, 0% loss
+10.0.23.1: 4/4, 0% loss
+172.16.100.1: 4/4, 0% loss
+```
+
+The client’s route to R1’s loopback was operational through DSW2.
+
+## Unsuccessful Client Pings
+
+`CLIENT1` failed to ping:
+
+```text
+192.168.10.11: 100% loss
+192.168.10.12: 100% loss
+```
+
+These failures are not confirmed network faults.
+
+Supporting evidence:
+
+```text
+ip neigh
+192.168.10.11 ... FAILED
+192.168.10.12 ... FAILED
+```
+
+The switch MAC table contained the client MAC but no corresponding endpoint MAC for `.11` or `.12`. No nodes in the lab inventory use those addresses. The most likely explanation is that these addresses are unused, not that the VLAN or switching path is broken.
+
+## Service Impact
+
+### Current impact
+
+- Client VLAN connectivity is operational.
+- HSRP gateway access is operational.
+- Connectivity from the client to both distribution switch SVIs is operational.
+- Connectivity from the client through DSW2 to R1’s loopback is operational.
+- The LACP and STP portions of the design are operational.
+
+### Risk and degraded redundancy
+
+The R1-DSW1 OSPF adjacency failure removes one of the intended redundant routed paths.
+
+Potential impacts include:
+
+- Loss of routing redundancy if the R1-DSW2 path fails.
+- Longer or unavailable convergence during a DSW2, R1 Ethernet0/1, or 10.0.23.0/30 failure.
+- Possible asymmetric routing or incomplete route exchange if additional prefixes are introduced.
+- A future outage if the currently healthy R1-DSW2 path becomes unavailable before the DSW1 adjacency is restored.
+
+No current end-to-end outage was confirmed.
+
+## Root Cause Assessment
+
+### Confirmed root cause
+
+The confirmed root cause at the protocol level is:
+
+> The OSPF database-description exchange between R1 and DSW1 is not completing, leaving the adjacency in EXSTART.
+
+This is supported by:
+
+- Persistent `EXSTART` state on both ends.
+- Repeated database-description retransmissions.
+- Zero adjacent neighbors on the affected interface.
+- A simultaneous healthy OSPF adjacency between R1 and DSW2.
+
+### Not confirmed
+
+The following possible causes were investigated but not proven:
+
+- MTU mismatch: not supported; both interfaces report MTU 1500.
+- Physical link errors: not supported; counters show zero errors and drops.
+- IP reachability problem: disproven by successful bidirectional pings.
+- OSPF area/network mismatch: not indicated; both interfaces are in area 0 and exchange Hellos.
+- VLAN/trunk/LACP failure: not supported by the healthy port-channel and client connectivity.
+- STP loop or inconsistency: not supported; no inconsistent ports reported.
+- Duplicate router ID: not indicated; router IDs are distinct.
+- ACL filtering: no evidence was collected that confirms or excludes this, although the OSPF Hellos and ICMP reachability succeed.
+
+## Recommended Corrective Actions
+
+### Fault 1: Repair the R1-DSW1 OSPF adjacency
+
+Recommended sequence:
+
+1. Confirm the complete OSPF configuration on both interfaces and the OSPF process:
+   - Area assignment
+   - Network type
+   - Hello/dead timers
+   - OSPF authentication, if configured
+   - Interface MTU and OSPF MTU
+   - Any interface ACLs
+   - Router IDs
+
+2. Check for control-plane logs and OSPF debug evidence around the failed database exchange.
+
+3. If configuration is verified as identical and no physical issue is found, reset only the affected OSPF adjacency or restart the relevant OSPF process during an approved maintenance window. This should be done carefully because it is a configuration/operational change and was not performed during this investigation.
+
+4. If the adjacency repeatedly returns to `EXSTART`, capture the OSPF database-description exchange and compare:
+   - DBD flags
+   - Interface MTU field
+   - Master/slave negotiation
+   - Sequence numbers
+   - Retransmissions
+   - Any rejected or ignored DBD packets
+
+5. Correct any discovered mismatch, then allow the adjacency to reform.
+
+### Fault 2: Restore routing redundancy
+
+After the R1-DSW1 adjacency reaches `FULL`, confirm that R1 has equivalent reachability through both distribution switches. The intended result is that R1 can learn the client VLAN through both DSW1 and DSW2, with the expected OSPF metric and ECMP or primary/backup behavior.
+
+## Recommended Verification Steps
+
+After corrective action:
+
+1. On R1 and DSW1, run:
+
+```text
+show ip ospf neighbor
+show ip ospf neighbor detail
+```
+
+Expected result:
+
+```text
+R1 <-> DSW1: FULL
+```
+
+2. Confirm retransmissions and adjacency counters:
+
+```text
+show ip ospf neighbor detail
+```
+
+Expected result:
+
+- No continuing DBD retransmissions.
+- Adjacency uptime increases normally.
+- Retransmission queue remains empty or near zero.
+
+3. Validate routes on R1:
+
+```text
+show ip route 192.168.10.0 255.255.255.0
+show ip route 172.16.100.1 255.255.255.255
+```
+
+Expected result:
+
+- Routes are present through the intended OSPF paths.
+- Both distribution paths are available where equal-cost behavior is intended.
+
+4. Validate routing from both distribution switches:
+
+```text
+ping 10.0.13.2
+ping 10.0.23.2
+ping 192.168.10.10
+ping 172.16.100.1
+```
+
+5. Validate client reachability:
+
+```text
+ping -c 4 192.168.10.1
+ping -c 4 192.168.10.2
+ping -c 4 192.168.10.3
+ping -c 4 172.16.100.1
+```
+
+6. Confirm Layer 2 resiliency remains intact:
+
+```text
+show etherchannel summary
+show interfaces trunk
+show spanning-tree vlan 10
+```
+
+Expected result:
+
+- Both LACP members remain bundled.
+- VLANs 10 and 20 remain allowed and forwarding on Po1.
+- ASW1 retains one forwarding uplink and one STP alternate path as designed.
+
+7. Perform a controlled failure test only after approval:
+
+- Temporarily disable one routed uplink or one distribution path.
+- Verify the client still reaches the gateway and R1 loopback.
+- Restore the path and verify OSPF and HSRP reconverge without errors.
+
+## Remaining Hypotheses and Uncertainties
+
+- The exact packet-level cause of the R1-DSW1 `EXSTART` condition remains unverified.
+- A transient OSPF state issue is possible because the links and IP reachability are healthy.
+- An OSPF-specific parameter mismatch not visible in the abbreviated outputs remains possible, including authentication, network-type details, or an OSPF MTU setting distinct from the interface MTU.
+- Control-plane filtering or packet handling could not be conclusively excluded without ACL inspection and packet capture/debugging.
+- The failed pings to `192.168.10.11` and `192.168.10.12` are most likely tests against unused addresses. They should not be treated as confirmed faults without evidence that those addresses are assigned to expected devices.
+- The failed tool requests for some `show ip ospf database <router-id>` syntax were command-format limitations and were not used as fault evidence.

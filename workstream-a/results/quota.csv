@@ -1,0 +1,5 @@
+model,slot_id,ordinal,http_429_dispatch,blocked_utc,release_record,released_utc,blocked_seconds,resumed_dispatch,resumed_outcome
+Sol,TOP-01-B05-P1,2,14,2026-12-18T23:06:49.838820+00:00,20,2026-12-19T18:46:55.921942+00:00,70806.083,21,accepted
+Sol,TOP-02-B03-P2,1,33,2026-12-19T20:39:57.276534+00:00,44,2026-12-19T22:30:23.876565+00:00,6626.6,45,accepted
+Sol,TOP-02-B06-P2,1,48,2026-12-19T22:58:01.530701+00:00,64,2026-12-20T08:34:09.087090+00:00,34567.556,65,accepted
+Sol,TOP-03-B02-P1,2,69,2026-12-20T09:57:05.207829+00:00,72,2026-12-20T12:15:30.414554+00:00,8305.207,73,postflight_incomplete

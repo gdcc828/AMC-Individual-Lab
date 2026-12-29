@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Please cite this project when using its software, data or documentation. See LICENSING.md for file-specific licenses and exclusions."
+type: software
+title: "AMC Individual Lab · AI-assisted network troubleshooting and multimedia diagnosis"
+authors:
+  - family-names: "Castellanos Cárdenas"
+    given-names: "Gerson"
+    affiliation: "TH Köln"
+abstract: >-
+  Independent student project for Advanced Multimedia Communications, M.Sc. Communication
+  Systems and Networks, TH Köln, Winter Semester 2026/27. The project studies
+  autonomous network troubleshooting and the diagnosis of multimedia
+  impairments from shared telemetry. It includes offline numerical analyses,
+  configuration exports and experimental tools.
+keywords:
+  - network troubleshooting
+  - multimedia communications
+  - VoIP
+  - quality of service
+  - reproducibility

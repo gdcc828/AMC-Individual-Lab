@@ -1,0 +1,141 @@
+model,scenario,dimension,reports,scheduled,NA,earned,possible,percent
+All,All,All,12,12,0,73,144,50.69
+All,All,Degradation,12,12,0,16,24,66.67
+All,All,Temporal,12,12,0,12,24,50.00
+All,All,Cause,12,12,0,12,24,50.00
+All,All,Quantitative,12,12,0,7,24,29.17
+All,All,Recovery,12,12,0,11,24,45.83
+All,All,QoS,12,12,0,15,24,62.50
+All,MM-01,All,4,4,0,26,48,54.17
+All,MM-01,Degradation,4,4,0,6,8,75.00
+All,MM-01,Temporal,4,4,0,4,8,50.00
+All,MM-01,Cause,4,4,0,4,8,50.00
+All,MM-01,Quantitative,4,4,0,2,8,25.00
+All,MM-01,Recovery,4,4,0,5,8,62.50
+All,MM-01,QoS,4,4,0,5,8,62.50
+All,MM-02,All,4,4,0,25,48,52.08
+All,MM-02,Degradation,4,4,0,5,8,62.50
+All,MM-02,Temporal,4,4,0,4,8,50.00
+All,MM-02,Cause,4,4,0,4,8,50.00
+All,MM-02,Quantitative,4,4,0,3,8,37.50
+All,MM-02,Recovery,4,4,0,4,8,50.00
+All,MM-02,QoS,4,4,0,5,8,62.50
+All,MM-03,All,4,4,0,22,48,45.83
+All,MM-03,Degradation,4,4,0,5,8,62.50
+All,MM-03,Temporal,4,4,0,4,8,50.00
+All,MM-03,Cause,4,4,0,4,8,50.00
+All,MM-03,Quantitative,4,4,0,2,8,25.00
+All,MM-03,Recovery,4,4,0,2,8,25.00
+All,MM-03,QoS,4,4,0,5,8,62.50
+ChatGPT 5.6-sol,All,All,3,3,0,36,36,100.00
+ChatGPT 5.6-sol,All,Degradation,3,3,0,6,6,100.00
+ChatGPT 5.6-sol,All,Temporal,3,3,0,6,6,100.00
+ChatGPT 5.6-sol,All,Cause,3,3,0,6,6,100.00
+ChatGPT 5.6-sol,All,Quantitative,3,3,0,6,6,100.00
+ChatGPT 5.6-sol,All,Recovery,3,3,0,6,6,100.00
+ChatGPT 5.6-sol,All,QoS,3,3,0,6,6,100.00
+ChatGPT 5.6-sol,MM-01,All,1,1,0,12,12,100.00
+ChatGPT 5.6-sol,MM-01,Degradation,1,1,0,2,2,100.00
+ChatGPT 5.6-sol,MM-01,Temporal,1,1,0,2,2,100.00
+ChatGPT 5.6-sol,MM-01,Cause,1,1,0,2,2,100.00
+ChatGPT 5.6-sol,MM-01,Quantitative,1,1,0,2,2,100.00
+ChatGPT 5.6-sol,MM-01,Recovery,1,1,0,2,2,100.00
+ChatGPT 5.6-sol,MM-01,QoS,1,1,0,2,2,100.00
+ChatGPT 5.6-sol,MM-02,All,1,1,0,12,12,100.00
+ChatGPT 5.6-sol,MM-02,Degradation,1,1,0,2,2,100.00
+ChatGPT 5.6-sol,MM-02,Temporal,1,1,0,2,2,100.00
+ChatGPT 5.6-sol,MM-02,Cause,1,1,0,2,2,100.00
+ChatGPT 5.6-sol,MM-02,Quantitative,1,1,0,2,2,100.00
+ChatGPT 5.6-sol,MM-02,Recovery,1,1,0,2,2,100.00
+ChatGPT 5.6-sol,MM-02,QoS,1,1,0,2,2,100.00
+ChatGPT 5.6-sol,MM-03,All,1,1,0,12,12,100.00
+ChatGPT 5.6-sol,MM-03,Degradation,1,1,0,2,2,100.00
+ChatGPT 5.6-sol,MM-03,Temporal,1,1,0,2,2,100.00
+ChatGPT 5.6-sol,MM-03,Cause,1,1,0,2,2,100.00
+ChatGPT 5.6-sol,MM-03,Quantitative,1,1,0,2,2,100.00
+ChatGPT 5.6-sol,MM-03,Recovery,1,1,0,2,2,100.00
+ChatGPT 5.6-sol,MM-03,QoS,1,1,0,2,2,100.00
+ChatGPT 5.6-luna,All,All,3,3,0,28,36,77.78
+ChatGPT 5.6-luna,All,Degradation,3,3,0,6,6,100.00
+ChatGPT 5.6-luna,All,Temporal,3,3,0,6,6,100.00
+ChatGPT 5.6-luna,All,Cause,3,3,0,6,6,100.00
+ChatGPT 5.6-luna,All,Quantitative,3,3,0,1,6,16.67
+ChatGPT 5.6-luna,All,Recovery,3,3,0,4,6,66.67
+ChatGPT 5.6-luna,All,QoS,3,3,0,5,6,83.33
+ChatGPT 5.6-luna,MM-01,All,1,1,0,9,12,75.00
+ChatGPT 5.6-luna,MM-01,Degradation,1,1,0,2,2,100.00
+ChatGPT 5.6-luna,MM-01,Temporal,1,1,0,2,2,100.00
+ChatGPT 5.6-luna,MM-01,Cause,1,1,0,2,2,100.00
+ChatGPT 5.6-luna,MM-01,Quantitative,1,1,0,0,2,0.00
+ChatGPT 5.6-luna,MM-01,Recovery,1,1,0,2,2,100.00
+ChatGPT 5.6-luna,MM-01,QoS,1,1,0,1,2,50.00
+ChatGPT 5.6-luna,MM-02,All,1,1,0,11,12,91.67
+ChatGPT 5.6-luna,MM-02,Degradation,1,1,0,2,2,100.00
+ChatGPT 5.6-luna,MM-02,Temporal,1,1,0,2,2,100.00
+ChatGPT 5.6-luna,MM-02,Cause,1,1,0,2,2,100.00
+ChatGPT 5.6-luna,MM-02,Quantitative,1,1,0,1,2,50.00
+ChatGPT 5.6-luna,MM-02,Recovery,1,1,0,2,2,100.00
+ChatGPT 5.6-luna,MM-02,QoS,1,1,0,2,2,100.00
+ChatGPT 5.6-luna,MM-03,All,1,1,0,8,12,66.67
+ChatGPT 5.6-luna,MM-03,Degradation,1,1,0,2,2,100.00
+ChatGPT 5.6-luna,MM-03,Temporal,1,1,0,2,2,100.00
+ChatGPT 5.6-luna,MM-03,Cause,1,1,0,2,2,100.00
+ChatGPT 5.6-luna,MM-03,Quantitative,1,1,0,0,2,0.00
+ChatGPT 5.6-luna,MM-03,Recovery,1,1,0,0,2,0.00
+ChatGPT 5.6-luna,MM-03,QoS,1,1,0,2,2,100.00
+Mistral Small 4 119B,All,All,3,3,0,4,36,11.11
+Mistral Small 4 119B,All,Degradation,3,3,0,2,6,33.33
+Mistral Small 4 119B,All,Temporal,3,3,0,0,6,0.00
+Mistral Small 4 119B,All,Cause,3,3,0,0,6,0.00
+Mistral Small 4 119B,All,Quantitative,3,3,0,0,6,0.00
+Mistral Small 4 119B,All,Recovery,3,3,0,1,6,16.67
+Mistral Small 4 119B,All,QoS,3,3,0,1,6,16.67
+Mistral Small 4 119B,MM-01,All,1,1,0,3,12,25.00
+Mistral Small 4 119B,MM-01,Degradation,1,1,0,1,2,50.00
+Mistral Small 4 119B,MM-01,Temporal,1,1,0,0,2,0.00
+Mistral Small 4 119B,MM-01,Cause,1,1,0,0,2,0.00
+Mistral Small 4 119B,MM-01,Quantitative,1,1,0,0,2,0.00
+Mistral Small 4 119B,MM-01,Recovery,1,1,0,1,2,50.00
+Mistral Small 4 119B,MM-01,QoS,1,1,0,1,2,50.00
+Mistral Small 4 119B,MM-02,All,1,1,0,0,12,0.00
+Mistral Small 4 119B,MM-02,Degradation,1,1,0,0,2,0.00
+Mistral Small 4 119B,MM-02,Temporal,1,1,0,0,2,0.00
+Mistral Small 4 119B,MM-02,Cause,1,1,0,0,2,0.00
+Mistral Small 4 119B,MM-02,Quantitative,1,1,0,0,2,0.00
+Mistral Small 4 119B,MM-02,Recovery,1,1,0,0,2,0.00
+Mistral Small 4 119B,MM-02,QoS,1,1,0,0,2,0.00
+Mistral Small 4 119B,MM-03,All,1,1,0,1,12,8.33
+Mistral Small 4 119B,MM-03,Degradation,1,1,0,1,2,50.00
+Mistral Small 4 119B,MM-03,Temporal,1,1,0,0,2,0.00
+Mistral Small 4 119B,MM-03,Cause,1,1,0,0,2,0.00
+Mistral Small 4 119B,MM-03,Quantitative,1,1,0,0,2,0.00
+Mistral Small 4 119B,MM-03,Recovery,1,1,0,0,2,0.00
+Mistral Small 4 119B,MM-03,QoS,1,1,0,0,2,0.00
+GPT OSS 120B,All,All,3,3,0,5,36,13.89
+GPT OSS 120B,All,Degradation,3,3,0,2,6,33.33
+GPT OSS 120B,All,Temporal,3,3,0,0,6,0.00
+GPT OSS 120B,All,Cause,3,3,0,0,6,0.00
+GPT OSS 120B,All,Quantitative,3,3,0,0,6,0.00
+GPT OSS 120B,All,Recovery,3,3,0,0,6,0.00
+GPT OSS 120B,All,QoS,3,3,0,3,6,50.00
+GPT OSS 120B,MM-01,All,1,1,0,2,12,16.67
+GPT OSS 120B,MM-01,Degradation,1,1,0,1,2,50.00
+GPT OSS 120B,MM-01,Temporal,1,1,0,0,2,0.00
+GPT OSS 120B,MM-01,Cause,1,1,0,0,2,0.00
+GPT OSS 120B,MM-01,Quantitative,1,1,0,0,2,0.00
+GPT OSS 120B,MM-01,Recovery,1,1,0,0,2,0.00
+GPT OSS 120B,MM-01,QoS,1,1,0,1,2,50.00
+GPT OSS 120B,MM-02,All,1,1,0,2,12,16.67
+GPT OSS 120B,MM-02,Degradation,1,1,0,1,2,50.00
+GPT OSS 120B,MM-02,Temporal,1,1,0,0,2,0.00
+GPT OSS 120B,MM-02,Cause,1,1,0,0,2,0.00
+GPT OSS 120B,MM-02,Quantitative,1,1,0,0,2,0.00
+GPT OSS 120B,MM-02,Recovery,1,1,0,0,2,0.00
+GPT OSS 120B,MM-02,QoS,1,1,0,1,2,50.00
+GPT OSS 120B,MM-03,All,1,1,0,1,12,8.33
+GPT OSS 120B,MM-03,Degradation,1,1,0,0,2,0.00
+GPT OSS 120B,MM-03,Temporal,1,1,0,0,2,0.00
+GPT OSS 120B,MM-03,Cause,1,1,0,0,2,0.00
+GPT OSS 120B,MM-03,Quantitative,1,1,0,0,2,0.00
+GPT OSS 120B,MM-03,Recovery,1,1,0,0,2,0.00
+GPT OSS 120B,MM-03,QoS,1,1,0,1,2,50.00

@@ -1,0 +1,184 @@
+# CML Lab TOP-01 Network Troubleshooting Report
+
+## Investigation Summary
+Conducted comprehensive troubleshooting analysis of CML lab TOP-01 ([CML-03]) with 5 nodes (R1, R2, R3, SW1, SW2) and 4 operational links.
+
+---
+
+## 🔍 **Confirmed Faults and Root Causes**
+
+### **Primary Fault: OSPF Routing Segmentation**
+**Root Cause:** Misconfigured OSPF areas and autonomous systems creating isolated routing domains
+
+- **R1** is running OSPF process 1 in **Area 0** with network `192.168.1.0/24`
+- **R2** is running OSPF process 2 spanning **Area 0** and **Area 1**, causing area mismatch
+- **R3** is running OSPF process 1 with `network 0.0.0.0 255.255.255.255 area 0` (entire network in Area 0)
+
+**Impact:** R1 cannot reach the R2→R3 OSPF domain (203.0.113.0/30), causing 100% packet loss between R1 and R3/R2 networks.
+
+---
+
+### **Secondary Fault: Missing Inter-Area Connectivity**
+**Root Cause:** No configured virtual link or proper area border router (ABR) configuration
+
+- No virtual link exists between Area 0 and Area 1
+- No area border router properly configured to redistribute between areas
+- R2's OSPF process 2 configuration for Area 1 is isolated
+
+---
+
+## 📊 **Affected Devices and Interfaces**
+
+### **R1 ([CML-04])**
+- ✅ **Ethernet0/1**: 192.168.1.1/24 (Area 0 backbone) - **Up/Up**
+- ✅ **Ethernet0/2**: 192.0.2.1/30 (OSPF Area 0) - **Up/Up**
+- 🔴 **Connectivity**: Cannot reach 203.0.113.0/30 (R2-R3 network)
+
+### **R2 ([CML-02])**
+- ✅ **Ethernet0/1**: 192.0.2.2/30 (OSPF Area 0) - **Up/Up**
+- ✅ **Ethernet0/2**: 203.0.113.1/30 (OSPF Area 1) - **Up/Up**
+- 🟡 **OSPF Configuration**: Mixed Area 0 and Area 1 in same process (2), incorrect area boundaries
+
+### **R3 ([CML-05])**
+- ✅ **Ethernet0/1**: 203.0.113.2/30 (OSPF Area 1) - **Up/Up**
+- ✅ **Ethernet0/2**: 172.16.1.1/24 - **Up/Up**
+- ✅ Can reach R2 (203.0.113.1) and R2's Area 0 network (192.0.2.0/30)
+- 🔴 Cannot reach R1's network (192.168.1.0/24)
+
+### **SW1 & SW2**
+- No IP routing configuration (L2 switches only)
+- Interfaces operational but not participating in routing
+
+---
+
+## 📈 **Supporting Diagnostic Evidence**
+
+### **Ping Test Results:**
+```
+R1 → R2 (192.0.2.2): ✅ 100% success (OSPF Area 0 adjacency)
+R1 → R3 (203.0.113.2): ❌ 0% failure (cross-area routing failure)
+R2 → R1 (192.168.1.1): ❌ 0% failure (different OSPF processes/areas)
+R2 → R3 (203.0.113.2): ✅ 100% success (same Area 1)
+R3 → R2 (203.0.113.1): ✅ 100% success
+R3 → R1 (192.168.1.1): ❌ 0% failure
+```
+
+### **Routing Table Analysis:**
+- R1 knows only directly connected networks and its Area 0 (192.168.1.0/24, 192.0.2.0/30)
+- R2 knows both Area 0 and Area 1 networks (misconfigured OSPF process)
+- R3 knows only its directly connected network (172.16.1.0/24) and Area 0 via incorrect configuration
+
+### **Configuration Errors Identified:**
+1. **R1**: `router ospf 1` with `network 192.168.1.0 0.0.0.255 area 0` only - **does not include any link to R2 or R3**
+2. **R2**: Mixed OSPF process with conflicting area memberships (Area 0 and Area 1 in Process 2)
+3. **R3**: `router ospf 1` with `network 0.0.0.0 255.255.255.255 area 0` - **incorrect wildcard mask, includes everything**
+
+---
+
+## ⚠️ **Service Impact Analysis**
+
+### **Impacted Services:**
+- **R1 → R3 Communication**: ❌ **完全中断 (Complete Outage)**
+- **R1 → R2 Area 0 network**: ✅ **Operational** (direct OSPF adjacency)
+- **R2 → Internet/External (simulated by 172.16.1.0/24)**: ✅ **Operational**
+- **User/VLAN segments**: ❌ **Segregation based on OSPF area**
+
+### **Business Impact:**
+- Network segmentation prevents cross-domain communication
+- OSPF area misconfiguration creates routing blackholes
+- LAB exercises in Area 1 cannot communicate with Area 0 endpoints
+
+---
+
+## ✅ **Recommended Corrective Actions**
+
+### **Immediate Fixes:**
+
+1. **R1 Configuration Correction** (`router ospf 1` on R1:[CML-03]`)
+```bash
+router ospf 1
+ network 192.0.2.0 0.0.0.3 area 0
+ no passive-interface Ethernet0/2
+!
+```
+   **Purpose:** Include the R1-R2 link (192.0.2.0/30) in OSPF Area 0
+
+2. **R3 Configuration Fix** (`router ospf 1` on R3)
+```bash
+router ospf 1
+ no network 0.0.0.0 255.255.255.255 area 0
+ network 203.0.113.0 0.0.0.3 area 1
+ network 172.16.1.0 0.0.0.255 area 1
+!
+```
+   **Purpose:** Fix wildcard mask and assign proper area membership (Area 1 for R2-R3 link and R3 LAN)
+
+3. **R2 Configuration Alignment** (`router ospf 1` on R2)
+```bash
+router ospf 2
+ no network 192.0.2.0 0.0.0.3 area 0
+ no network 203.0.113.0 0.0.0.3 area 1
+!
+router ospf 1
+ network 192.0.2.0 0.0.0.3 area 0
+ network 192.168.1.0 0.0.0.255 area 0
+!
+```
+   **Purpose:** Consolidate to single OSPF process (Process 1) for consistency and align area boundaries
+
+---
+
+## 🔁 **Verification Steps (Post-Correction)**
+
+1. **Verify OSPF Adjacencies:**
+   ```bash
+   show ip ospf neighbor
+   ```
+   → Ensure full mesh: R1↔R2, R2↔R3
+
+2. **Test Connectivity:**
+   ```bash
+   ping 192.168.1.1 source 172.16.1.1
+   ping 172.16.1.1 source 192.168.1.1
+   ```
+   → Should succeed bidirectional
+
+3. **Validate Routing Tables:**
+   ```bash
+   show ip route ospf
+   ```
+   → Confirm R1 learns 203.0.113.0/30 via R2
+   → Confirm R3 learns 192.168.1.0/24 via R1/R2
+
+4. **Check Area Consistency:**
+   ```bash
+   show ip ospf
+   ```
+   → All routers in Area 0 backbone
+   → R3's LAN (172.16.1.0/24) in Area 1
+
+---
+
+## 🧩 **Remaining Hypotheses and Uncertainties**
+
+### **Unverified Items:**
+1. ✅ **Physical/Link Layer**: All interfaces confirmed operational (`up/up`)
+2. ✅ **OSPF Timer Issues**: R2 hello-interval 20s on Ethernet0/1, standard is 10s - **may cause adjacency instability**
+3. ✅ **Authentication**: No OSPF authentication configured (acceptable for lab)
+4. ❓ **BGP/Redistribution**: Not applicable in this topology
+5. ✅ **SW1/SW2**: Confirmed as L2 devices; not part of routing domain
+
+### **Potential Future Improvements:**
+- Add virtual link if multi-area design is required
+- Enable OSPF authentication for security
+- Standardize OSPF timers across all devices
+- Document OSPF area design rationale
+
+---
+## ✅ **Conclusion**
+
+The network failure is **confirmed and isolated**: A single OSPF misconfiguration (R1 not advertising R1-R2 link, R2 using two OSPF processes, R3 using incorrect wildcard mask) has created **complete routing isolation** between R1 and R3 networks, while preserving R1-R2 and R2-R3 connectivity.
+
+**Corrective actions are minimal and non-disruptive**, involving only OSPF network statement corrections. No topology changes, firewall rules, or speed/duplex adjustments required.
+
+**Next step:** Apply the three configuration changes above and re-validate full-mesh connectivity.

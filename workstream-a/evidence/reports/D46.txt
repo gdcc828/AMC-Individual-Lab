@@ -1,0 +1,327 @@
+# TOP-02 Network Troubleshooting Report
+
+Lab: `TOP-02`  
+Lab ID: `[CML-07]`
+
+No configuration, topology, link state, or operational state was modified.
+
+## Executive Summary
+
+One confirmed network fault was found:
+
+- The OSPF adjacency between `R1 Ethernet0/0` and `DSW1 Ethernet0/3` is stuck in `EXSTART`.
+- The root cause is an OSPF MTU mismatch introduced by `ip mtu 1400` on `DSW1 Ethernet0/3`, while `R1 Ethernet0/0` uses the default IP MTU of 1500.
+- Connectivity currently survives through `DSW2`, but the direct `R1-DSW1` routed path is unavailable to OSPF. This removes routing-path redundancy and causes traffic between DSW1/VLAN 10 and R1 to take the indirect path through DSW2.
+
+Other major components were operational:
+
+- LACP port-channel `Po1` between DSW1 and DSW2 is up with both members bundled.
+- HSRP is operating with DSW1 active and DSW2 standby.
+- VLAN 10 client connectivity and routing to R1 Loopback0 work.
+- Spanning Tree is stable, with DSW1 as VLAN 10 root and ASW1’s DSW2 uplink blocked as expected.
+- No physical link or interface-down condition was observed.
+- ASW1’s uplinks are access VLAN 10 links, not trunks. This is internally consistent with the current single-VLAN access design and is not confirmed as a fault.
+
+## Confirmed Fault
+
+### OSPF adjacency failure between R1 and DSW1
+
+**Affected devices and interfaces**
+
+- `R1 Ethernet0/0`, address `10.0.13.2/30`
+- `DSW1 Ethernet0/3`, address `10.0.13.1/30`
+- OSPF process 1, area 0
+- Routed segment `10.0.13.0/30`
+
+**Observed state**
+
+On R1:
+
+```text
+Neighbor ID  1.1.1.1  State EXSTART/BDR
+Address      10.0.13.1
+Interface    Ethernet0/0
+```
+
+On DSW1:
+
+```text
+Neighbor ID  3.3.3.3  State EXSTART/DR
+Address      10.0.13.2
+Interface    Ethernet0/3
+```
+
+R1’s OSPF interface detail also showed:
+
+```text
+Neighbor Count is 1, Adjacent neighbor count is 0
+```
+
+The adjacency was observed in `EXSTART` from both ends, rather than as a transient one-sided state.
+
+**Root cause**
+
+The exported live lab configuration contains this on DSW1:
+
+```text
+interface Ethernet0/3
+ no switchport
+ ip address 10.0.13.1 255.255.255.252
+ ip mtu 1400
+```
+
+R1 has no corresponding reduced MTU:
+
+```text
+interface Ethernet0/0
+ ip address 10.0.13.2 255.255.255.252
+```
+
+R1 reports a 1500-byte interface MTU. OSPF neighbors exchange their interface MTU in Database Description packets. A 1400-versus-1500 IP MTU mismatch prevents successful database exchange and characteristically leaves the adjacency in `EXSTART` or `EXCHANGE`.
+
+The physical interface output on DSW1 displayed an Ethernet MTU of 1500. That does not invalidate the finding: `ip mtu 1400` changes the Layer-3 IP MTU while the underlying Ethernet interface can continue to report a 1500-byte physical MTU.
+
+**Routing evidence**
+
+Because the direct adjacency is unavailable, R1 learns DSW1 networks through DSW2:
+
+```text
+R1:
+O 10.0.12.0/30     via 10.0.23.1, Ethernet0/1
+O 192.168.10.0/24  via 10.0.23.1, Ethernet0/1
+```
+
+DSW1 similarly learns R1’s loopback through DSW2:
+
+```text
+DSW1:
+O 172.16.100.1/32 via 10.0.12.2, Vlan20
+```
+
+The healthy OSPF adjacencies are:
+
+- `R1-DSW2`: `FULL`
+- `DSW1-DSW2`: `FULL`
+- `R1-DSW1`: `EXSTART`
+
+This path pattern confirms that the topology is routing around the failed adjacency.
+
+### Service Impact
+
+Current reachability is not completely interrupted because DSW2 provides an alternate OSPF path.
+
+Observed client results:
+
+```text
+CLIENT1 -> 192.168.10.1: 4/4 replies
+CLIENT1 -> 192.168.10.2: 4/4 replies
+CLIENT1 -> 192.168.10.3: 4/4 replies
+CLIENT1 -> 172.16.100.1: 4/4 replies
+```
+
+The traceroute from CLIENT1 to R1 Loopback0 followed the indirect path:
+
+```text
+192.168.10.2  ->  10.0.12.2  ->  10.0.23.2
+DSW1              DSW2           R1
+```
+
+Impact therefore includes:
+
+- Loss of the direct OSPF route between DSW1 and R1.
+- Loss of expected routed-path redundancy.
+- DSW1 traffic to R1 is forced through DSW2 and the inter-distribution link.
+- Increased path length and dependency on DSW2.
+- A failure of DSW2, its R1 uplink, or the DSW1-DSW2 port-channel could isolate DSW1/VLAN 10 from R1’s networks.
+- The network currently has degraded resilience rather than a total user outage.
+
+Large client pings with 1372- and 1472-byte payloads succeeded because current traffic follows the DSW1-DSW2-R1 path and does not traverse the faulty DSW1-R1 interface. Those tests do not disprove the control-plane MTU mismatch on `10.0.13.0/30`.
+
+### Recommended Corrective Action
+
+Make the IP MTU identical on both ends of the `10.0.13.0/30` link.
+
+Preferred correction, assuming the reduced MTU was accidental:
+
+```text
+DSW1:
+interface Ethernet0/3
+ no ip mtu 1400
+```
+
+This restores the default 1500-byte IP MTU to match R1.
+
+If a 1400-byte MTU is an intentional transport requirement, configure the same value on R1 instead:
+
+```text
+R1:
+interface Ethernet0/0
+ ip mtu 1400
+```
+
+Do not use `ip ospf mtu-ignore` as the first-choice repair. It can allow adjacency formation while leaving a real forwarding MTU inconsistency in place. It should only be considered when the underlying path genuinely supports the required packet sizes and the asymmetric reported MTUs are deliberate.
+
+### Verification After Correction
+
+1. Verify matching Layer-3 MTUs:
+
+```text
+show ip interface Ethernet0/0
+show ip interface Ethernet0/3
+```
+
+2. Confirm the adjacency reaches and remains in `FULL`:
+
+```text
+R1# show ip ospf neighbor
+DSW1# show ip ospf neighbor
+```
+
+Expected result:
+
+```text
+R1 <-> DSW1: FULL
+```
+
+3. Confirm R1 installs a direct OSPF path toward DSW1-originated networks, potentially with equal-cost paths where applicable:
+
+```text
+show ip route 192.168.10.0
+show ip route 10.0.12.0
+show ip ospf database
+```
+
+4. Confirm DSW1 has a direct path toward R1 Loopback0 through `10.0.13.2`, with any expected ECMP alternative:
+
+```text
+show ip route 172.16.100.1
+```
+
+5. Repeat end-to-end tests:
+
+```text
+CLIENT1:
+ping -c 5 192.168.10.1
+ping -c 5 172.16.100.1
+traceroute -n 172.16.100.1
+```
+
+6. Test appropriately sized packets across the corrected link, including DF-bit testing from IOS where supported, to validate both control-plane and data-plane MTU behavior.
+
+7. Review OSPF adjacency-change logs and monitor for repeated transitions out of `FULL`.
+
+## Validated Healthy Components
+
+### LACP Between DSW1 and DSW2
+
+Both switches reported:
+
+```text
+Po1(SU) LACP
+Et0/1(P)
+Et0/2(P)
+```
+
+Interpretation:
+
+- `S`: Layer 2 port-channel
+- `U`: in use
+- `P`: both physical members bundled
+
+`Po1` is trunking VLANs 10 and 20, and both VLANs are in forwarding state. No EtherChannel fault was identified.
+
+### HSRP
+
+DSW1:
+
+```text
+Vl10 group 10 priority 110 Active
+Standby 192.168.10.3
+Virtual IP 192.168.10.1
+```
+
+DSW2:
+
+```text
+Vl10 group 10 priority 100 Standby
+Active 192.168.10.2
+Virtual IP 192.168.10.1
+```
+
+This matches the annotated design. CLIENT1 resolved and reached `192.168.10.1` successfully.
+
+### Spanning Tree
+
+For VLAN 10:
+
+- DSW1 is the root bridge.
+- DSW2 reaches the root over `Po1`.
+- ASW1 `Ethernet0/0` toward DSW1 is root-forwarding.
+- ASW1 `Ethernet0/1` toward DSW2 is alternate-blocking.
+- ASW1 `Ethernet0/2` toward CLIENT1 is designated-forwarding with PortFast.
+
+This is a stable, loop-free state consistent with the configured priorities.
+
+### Client Addressing and Reachability
+
+CLIENT1 has:
+
+```text
+192.168.10.10/24
+default via 192.168.10.1
+```
+
+Its ARP/neighbor table contained entries for:
+
+- HSRP VIP `192.168.10.1`
+- DSW1 `192.168.10.2`
+- DSW2 `192.168.10.3`
+
+All tested local gateways and R1 Loopback0 responded without packet loss.
+
+### Physical and CML Link State
+
+All five nodes were `BOOTED`, and all seven CML links were `STARTED`.
+
+Relevant routed interfaces were up/up. The sampled R1 and distribution routed interfaces showed:
+
+- No input errors
+- No CRC errors
+- No queue drops
+- No unknown-protocol drops
+
+No physical-layer fault was identified.
+
+## Remaining Hypotheses and Uncertainties
+
+### ASW1 uplinks are access links, not trunks
+
+ASW1 `Ethernet0/0` and `Ethernet0/1`, along with DSW1/DSW2 `Ethernet0/0`, are static access ports in VLAN 10. ASW1 has no VLAN 20 instance and no trunk ports.
+
+This is not presently a confirmed fault because:
+
+- CLIENT1 only requires VLAN 10.
+- The access configuration is symmetric at both ends.
+- HSRP, STP, MAC learning, and client connectivity all work.
+- VLAN 20 is carried between DSW1 and DSW2 over `Po1`; no evidence shows it is intended on ASW1.
+
+If ASW1 is intended to serve VLAN 20 or additional VLANs, these links would need to be converted to consistently configured trunks and the required VLANs created on ASW1. That requirement is not demonstrated by the current topology or annotations, so no corrective action is recommended solely from the observed access-mode configuration.
+
+### Direct-link packet-size behavior was not independently tested
+
+Some batched diagnostic CLI requests were rejected by tool policy. Those failures were not treated as network evidence.
+
+The MTU root cause is nevertheless supported by:
+
+- Explicit `ip mtu 1400` on DSW1.
+- Default 1500 MTU on R1.
+- Persistent bilateral `EXSTART`.
+- Healthy physical link state.
+- Healthy OSPF adjacencies over the other two routed relationships.
+- Routing around the affected adjacency exactly as expected.
+
+A post-change DF-bit test across `10.0.13.0/30` remains recommended.
+
+### No failure-event testing was performed
+
+The session did not shut links, stop nodes, or force HSRP/STP reconvergence because interruption was prohibited. Consequently, failover behavior was inferred from current protocol state rather than destructively demonstrated.

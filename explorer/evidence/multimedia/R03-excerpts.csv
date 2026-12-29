@@ -1,0 +1,48 @@
+line,text
+9,"| **15 – 45** | Call set‑up, steady voice transport | rtp_jitter 0.6 – 1.4 ms, rtp_pps ≈ 49‑50 pps, rtcp_loss 0 % | Low‑medium (≈ 30 – 130 kbps) | Normal operation |"
+10,"| **45 – 48** | First TX data window (TX start = 45.81 s) | rtp_jitter ≈ 1 ms, rtp_pps ≈ 50 pps | WAN climbs to ≈ 87 Mbps (both directions) | No impact yet |"
+11,"| **48 – 71** | **Transient degradation** | rtp_jitter ≈ 11‑12 ms, rtp_pps ≈ 38‑39 pps (≈ 24 % below expected) **gaps/reorders = 0**<br>RTCP loss 0 % | WAN stays high (≈ 85‑150 Mbps) – large burst of background traffic | Voice quality likely impaired (increased jitter, reduced packet cadence) |"
+12,"| **71 – 84** | Recovery phase | rtp_jitter drops back to ≈ 5‑6 ms, rtp_pps ≈ 38‑39 pps (still low) | WAN still > 120 Mbps | Jitter improves but packet rate remains suppressed |"
+13,"| **84 – 90** | **Second improvement** | rtp_jitter ≈ 5‑6 ms → ≈ 5 ms, **rtp_pps rises sharply to 66‑68 pps** (≈ 30 % above nominal) | WAN ≈ 106 Mbps out, ≈ 125 Mbps in | Sudden increase in packet rate suggests burst release of buffered RTP frames (catch‑up after congestion) |"
+14,"| **90 – 150** | Stable low‑jitter operation | rtp_jitter ≈ 0.8‑2 ms, rtp_pps ≈ 49‑51 pps (normal) | WAN ≈ 85‑90 Mbps (steady) | Normal voice quality restored |"
+15,"| **150 – 195** | Late‑call steady state | rtp_jitter ≈ 0.4‑0.9 ms, rtp_pps ≈ 50 pps | WAN ≈ 86 Mbps (stable) | No further issues |"
+17,\*All RTP/RTCP values are taken from the 3‑second “scrape” samples of the forward RTP stream at *C* (the only leg that is measured).  
+18,*RTCP jitter is reported in ms (ticks/8).  
+19,"*All loss counters (RTCP, UDP) remain at **0 %** throughout the record; no gaps or re‑ordering were observed in the 64‑packet horizon of the RTP capture."
+25,| **15.32** | `answer` | – | Call is answered; PBX still reports `up_channels = 0` (no active voice channel yet). |
+26,| **18.05** | PBX `up_channels` becomes **2** | – | Both legs (A→C and C→A) are now active – the voice stream begins. |
+27,| **45.36 – 45.81** | `rx_start` / `tx_start` | – | First RTP packets are observed (RX starts 0.45 s before TX). |
+28,"| **45.54** | First RTP/RTCP scrape | jitter = 0.63 ms, pps ≈ 49.2 | Normal start of the forward leg. |"
+29,"| **48.54 – 71.54** | Continuous scrapes | jitter ≈ 11–12 ms, pps ≈ 38‑39 | **Evidence of a sustained increase in inter‑arrival variation** and a *reduction* in packet cadence. No packet loss is reported, and the capture shows zero gaps/reorders, implying the packets are reaching the receiver but are being delayed/clustered. |"
+30,"| **84.54** | Jitter ≈ 11.93 ms, pps ≈ 37.8 | Slight increase again before the next recovery. |"
+31,"| **87.54** | Jitter ≈ 5 ms, pps ≈ 66 pps | **Sudden surge** of RTP packets (more than the nominal 50 pps). Likely a *burst* of previously‑buffered packets released as the network cleared. |"
+32,"| **90.54 – 96.54** | Jitter ≈ 5 ms, pps ≈ 38‑39 | Packet rate remains low but jitter is moderate. |"
+33,"| **102.54 – 111.54** | Jitter ≈ 5 ms, pps ≈ 66‑68 pps | Another burst phase, but jitter stays within acceptable limits for a well‑buffered decoder. |"
+34,"| **114.54** | Jitter ≈ 0.9 ms, pps ≈ 51 pps | Return to nominal packetisation. |"
+35,"| **120.54 – 150.54** | Jitter ≈ 1‑2 ms, pps ≈ 50 pps | Stable voice period. |"
+36,"| **174.54** | Jitter ≈ 0.38 ms, pps ≈ 50 pps | Very low jitter – best‑case condition. |"
+37,"| **180.54** | Jitter ≈ 0.84 ms, pps ≈ 49.99 | Consistently good. |"
+38,| **195.18** | `hangup` | – | Call termination. |
+39,| **WAN traffic** | `ra`/`rc` *wan_in/out_bps* | 0 – ≈ 150 Mbps (highly variable) | The conditioned WAN link is heavily utilised by other traffic. Peaks > 100 Mbps coincide with the periods of high RTP jitter (48‑71 s and 84‑90 s). No packet‑level discards are reported on either interface. |
+40,"| **UDP Tx/Rx totals** | 751 datagrams each, loss 0 % | Confirms that all RTP payloads were delivered at the IP layer; degradation is confined to timing. |"
+46,"| **Elevated RTP jitter (≈ 11 ms) + lowered RTP packet rate (≈ 38 pps)** (48 – 71 s) | 1. **Transient WAN congestion** – high *ra/rc* outbound rates (> 80 Mbps) indicate a burst of competing traffic that can increase queueing delay on the shared link. 2. **Burst‑release effect** – packets arrive in clusters, decreasing the measured *pps* while jitter rises. No packet loss, gaps or re‑ordering were observed, supporting a delay‑only issue. |"
+47,"| **Sudden increase to ~66‑68 pps** (87 – 111 s) | **Catch‑up after congestion** – once the burst of background traffic subsides, queued RTP frames are flushed, causing > 50 pps (duplicates of some frames possibly counted) and a temporary jitter reduction. This explains the “overshoot” without any loss indication. |"
+48,"| **Return to nominal jitter (≤ 2 ms) and pps (~50)** (post 120 s) | **Network stabilisation** – WAN utilisation settles around 85‑90 Mbps; the queue depth on both routers stabilises, giving the voice codec its expected 20 ms inter‑packet spacing. |"
+49,"| **Absence of packet loss** (0 % across all counters) | **Adequate link capacity** – despite peak utilisation, the link does not drop packets; the problem is one of delay, not loss. |"
+50,"| **Intermittent high‑jitter spikes** despite no loss | **Measurement limits** – Scrape windows are 3 s, and the jitter estimator smooths with gain 1/16; short bursts may be under‑sampled, leading to apparent “jitter spikes”. However, the consistent pattern aligned with WAN traffic peaks makes a real network‑induced delay the more plausible explanation. |"
+54,* **Degradation period:** ≈ 48 s – 71 s (≈ 23 s) with jitter ≈ 11 ms and reduced packet cadence.  
+55,"* **Effect on VoIP:** Jitter ≈ 11 ms is still within typical acceptable thresholds for PCMU (most implementations tolerate up to 30 ms with a modest jitter buffer). However, the lowered packet rate could cause brief audible gaps if the receiver’s jitter buffer is sized for 20 ms packets (50 pps). The later burst periods (≈ 66 pps) would be absorbed by a well‑designed buffer without perceptible artifact.  "
+56,"* **Resolution:** The jitter returned to ≤ 6 ms after ≈ 71 s and stabilised ≤ 2 ms after ≈ 120 s. No further loss was recorded, indicating the problem was **transient** and **self‑resolved** once background traffic subsided."
+62,"| **Enable DiffServ / DSCP marking (EF) for RTP/RTCP** on both A and C interfaces (e.g., `EF` = 46). | Prioritises VoIP packets in the network queues of RA and RC. | Reduces queuing delay during WAN traffic bursts → lower jitter, steadier packet cadence. | Requires QoS support on the WAN router and any intermediate devices. Verify by monitoring `rtp_jitter_ms` and `rtp_pps` after deployment; jitter should stay < 5 ms during traffic spikes. |"
+63,"| **Configure a modest shaping/ policing** on the WAN link to limit non‑voice traffic (e.g., cap best‑effort traffic at ≤ 80 % of link capacity). | Prevents background traffic from overwhelming the queue that RTP shares. | Lowers peak queue lengths → reduces jitter spikes. | May impact other services; need to confirm acceptable bandwidth for those. Verify with WAN interface counters (`wan_out_bps`) staying below the configured ceiling. |"
+64,"| **Increase the receiver‑side jitter buffer** (e.g., to 30‑40 ms) for the PCMU stream. | Absorbs occasional clustering of RTP packets without audible gaps. | Improves robustness against brief congestion‑induced bursts. | Adds up to ~30 ms of end‑to‑end latency; acceptable for most voice applications. Verify by measuring MOS (subjective) or using a test tone to see if gaps disappear. |"
+65,"| **Add continuous one‑way delay monitoring** (e.g., RTCP XR or SIP OPTIONS with timestamps) to complement the existing RTCP loss/jitter metrics. | Gives visibility on absolute delay, not just jitter. | Helps discriminate between queuing delay and clock drift, improving root‑cause analysis. | Requires endpoint support; verify by correlating delay spikes with observed jitter events. |"
+66,"| **Log and correlate non‑VoIP traffic** on the conditioned WAN during calls (e.g., NetFlow/IPFIX). | Identifies which applications contribute to the bursty load. | Targeted traffic engineering can reduce the need for coarse shaping. | Increases monitoring overhead; verify by correlating traffic peaks with future jitter spikes. |"
+70,"- **Result:** **Transient multimedia service degradation** was observed between **≈ 48 s and 71 s** after call start, manifested as elevated RTP jitter (~11 ms) and a reduced packet rate (~38 pps). The degradation was **self‑limited** (no packet loss) and **resolved** after the background traffic subsided, with the call returning to normal quality for the remainder of its duration.  "
+71,"- **Certainty:** The evidence supports the presence of a short‑lived congestion‑induced jitter increase; however, because no packet loss or reordering was detected, the impact on perceived voice quality is likely modest and would be further mitigated by a correctly sized jitter buffer.  "
+72,- **Open questions / Missing data:**  
+73,  * End‑to‑end one‑way delay and MOS scores would confirm the audible impact.  
+74,  * Detailed traffic classification on the WAN during the spike periods would pinpoint the exact competing flows.  
+75,  * Receiver‑side playout–buffer statistics are unavailable; they would clarify whether the reduced RTP cadence caused any audible gaps.  
+76,
+77,"If the observed jitter level (≈ 11 ms) is acceptable for the deployed service, **no immediate remediation is strictly required**, but the **QoS measures listed above** are recommended to safeguard against future higher‑intensity traffic bursts and to provide a safety margin should the service’s quality requirements tighten."

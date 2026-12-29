@@ -1,0 +1,207 @@
+**Investigation Scope**
+
+Lab `TOP-02` (`[CML-07]`) was inspected non-intrusively. No configurations, links, nodes, captures, or operational states were changed.
+
+Devices were all booted:
+
+- `R1`
+- `DSW1`
+- `DSW2`
+- `ASW1`
+- `CLIENT1`
+
+## Confirmed Fault
+
+### 1. MTU mismatch on the R1-DSW1 routed link
+
+**Root cause**
+
+`DSW1 Ethernet0/3` is explicitly configured with an IP MTU of 1400 bytes, while `R1 Ethernet0/0` uses the default 1500-byte MTU.
+
+Affected path:
+
+- `DSW1 Ethernet0/3`: `10.0.13.1/30`, configured `ip mtu 1400`
+- `R1 Ethernet0/0`: `10.0.13.2/30`, interface MTU 1500
+- CML link: `[CML-01]`
+
+### Supporting evidence
+
+`DSW1` running configuration:
+
+```text
+interface Ethernet0/3
+ no switchport
+ ip address 10.0.13.1 255.255.255.252
+ ip mtu 1400
+```
+
+`R1` interface state:
+
+```text
+Ethernet0/0 is up, line protocol is up
+Internet address is 10.0.13.2/30
+MTU 1500 bytes
+```
+
+Maximum-size testing from `R1` to `DSW1` precisely identified the threshold:
+
+```text
+ping 10.0.13.1 repeat 5 size 1400 df-bit
+Success rate is 100 percent (5/5)
+
+ping 10.0.13.1 repeat 5 size 1401 df-bit
+Success rate is 0 percent (0/5)
+
+ping 10.0.13.1 repeat 5 size 1500 df-bit
+Success rate is 0 percent (0/5)
+```
+
+The equivalent 1500-byte DF test over the healthy `R1 Ethernet0/1` to `DSW2 Ethernet0/3` path succeeded:
+
+```text
+ping 10.0.23.1 repeat 5 size 1500 df-bit
+Success rate is 100 percent (5/5)
+```
+
+This isolates the problem to the R1-DSW1 link rather than to R1 globally.
+
+### OSPF impact
+
+OSPF cannot establish a full adjacency over this link:
+
+```text
+R1:
+Neighbor ID 1.1.1.1  State EXSTART/BDR  Address 10.0.13.1  Ethernet0/0
+```
+
+A later detailed view showed the neighbor being suppressed after failed attempts:
+
+```text
+Neighbor 1.1.1.1, interface address 10.0.13.1
+State is DOWN, 7 state changes
+Neighbor ignored, reenable in 00:00:37
+```
+
+From `DSW1`:
+
+```text
+Neighbor ID 3.3.3.3  State INIT/DROTHER
+Address 10.0.13.2  Ethernet0/3
+Adjacent neighbor count is 0
+```
+
+The behavior is consistent with OSPF hellos being exchanged but database synchronization failing because the peers advertise incompatible interface MTUs during DBD exchange.
+
+### Service impact
+
+- The direct `DSW1-R1` OSPF adjacency is unavailable.
+- `DSW1` cannot use its direct routed uplink to R1 for OSPF-reachable services.
+- Traffic between `DSW1` and R1 is detoured through `DSW2`:
+  - `DSW1 -> VLAN20 -> DSW2 -> R1`
+- Routing redundancy is reduced. Loss of DSW2, the DSW1-DSW2 path, or the healthy R1-DSW2 adjacency would isolate routed services behind R1 from DSW1 and the access network.
+- Packets above the effective 1400-byte IP MTU cannot traverse the direct link without fragmentation. DF-marked packets larger than 1400 bytes fail.
+- Current user connectivity remains functional because the alternate OSPF path through DSW2 is healthy.
+
+Evidence of the detour:
+
+```text
+DSW1:
+O 172.16.100.1 [110/12] via 10.0.12.2, Vlan20
+```
+
+`CLIENT1` traceroute to R1's loopback:
+
+```text
+1  192.168.10.2
+2  10.0.12.2
+3  10.0.23.2
+```
+
+This shows traffic entering active HSRP gateway DSW1, crossing to DSW2, and reaching R1 through `10.0.23.2`.
+
+### Recommended correction
+
+Make the routed-link MTU identical on both ends.
+
+Preferred correction, assuming no external requirement for a reduced MTU:
+
+- Remove `ip mtu 1400` from `DSW1 Ethernet0/3`, restoring the default 1500-byte IP MTU.
+- Confirm `R1 Ethernet0/0` remains at 1500.
+
+If the 1400-byte MTU is intentional because of an underlying transport constraint:
+
+- Configure the same 1400-byte IP MTU on `R1 Ethernet0/0`.
+- Confirm that all applications and routing protocols on that path are designed for the reduced MTU.
+
+Using `ip ospf mtu-ignore` may make the adjacency form, but it does not repair the underlying data-plane MTU inconsistency and is therefore not the preferred correction.
+
+### Post-correction verification
+
+1. Confirm both endpoint MTUs are equal with `show interfaces Ethernet0/3` on DSW1 and `show interfaces Ethernet0/0` on R1.
+2. Verify OSPF reaches `FULL` on both devices:
+   - `show ip ospf neighbor`
+   - `show ip ospf neighbor detail`
+3. Verify DSW1 installs the direct preferred route to R1's loopback via `10.0.13.2`, rather than detouring through DSW2.
+4. Repeat DF-bit tests at the selected MTU:
+   - For MTU 1500, `ping 10.0.13.1 repeat 5 size 1500 df-bit`
+   - Test end-to-end traffic in both directions.
+5. Verify `CLIENT1` still reaches:
+   - `192.168.10.1`
+   - `192.168.10.2`
+   - `192.168.10.3`
+   - `172.16.100.1`
+6. Repeat traceroute from `CLIENT1` to `172.16.100.1`; when DSW1 is the active gateway, the expected preferred path should use DSW1's direct R1 uplink.
+7. Check OSPF logs and neighbor uptime to ensure the adjacency remains stable rather than repeatedly cycling through EXSTART.
+
+## Healthy Functions Validated
+
+The following were checked and showed no confirmed fault:
+
+- All seven CML links report `STARTED`.
+- Physical interfaces involved in the topology report up/connected.
+- `DSW1-DSW2` LACP port-channel is healthy on both ends:
+  - `Po1(SU)`
+  - `Ethernet0/1(P)`
+  - `Ethernet0/2(P)`
+- The port-channel trunks VLANs 10 and 20 consistently.
+- OSPF is `FULL`:
+  - Between DSW1 and DSW2 over VLAN20
+  - Between DSW2 and R1 over the `10.0.23.0/30` link
+- HSRP is operating consistently:
+  - DSW1 is active with priority 110.
+  - DSW2 is standby with priority 100.
+  - Virtual gateway is `192.168.10.1`.
+- CLIENT1 addressing is internally consistent:
+  - Address `192.168.10.10/24`
+  - Default gateway `192.168.10.1`
+- CLIENT1 had 0% packet loss to:
+  - HSRP VIP `192.168.10.1`
+  - DSW1 SVI `192.168.10.2`
+  - DSW2 SVI `192.168.10.3`
+  - R1 loopback `172.16.100.1`
+- R1 reached CLIENT1 with 100% success.
+- No CRC, frame, input, output, or collision errors were observed on the inspected R1 routed interfaces.
+
+## Unconfirmed Observation
+
+`CLIENT1` failed to ping `10.10.10.1`:
+
+```text
+4 packets transmitted, 0 packets received, 100% packet loss
+```
+
+This is **not classified as a fault** because:
+
+- `10.10.10.1` is not configured on any discovered lab node.
+- No route to a `10.10.10.0` network appears in the inspected routing tables.
+- The lab has no default route.
+- There is no topology evidence that this address is intended to be reachable.
+
+If `10.10.10.1` is an expected service, then a separate design/configuration issue exists: the destination network or route is absent. Required follow-up would be to identify the intended owner of that address, expected path, and routing advertisement before proposing a correction.
+
+## Remaining Hypotheses and Uncertainties
+
+- The intended MTU policy is unknown. Evidence proves that the endpoints are mismatched, but it does not establish whether 1500 or 1400 is the design target.
+- `ASW1 Ethernet0/0` and `Ethernet0/1` are access links in VLAN 10 rather than trunks. This is operationally valid for the observed single-VLAN access design and is not a confirmed fault.
+- `ASW1 Ethernet0/1` is correctly blocked by STP as the redundant VLAN 10 path. No switching loop or STP failure was found.
+- Some diagnostic requests were rejected by command policy. Those tool failures were not treated as network evidence.

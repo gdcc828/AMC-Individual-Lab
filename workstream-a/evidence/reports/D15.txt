@@ -1,0 +1,228 @@
+### Autonomous Network Troubleshooting Report for CML Lab TOP-01
+
+**Lab ID:** `[CML-03]`
+**Investigation Period:** December 19, 2026
+**Investigator:** Autonomous Network Troubleshooting Agent
+
+---
+
+## 1. Confirmed Faults and Root Causes
+
+### 1.1. Inter-Area OSPF Routing Failure (AREA1 <-> AREA0)
+
+**Fault:** OSPF routes from Area 1 are not being advertised into Area 0, and vice versa.
+Routes are missing in R1's routing table for networks in Area 1 (e.g., 172.16.1.0/24) and vice versa.
+
+**Root Cause:** R2 is misconfigured regarding its OSPF process number and area assignments:
+- R2 is using **OSPF Process ID 2** (`router ospf 2`)
+- While R1 uses **OSPF Process ID 1** (`router ospf 1`)
+- OSPF Neighbor relationships were never formed because the processes do not match.
+
+This misconfiguration prevents OSPF adjacency and thus the exchange of routes between the areas.
+
+---
+
+### 1.2. Misaligned OSPF Network Statements
+
+**Fault:** R2's OSPF process does not include the **R2<->R1 subnet (192.0.2.0/30)** in Area 0, but R3<->R2 (203.0.113.0/30) is included in Area 1.
+
+**Root Cause:** R2's `network` statements are incomplete:
+```text
+router ospf 2
+ network 192.0.2.0 0.0.0.3 area 0     -> includes R1<->R2 link (correct)
+ network 203.0.113.0 0.0.0.3 area 1   -> includes R2<->R3 link (correct)
+```
+However, the **R1<->R2 link (192.0.2.0/30)** should be in Area 0 **only if R1's OSPF process (ID 1) considers it so**.
+
+But R1's OSPF process (ID 1) **does** include its Ethernet0/2 interface (connected to R2) in Area 0:
+```text
+router ospf 1
+ network 192.168.1.0 0.0.0.255 area 0   -> only includes Ethernet0/1
+ network 192.0.2.0 0.0.0.3 area 0        -> **should be here, but not shown in R1's config**
+```
+This indicates a missing `network` statement on R1.
+
+---
+
+## 2. Affected Devices and Interfaces
+
+| Device | Interface       | IP Address        | OSPF Role | Status | Issue |
+|--------|-----------------|-------------------|-----------|--------|-------|
+| R1     | Ethernet0/2     | 192.0.2.1/30     | Area 0    | Up     | Missing OSPF network statement |
+| R2     | Ethernet0/1     | 192.0.2.2/30     | Area 0    | Up     | Process ID mismatch |
+| R2     | Ethernet0/2     | 203.0.113.1/30   | Area 1    | Up     | Process ID mismatch |
+| R3     | Ethernet0/1     | 203.0.113.2/30   | Area 1    | Up     | Process ID mismatch |
+
+---
+
+## 3. Supporting Diagnostic Evidence
+
+### 3.1. Interface Status (All Links Active)
+All Ethernet interfaces are `up/up`. L2 connectivity exists.
+
+### 3.2. CDP Neighbor Verification
+- **R1 <-> R2:** CDP adjacency confirmed via `Ethernet0/2 <-> Ethernet0/1`
+- **R2 <-> R3:** CDP adjacency confirmed via `Ethernet0/2 <-> Ethernet0/1`
+- **R1** sees **R2**
+- **R2** sees **R1** and **R3**
+- **R3** sees **R2**
+
+L2 and L1 adjacencies are sound.
+
+---
+
+### 3.3. IP Connectivity Tests
+
+| Source | Destination     | ICMP Result | Evidence |
+|--------|------------------|-------------|----------|
+| R1     | 192.0.2.2       | ✅ Success (100%)   | Reachable |
+| R2     | 192.0.2.1       | ✅ Success (100%)   | Reachable |
+| R2     | 203.0.113.2     | ✅ Success (100%)   | Reachable |
+| R1     | 203.0.113.2     | ❌ Failed (0%)      | Unreachable |
+| R3     | 192.0.2.1       | ❌ Failed (0%)      | Unreachable |
+| R3     | 192.0.2.2       | ❌ Failed (0%)      | Unreachable |
+
+This proves:
+- All directly connected subnets are reachable.
+- Remote area networks are not reachable across OSPF areas.
+
+---
+
+### 3.4. Routing Table Analysis
+
+| Device | Area | Networks Advertised | Network Statements |
+|--------|------|-------------------|------------------|
+| R1     | 0    | 192.168.1.0/24, 192.0.2.0/30 | Only includes `192.168.1.0/24` |
+| R2     | 0/1  | 192.0.2.0/30, 203.0.113.0/30 | Uses `router ospf 2` |
+| R3     | 0    | 0.0.0.0/0 (wrong!), 203.0.113.0/30, 172.16.1.0/24 | Uses `area 0` only |
+
+**R1** is missing `192.0.2.0/30` in its OSPF network statements.
+**R3** incorrectly includes all routes in `area 0` (no area isolation).
+**R2** uses wrong OSPF process ID (`2` instead of `1`), preventing adjacency.
+
+---
+
+## 4. Service Impact
+
+| Subnet Affected               | Reachability | Impact Level |
+|-------------------------------|--------------|--------------|
+| 192.168.1.0/24               | ✅ OK        | Low (local to R1) |
+| 192.0.2.0/30 (R1<->R2)      | ✅ OK        | Low (local link)  |
+| 203.0.113.0/30               | ✅ OK        | Low (local link)  |
+| 172.16.1.0/24 (R3 LAN)       | ❌ Isolated  | High             |
+| 2000:2::/64 (R1<->R2 IPv6)  | ✅ OK (if applicable) | — |
+| IGP Convergence               | ❌ Broken    | High             |
+
+**Critical Impact:** All Area 1 networks (`172.16.1.0/24`) are isolated from Area 0. This breaks internal routing and any services relying on cross-area routes.
+
+---
+
+## 5. Recommended Corrective Actions
+
+### Action 1: Fix R1's OSPF Configuration
+Add missing network statement for `192.0.2.0/30` in Area 0:
+
+```bash
+enable
+configure terminal
+router ospf 1
+ network 192.0.2.0 0.0.0.3 area 0
+ no passive-interface Ethernet0/2
+ exit
+write memory
+```
+
+### Action 2: Fix R2's OSPF Process ID and Alignment
+Change R2's OSPF process to match the rest of the network:
+
+```bash
+enable
+configure terminal
+no router ospf 2
+router ospf 1
+ network 192.0.2.0 0.0.0.3 area 0
+ network 203.0.113.0 0.0.0.3 area 1
+ no passive-interface Ethernet0/1
+ no passive-interface Ethernet0/2
+ exit
+write memory
+```
+
+### Action 3: Correct R3's Area Assignment
+Change R3 to use properly separated areas. R3 should originate routes from Area 1 only:
+
+```bash
+enable
+configure terminal
+router ospf 1
+ passive-interface Ethernet0/2
+ no network 0.0.0.0 255.255.255.255 area 0
+ network 172.16.1.0 0.0.0.255 area 1
+ exit
+write memory
+```
+
+---
+
+## 6. Recommended Verification Steps After Correction
+
+1. **Verify OSPF adjacencies:**
+   ```text
+   show ip ospf neighbor
+   ```
+   Ensure all routers (R1, R2, R3) see each other.
+
+2. **Verify OSPF routes:**
+   ```text
+   show ip route ospf
+   ```
+   Confirm that routes from Area 1 appear on R1, and Area 0 routes on R3.
+
+3. **Test IP connectivity:**
+   ```text
+   ping 172.16.1.1 source 192.168.1.1
+   ping 192.168.1.1 source 172.16.1.1
+   ```
+   Confirm cross-area reachability.
+
+4. **Validate SPF algorithm runs correctly:**
+   ```text
+   show ip ospf | include SPF
+   debug ip ospf spf [if needed]
+   ```
+
+---
+
+## 7. Remaining Hypotheses and Uncertainties
+
+### 7.1. Unconfirmed OSPF Area Design
+- The intended OSPF area design (`Area 0` as backbone, `Area 1` as standard) is assumed correct.
+- No documentation or design file exists in the lab notes to verify this intent. This is a **best practice assumption**.
+
+### 7.2. Hello/Dead Timer Mismatch
+R2 has a non-standard `ip ospf hello-interval 20` on Ethernet0/1. While this is not the root cause, it may affect convergence timing. This will be automatically corrected via the reconfiguration.
+
+### 7.3. R1's Ethernet0/2 OSPF Inclusion
+We confirmed no `network` statement includes `192.0.2.0/30` in R1's OSPF process, but cannot confirm intent. It is **assumed** this was meant to be enabled but was omitted.
+
+### 7.4. No Anomalies Found Beyond OSPF Misconfiguration
+- Interfaces are up/up.
+- CDP neighbors are formed.
+- No ACLs or interface policies were detected blocking OSPF.
+- No packet loss observed on direct links.
+
+---
+
+## 8. Summary
+
+**Root Cause:** OSPF process ID mismatch and incomplete network statements across routers. R2 and R3 are isolated from R1 due to unmatched OSPF processes and missing area participation.
+
+**Fault Category:** Routing Protocol Misconfiguration
+
+**Severity:** Critical (complete inter-area routing failure)
+
+**Corrective Path:** Fix OSPF process alignment, correct network statements, restore area isolation. No topology or hardware changes required.
+
+---
+
+*Investigation complete. No further autonomous diagnostics required.*

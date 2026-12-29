@@ -1,0 +1,175 @@
+# Final Diagnostic Report — Record K7D
+
+## Diagnostic conclusion
+
+**Assessment: no detectable multimedia service degradation.**
+
+The added forward UDP stream measurably increased WAN utilization, but the sampled forward VoIP stream maintained its expected packet rate, showed no packet loss, gaps, reordering, or interface discards, and retained low RTP jitter. One brief RTCP jitter report rose to **9.125 ms** near UDP onset, but it had no corresponding RTP loss or packet-rate disturbance and returned to **1 ms** while the UDP load continued. Thus, the record shows a transient receiver-reported variation, not sustained VoIP degradation.
+
+This conclusion applies only to the measured forward RTP leg and sampled statistics. It does not establish subjective audio quality, one-way delay, playout performance, or reverse-media quality.
+
+## Observations
+
+### Configuration and measurement basis
+
+- Path: **A/PBX → RA → conditioned WAN → RC → C**.
+- WAN capacity was configured and read back as **125 kbps** before and after the record. This is an operational setting, not a throughput measurement.
+- Voice used verified **PCMU/PT0 at 8 kHz**, with **20 ms packetization**. The expected media rate is therefore approximately **50 packets/s**.
+- WAN rates are interface-octet-counter rates over trailing **15-second windows**, evaluated every **3 seconds**. They include overhead and other traffic and cannot identify an individual queue.
+- RTP and RTCP statistics were sampled every **3 seconds**. RTCP values can be repeated because reports are held for up to 12 seconds.
+- UDP rates are application-payload calculations from bytes and native interval duration; they exclude network overhead.
+
+### Phase 1: before and during call establishment
+
+- Before answer, PBX active calls and channels were zero.
+- The call was answered at approximately **t=15.323 s** with **±0.321 s** event uncertainty.
+- At **t=16.469 s**, the PBX showed **1 active call and 2 up channels**.
+- The first RTP rate scrape was at **t=16.960 s**:
+  - RTP rate: **49.859 pps**
+  - RTP jitter: **1.565 ms**
+  - RTP gaps and reordered packets: **0**
+  - RTCP loss: **0%**, cumulative lost packets **0**
+- The WAN rate rose gradually because each value represented the trailing 15 seconds. By about **t=29.888–44.888 s**, the established-call traffic was stable near:
+  - RA outbound: approximately **85.7–86.6 kbps**
+  - RC inbound: approximately **85.6–86.6 kbps**
+  - Reverse direction: also approximately **85.5–87.0 kbps**
+- These interface rates are not pure codec payload rates; they include protocol/link overhead and any other interface traffic.
+
+### Phase 2: added UDP load
+
+The UDP test began at approximately:
+
+- TX start: **t=45.228 s ±0.552 s**
+- RX start: **t=45.769 s ±0.671 s**
+
+It continued for about 30 seconds:
+
+- TX data end: **t=75.231 s ±0.552 s**
+- RX data end: **t=75.777 s ±0.671 s**
+
+UDP application results were:
+
+- TX: **75,300 B**, **251 datagrams**, calculated payload rate **20.078 kbps**
+- RX: **75,300 B**, **251 datagrams**, calculated payload rate **20.075 kbps**
+- Reported UDP loss: **0 datagrams, 0%**
+- UDP jitter: **0.995 ms**
+
+The final RX interval contains only one **300 B** datagram over about **5.6 ms**, producing a calculated **430.339 kbps** partial-tail rate. This is a short-interval arithmetic artifact, not evidence that the stream sustained that rate or exceeded the link capacity.
+
+#### Network response to UDP
+
+The forward WAN rates increased in the expected direction:
+
+- Immediately before UDP, RA outbound and RC inbound were about **86.6 kbps**.
+- During UDP, RA outbound increased through:
+  - **93.792 kbps** at t=50.888 s
+  - **104.888 kbps** at t=56.888 s
+  - A maximum observed value of **109.341 kbps** at t=62.888 s
+- RC inbound similarly reached **109.451 kbps** at t=62.888 s.
+
+The increase of roughly **22–23 kbps** is consistent with the **20 kbps UDP payload** plus headers and link overhead. The highest observed trailing-window rate was about **15.5 kbps below** the configured 125 kbps setting, or approximately **88% of that setting**. This comparison does not prove instantaneous spare capacity because the WAN values are 15-second averages and 125 kbps is a configured value rather than measured achievable throughput.
+
+The reverse WAN direction remained near its prior level, generally around **86–87 kbps**, confirming that the principal traffic increase was forward.
+
+No interface discard counter increased: RA and RC inbound and outbound discard counters remained **0** throughout the record.
+
+#### Media response during UDP
+
+Forward RTP remained stable:
+
+- Packet rate stayed close to the expected **50 pps**, for example:
+  - **50.011 pps** at t=46.960 s
+  - **49.955 pps** at t=52.960 s
+  - **50.003 pps** at t=64.960 s
+  - **49.955 pps** at t=73.960 s
+- RTP jitter remained low, approximately **0.83–1.96 ms** during the load.
+- RTP gaps remained **0**.
+- Reordered packets remained **0**.
+- RTCP loss remained **0%**, with cumulative lost packets **0**.
+
+RTCP jitter briefly changed:
+
+- Before UDP, RTCP jitter was generally **0–1.875 ms**.
+- At **t=46.960 s**, it was **9.125 ms** and the same value appeared again at **t=49.960 s**.
+- It returned to **1 ms** by **t=52.960 s**, although the UDP load continued until about t=75.8 s.
+
+Because RTCP reports can be held and repeated, the two 9.125 ms samples may represent one receiver report rather than two independent events. The exact onset and duration cannot be resolved more finely from these samples.
+
+### Phase 3: after UDP ended
+
+The 15-second WAN measurement window caused the forward rate to remain elevated after application transmission stopped:
+
+- RA outbound declined from **108.359 kbps** at t=77.888 s to:
+  - **102.992 kbps** at t=80.888 s
+  - **97.260 kbps** at t=83.888 s
+  - **91.465 kbps** at t=86.888 s
+  - **86.131 kbps** at t=89.888 s
+- By approximately **t=89.9–92.9 s**, forward rates had returned to the pre-UDP level near **86 kbps**.
+
+This taper is consistent with the trailing 15-second calculation and does not imply that UDP continued after its logged end.
+
+VoIP remained stable through the rest of the call:
+
+- RTP rate continued near **50 pps**.
+- RTP jitter remained approximately **0.57–1.98 ms** over the record.
+- At the final media sample, **t=193.960 s**:
+  - RTP rate: **50.009 pps**
+  - RTP jitter: **1.325 ms**
+  - RTCP jitter: **1.25 ms**
+  - RTCP loss: **0%**
+  - Gaps and reordering: **0**
+- The call ended at approximately **t=195.093 s ±0.093 s**.
+
+Therefore, the transient RTCP jitter elevation resolved during the load, and the elevated WAN rate resolved after the UDP stream ended. Neither persisted to the end of observation.
+
+## Inferred causes and implications
+
+### Supported mechanism
+
+The added UDP stream increased forward WAN traffic by the expected amount without producing observed queue overflow or RTP impairment. The aggregate trailing-window rate stayed below the configured conditioned rate, and all measured discard and loss indicators remained zero. The available evidence therefore supports **adequate capacity for this specific call-plus-UDP workload**.
+
+For VoIP, this means no sampled packet loss, late-sequence gap, reordering, or sustained jitter disturbance was detected. A receiver jitter buffer would ordinarily be expected to tolerate jitter of the measured magnitude, but actual playout behavior was not observed and cannot be confirmed.
+
+### Transient RTCP jitter alternative explanations
+
+The brief **9.125 ms** RTCP report could reflect:
+
+- Short-lived queuing as UDP began;
+- A background-traffic fluctuation;
+- Receiver-report timing or report-interval aggregation;
+- A repeated held RTCP report rather than a persistent condition.
+
+A congestion diagnosis is not supported because RTP jitter did not rise comparably, RTP remained near 50 pps, loss and gaps stayed zero, interface discards stayed zero, and RTCP jitter normalized while traffic continued increasing.
+
+## Uncertainty and missing observations
+
+The following prevent a broader guarantee of multimedia quality:
+
+- No synchronized one-way delay or round-trip conversational-delay measurement;
+- No endpoint playout-buffer, late-drop, underrun, concealment, MOS, or audio observation;
+- Only forward RTP was sampled; reverse RTP quality was not measured;
+- No queue-specific or per-QoS-class counters;
+- Interface rates used 15-second windows and can hide short microbursts;
+- Interface counters include other traffic and cannot isolate the conditioned queue;
+- The 125 kbps value is a setting, not demonstrated achievable throughput;
+- UDP logs cannot independently distinguish duplicates, late arrivals, or wire-level disposition, although equal TX/RX totals and zero reported loss are favorable;
+- Event timing is limited by scrape cadence and clock uncertainty.
+
+## Recommendations
+
+### Immediate action
+
+**No QoS configuration change is warranted from this record alone.** The tested workload caused no detectable forward VoIP degradation, and changing scheduling, shaping, or policing without evidence of impairment could add delay or unnecessarily reduce bandwidth available to other traffic.
+
+### Monitoring and conditional protection
+
+- Retain monitoring of RTP/RTCP loss, jitter, packet rate, interface discards, and utilization.
+- If production traffic is expected to be substantially higher or burstier than this test, verify behavior near the actual service limit before changing policy.
+- For a future controlled test, add:
+  - Per-class queue depth, drop, and transmit counters at **RA’s outbound interface toward the conditioned WAN**;
+  - Synchronized one-way delay;
+  - Endpoint playout-buffer and late-loss statistics;
+  - Reverse RTP measurements;
+  - Higher-resolution packet capture around load onset.
+
+If future tests demonstrate contention-related voice loss or excessive delay, then a justified intervention would be to classify and prioritize RTP/RTCP in a low-latency queue at the WAN bottleneck, with parent shaping aligned to verified service capacity. The priority allocation must be bounded: too little can drop voice, while too much can starve data; shaping can also add queueing delay. Its effect should be verified by repeating the same load and confirming reduced voice-class queue delay or drops without unacceptable data starvation.

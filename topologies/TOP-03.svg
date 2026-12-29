@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="570" viewBox="0 0 1200 570" role="img" aria-labelledby="title description">
+<title id="title">TOP-03 · IPv6 dual-stack enterprise WAN</title><desc id="description">IPv4 service works. IPv6 routing takes the R3 path, but the branch egress filter still blocks HQ traffic.</desc>
+<g font-family="DejaVu Sans, sans-serif">
+<rect x="1" y="1" width="1198" height="568" rx="18" fill="#f4f8fc" stroke="#cfdeeb" stroke-width="2"/>
+<text x="38" y="49" fill="#132e48" text-anchor="start" font-size="28" font-weight="700">TOP-03   /   IPv6 dual-stack enterprise WAN</text>
+<text x="38" y="83" fill="#415b73" text-anchor="start" font-size="20" font-weight="400">IPv4 service works. IPv6 routing takes the R3 path, but the branch egress filter still blocks HQ traffic.</text>
+<g id="l0"><title>R1 Ethernet0/0 ↔ HOST-HQ eth0</title>
+<polyline points="410,202 132,202" fill="none" stroke="#225cac" stroke-width="4" stroke-linejoin="round"/>
+<text x="301" y="187" fill="#225cac" text-anchor="middle" font-size="18" font-weight="700">Et0/0</text>
+<text x="238" y="187" fill="#225cac" text-anchor="middle" font-size="18" font-weight="700">eth0</text>
+</g>
+<g id="l1"><title>R2 Ethernet0/0 ↔ HOST-BR eth0</title>
+<polyline points="790,202 1068,202" fill="none" stroke="#b23c21" stroke-width="4" stroke-linejoin="round"/>
+<text x="900" y="187" fill="#b23c21" text-anchor="middle" font-size="18" font-weight="700">Et0/0</text>
+<text x="964" y="187" fill="#b23c21" text-anchor="middle" font-size="18" font-weight="700">eth0</text>
+<rect x="896.0" y="121" width="48" height="32" rx="8" fill="#b23c21" stroke="none" stroke-width="2"/>
+<text x="920" y="143" fill="#ffffff" text-anchor="middle" font-size="18" font-weight="700">F2</text>
+</g>
+<g id="l2"><title>R1 Ethernet0/1 ↔ R2 Ethernet0/1</title>
+<polyline points="410,202 790,202" fill="none" stroke="#b23c21" stroke-width="4" stroke-linejoin="round"/>
+<text x="526" y="187" fill="#b23c21" text-anchor="middle" font-size="18" font-weight="700">Et0/1</text>
+<text x="674" y="187" fill="#b23c21" text-anchor="middle" font-size="18" font-weight="700">Et0/1</text>
+<rect x="576.0" y="186" width="48" height="32" rx="8" fill="#b23c21" stroke="none" stroke-width="2"/>
+<text x="600" y="208" fill="#ffffff" text-anchor="middle" font-size="18" font-weight="700">F1</text>
+</g>
+<g id="l3"><title>R1 Ethernet0/2 ↔ R3 Ethernet0/1</title>
+<polyline points="410,202 600,375" fill="none" stroke="#225cac" stroke-width="4" stroke-linejoin="round"/>
+<text x="419" y="270" fill="#225cac" text-anchor="middle" font-size="18" font-weight="700">Et0/2</text>
+<text x="481" y="330" fill="#225cac" text-anchor="middle" font-size="18" font-weight="700">Et0/1</text>
+</g>
+<g id="l4"><title>R2 Ethernet0/2 ↔ R3 Ethernet0/2</title>
+<polyline points="790,202 600,375" fill="none" stroke="#225cac" stroke-width="4" stroke-linejoin="round"/>
+<text x="781" y="270" fill="#225cac" text-anchor="middle" font-size="18" font-weight="700">Et0/2</text>
+<text x="719" y="330" fill="#225cac" text-anchor="middle" font-size="18" font-weight="700">Et0/2</text>
+</g>
+<rect x="57.0" y="166" width="150" height="72" rx="12" fill="#132e48" stroke="none" stroke-width="2"/>
+<text x="132" y="198" fill="#ffffff" text-anchor="middle" font-size="21" font-weight="700">HOST-HQ</text>
+<text x="132" y="223" fill="#d7eafe" text-anchor="middle" font-size="16" font-weight="400">HQ LAN</text>
+<rect x="338.0" y="166" width="144" height="72" rx="12" fill="#132e48" stroke="none" stroke-width="2"/>
+<text x="410" y="198" fill="#ffffff" text-anchor="middle" font-size="21" font-weight="700">R1</text>
+<text x="410" y="223" fill="#d7eafe" text-anchor="middle" font-size="16" font-weight="400">OSPFv2 + v3</text>
+<rect x="718.0" y="166" width="144" height="72" rx="12" fill="#132e48" stroke="none" stroke-width="2"/>
+<text x="790" y="198" fill="#ffffff" text-anchor="middle" font-size="21" font-weight="700">R2</text>
+<text x="790" y="223" fill="#d7eafe" text-anchor="middle" font-size="16" font-weight="400">OSPFv2 + v3</text>
+<rect x="993.0" y="166" width="150" height="72" rx="12" fill="#132e48" stroke="none" stroke-width="2"/>
+<text x="1068" y="198" fill="#ffffff" text-anchor="middle" font-size="21" font-weight="700">HOST-BR</text>
+<text x="1068" y="223" fill="#d7eafe" text-anchor="middle" font-size="16" font-weight="400">Branch LAN</text>
+<rect x="528.0" y="339" width="144" height="72" rx="12" fill="#132e48" stroke="none" stroke-width="2"/>
+<text x="600" y="371" fill="#ffffff" text-anchor="middle" font-size="21" font-weight="700">R3</text>
+<text x="600" y="396" fill="#d7eafe" text-anchor="middle" font-size="16" font-weight="400">IPv6 transit</text>
+<rect x="32" y="445" width="1136" height="46" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="55" y="475" fill="#b23c21" text-anchor="start" font-size="19" font-weight="700">F1</text>
+<text x="184" y="475" fill="#132e48" text-anchor="start" font-size="19" font-weight="400">OSPFv3 on Et0/1 uses area 0 at R1 and area 1 at R2. The direct IPv6 adjacency fails.</text>
+<rect x="32" y="497" width="1136" height="46" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="55" y="527" fill="#b23c21" text-anchor="start" font-size="19" font-weight="700">F2</text>
+<text x="184" y="527" fill="#132e48" text-anchor="start" font-size="19" font-weight="400">BRANCH-FILTER on R2 Et0/0 denies the HQ-to-branch IPv6 prefix pair in the outbound direction.</text>
+</g></svg>

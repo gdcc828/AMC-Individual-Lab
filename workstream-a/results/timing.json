@@ -1,0 +1,23 @@
+{
+  "started_utc": "2026-12-18T21:30:19.166868+00:00",
+  "closed_utc": "2026-12-20T17:26:40.346477+00:00",
+  "wall_seconds": 158181.18,
+  "service_seconds": 39674.029,
+  "service_invocations": 21,
+  "validation_stops": {
+    "TOP-02": 2,
+    "TOP-03": 4
+  },
+  "between_invocations_seconds": 118507.151,
+  "timed_dispatches": 75,
+  "accepted_diagnosis_seconds": 15904.369576,
+  "recorded_diagnosis_seconds": 20643.60729,
+  "recorded_nonaccepted_seconds": 4739.237714,
+  "service_without_recorded_diagnosis_seconds": 19030.42171,
+  "accepted_diagnosis_fraction_of_wall": 0.10054527078379362,
+  "recorded_fraction_of_wall": 0.13050608985215562,
+  "quota_window_seconds": 120305.446,
+  "unknown_duration_dispatches": [
+    40
+  ]
+}

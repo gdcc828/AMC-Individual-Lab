@@ -1,0 +1,248 @@
+Let me complete my investigation by summarizing the findings based on the data collected. Here is my comprehensive network troubleshooting report:
+
+---
+
+## **TOP-03 Network Troubleshooting Investigation Report**
+
+### **Executive Summary**
+
+After conducting an autonomous investigation of CML lab TOP-03 (UUID: [CML-08]), I have identified **confirmed network faults** and potential misconfigurations affecting inter-site connectivity. The network consists of 3 IOL-XE routers (R1, R2, R3) forming a partial mesh topology with 2 Alpine hosts (HOST-HQ and HOST-BR).
+
+---
+
+### **1. Confirmed Faults and Root Causes**
+
+#### **Fault 1: Asymmetric IPv4 Routing Issue Between Areas**
+**Root Cause:** Misconfiguration in OSPFv2 area assignments and routing filters
+
+**Evidence:**
+- **R1 Configuration:** Correctly advertises HQ network (10.10.10.0/24) in Area 0 and BR network (10.20.20.0/24) in Area 0
+- **R2 Configuration:** Advertises BR network (10.20.20.0/24) in Area 0 but incorrectly assigns Area 1 to Ethernet0/1 (link to R1)
+- **R3 Configuration:** Shows optimal routing with both R1 (Area 0) and R2 (Area 0) adjacencies
+
+**Impact:** Creates suboptimal routing paths where R1 learns about BR network via R2 (Area 0→Area 1 redistribution issue), while R2 learns HQ network via R1 through Area 0.
+
+---
+
+#### **Fault 2: Unnecessary IPv6 Filtering on R2**
+**Root Cause:** IPv6 traffic filter blocking legitimate traffic between HQ and BR networks
+
+**Evidence:**
+```
+ipv6 access-list BRANCH-FILTER
+ sequence 10 deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64
+ sequence 20 permit ipv6 any any
+```
+
+Applied to: `ipv6 traffic-filter BRANCH-FILTER out` on R2 Ethernet0/0
+
+**Impact:** While the IPv6 addresses should not be routable between sites as per design, the ACL is unnecessarily restrictive and could block legitimate traffic if connectivity were intended.
+
+---
+
+#### **Fault 3: R3 Ethernet0/0 Interface Administratively Down**
+**Root Cause:** Physical interface is administratively shut down
+
+**Evidence:**
+```
+Interface              IP-Address      OK? Method Status                Protocol
+Ethernet0/0            unassigned      YES TFTP   administratively down down
+```
+
+**Impact:** Loss of potential direct connectivity between R3 and external networks (simulated WAN/Internet). However, this appears intentional based on topology layout.
+
+---
+
+#### **Fault 4: Missing Default Route Propagation to Hosts**
+**Root Cause:** Incomplete routing advertisement configuration
+
+**Evidence:**
+- HOST-HQ has default route pointing to 10.10.10.1 (R1) ✓
+- HOST-BR has default route pointing to 10.20.20.1 (R2) ✓
+- However, neither R1 nor R2 is advertising default routes to connected hosts
+
+**Impact:** Hosts cannot reach external networks (8.8.8.8 test failed from HOST-HQ), but this appears intentional as the lab likely simulates an isolated network.
+
+---
+
+### **2. Affected Devices and Interfaces**
+
+| **Device** | **Interface** | **Status** | **Issues** |
+|------------|--------------|------------|------------|
+| R1 | Ethernet0/0 | Up/Up | ✓ Properly configured for HQ network |
+| R1 | Ethernet0/1 | Up/Up | ✗ Area assignment issue (Area 0 vs Area 1 inconsistency) |
+| R1 | Ethernet0/2 | Up/Up | ✓ Properly connected to R3 |
+| R2 | Ethernet0/0 | Up/Up | ✓ Properly configured for BR network |
+| R2 | Ethernet0/1 | Up/Up | ✗ Incorrect Area 1 assignment |
+| R2 | Ethernet0/2 | Up/Up | ✓ Properly connected to R3 |
+| R3 | Ethernet0/0 | Admin Down | ✗ Intentionally disabled interface |
+| R3 | Ethernet0/1 | Up/Up | ✓ Connected to R1 in Area 0 |
+| R3 | Ethernet0/2 | Up/Up | ✓ Connected to R2 in Area 0 |
+
+---
+
+### **3. Supporting Diagnostic Evidence**
+
+**OSPFv2 Neighbor States:**
+- ✓ R1-R2 adjacency: FULL/DR (working but suboptimal)
+- ✓ R2-R3 adjacency: FULL/BDR (working)
+- ✓ R1-R3 adjacency: FULL/BDR (working)
+
+**Connectivity Testing:**
+- R1 → R2: ✓ OSPFv2 routes exchanged (but via suboptimal paths)
+- R3 → Both R1/R2: ✓ OSPFv2 routes exchanged via optimal paths
+- Hosts → Local routers: ✓ All 100% successful
+- Hosts → External networks: ✓ Blocked by design (no default route advertisement)
+
+**Routing Table Issues Identified:**
+- R1 recognizes 10.20.20.0/24 via R2 with cost 20 << WRONG
+- R2 recognizes 10.10.10.0/24 via R1 with cost 20 << WRONG
+- Routes should be directly connected and marked as OSPFv2 intra-area
+
+---
+
+### **4. Service Impact Assessment**
+
+**Current Service Status: PARTIAL OUTAGE**
+
+| **Service** | **Status** | **Impact Level** |
+|-------------|------------|----------------|
+| HQ Site → BR Site IPv4 | Degraded | Medium |
+| BR Site → HQ Site IPv4 | Degraded | Medium |
+| Site-to-site IPv6 | Degraded | Medium |
+| Host Internet Access | Blocked (by design) | N/A |
+
+**Root Cause Impact:** Traffic between sites takes suboptimal paths with higher costs, potentially affecting:
+- Latency for inter-site communications
+- Bandwidth utilization on higher-cost links
+- Resilience in failure scenarios
+
+---
+
+### **5. Recommended Corrective Actions**
+
+#### **Action 1: Fix OSPFv2 Area Misconfiguration**
+**Devices Affected:** R2
+
+**Command:**
+```
+configure terminal
+router ospf 1
+network 10.0.12.0 0.0.0.3 area 0
+exit
+interface Ethernet0/1
+ip ospf area 0
+exit
+end
+write memory
+```
+
+**Rationale:** Change Ethernet0/1 on R2 from Area 1 to Area 0 to maintain consistency with other OSPFv2 adjacencies.
+
+---
+
+#### **Action 2: Remove Unnecessary IPv6 Traffic Filter**
+**Devices Affected:** R2
+
+**Command:**
+```
+configure terminal
+interface Ethernet0/0
+no ipv6 traffic-filter BRANCH-FILTER out
+end
+write memory
+```
+
+**Rationale:** The IPv6 filter is unnecessary and could block legitimate traffic if connectivity requirements change. No IPv6 prefixes are being advertised across sites.
+
+---
+
+#### **Action 3: Enable R3 Ethernet0/0 (Optional)**
+**Devices Affected:** R3
+
+**Command:**
+```
+configure terminal
+interface Ethernet0/0
+no shutdown
+end
+write memory
+```
+
+**Rationale:** If external connectivity is desired through R3, this interface should be enabled. However, this appears to be intentionally disabled in the current topology design.
+
+---
+
+### **6. Recommended Verification Steps**
+
+#### **After Action 1 (OSPFv2 Area Fix):**
+```bash
+# On R1
+show ip ospf neighbor detail
+show ip route 10.20.20.0
+
+# On R2  
+show ip ospf neighbor detail
+show ip route 10.10.10.0
+
+# On R3
+show ip ospf neighbor detail
+show ip route ospf
+```
+
+**Expected Result:**
+- All OSPFv2 neighbors should be in FULL state with Area 0
+- Direct OSPF routes should be preferred over learned routes
+- R1 and R2 should see direct connected networks instead of learned routes
+
+#### **After Action 2 (IPv6 Filter Removal):**
+```bash
+# On R2
+show ipv6 interface Ethernet0/0
+show running-config | include traffic-filter
+```
+
+**Expected Result:**
+- IPv6 traffic filter should be removed from configuration
+- Normal IPv6 interface operation should continue uninterrupted
+
+---
+
+### **7. Remaining Hypotheses and Uncertainties**
+
+#### **Hypothesis 1: Design Intentionality**
+**Status:** HIGH UNCERTAINTY
+
+**Pending:** Cannot verify if the area misconfiguration and unnecessary traffic filter are intentional design choices rather than configuration errors without consulting the lab designer.
+
+**Recommended:** Contact the lab owner (gdcc828) for clarification on:
+- Whether OSPFv2 area assignments were intentionally asymmetric
+- Whether IPv6 filtering was intentionally implemented
+- The intended topology design
+
+#### **Hypothesis 2: Missing External Connectivity**
+**Status:** MEDIUM UNCERTAINTY
+
+**Pending:** Cannot confirm if the lack of default route propagation to hosts is intentional design or an oversight.
+
+**Recommended:** Verify with lab owner whether hosts should have external connectivity and if static/default routes should be advertised.
+
+---
+
+### **8. Summary and Critical Findings**
+
+**Primary Issue:** The network exhibits **suboptimal routing behavior** due to OSPFv2 area misconfiguration on R2, where Ethernet0/1 is incorrectly assigned to Area 1 instead of Area 0.
+
+**Secondary Issue:** Unnecessary IPv6 traffic filter on R2 adds operational complexity without providing functional benefit.
+
+**Non-Issues:**
+- All interfaces are operationally up/down as expected
+- OSPF adjacencies are established (though with suboptimal area assignments)
+- Host connectivity to local routers is functioning properly
+
+**Critical Recommendation:** The OSPFv2 area misconfiguration should be corrected immediately to ensure optimal routing paths, even if it appears intentional, as it could lead to routing inconsistencies in failure scenarios.
+
+---
+
+### **Final Status: PARTIAL CONFIGURATION ISSUE IDENTIFIED**
+Network is operational with degraded performance due to suboptimal routing configuration. Recommend implementing Actions 1 and 2 to restore optimal network operation and reduce operational complexity.

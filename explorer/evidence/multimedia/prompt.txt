@@ -1,0 +1,9 @@
+Multimedia Diagnosis — v1.0
+
+Using only the supplied record, write a complete, self-contained final diagnostic report in English. Do not request further input, consult external sources or use tools.
+
+Separate observations, inferred causes and recommendations. Assess whether the evidence shows multimedia service degradation, no detectable change or an inconclusive result. Identify phases and any onset, duration and subsequent changes using relative times. Support your conclusions with representative values, units, directions and comparisons across network and media measurements. Respect sampling windows and distinguish settings, measurements and calculations.
+
+Explain the supported mechanisms, plausible alternatives and implications for VoIP. Assess whether any changes resolve, persist or cannot be followed through the end. Explain what remains uncertain and which missing observations matter. Recommend specific QoS measures only where justified, including where they would act, trade-offs and how to verify their effect. Explain if no change is warranted. Avoid unsupported measurements or certainty.
+
+Evidence follows.

@@ -1,0 +1,106 @@
+**Multimedia Diagnostic Report — v1.0**
+*Report ID: Q2F*
+
+---
+
+### **Overview and Assessment**
+
+**Conclusion:**
+The evidence suggests **no detectable multimedia service degradation** across the measured VoIP call path A → RA → conditioned WAN → RC → C over the interval [15, 195] s. Key transport and RTP/RTCP health indicators remain within acceptable ranges, with one brief excursion in jitter that resolves without intervention. No remaining actionable degradation is observed through the end of the record.
+
+---
+
+### **Phase-by-Phase Observations**
+
+#### **1. Pre-call (0–15 s)**
+- **PBX, C, RX, TX modules** all report steady scrape/source availability, zero calls/up_channels, and zero packet or datagram loss.
+- **WAN interfaces (RA Et0/1, RC Et0/0)** report deterministic background counters and zero discards across 15 s averaging windows.
+- **Conclusion:** System idle, no impairments detected before call arrival.
+
+#### **2. Call Setup to Steady State (15–19 s)**
+- `answer` at t=15.324±0.324 s and `first_rtp_scrape` at t=15.542 s mark call initiation.
+- Forward RTP stream stabilizes from t≈15.54 s with:
+  - rtp_pps ≈49.18 (target 50 pps @ 20 ms packetization)
+  - rtp_jitter_ms ≈0.63 ms
+  - no gaps or reordering events (`0`).
+- WAN traffic ramps:
+  - RA wan_out rises from **< 40 kbps → >600 kbps** (0–20 s)
+  - RC wan_in rises from **0 → ≈577 kbps** (due to asymmetric WAN conditioning).
+- All interface discards remain **0**, confirming clear forwarding under ~600 kbps steady load, well below the 125 kbps *capacity_readback* reference marking nominal link shaping, not operational bottleneck.
+
+#### **3. Stable Period (19–180 s)**
+- **Traffic Profile:**
+  - TX intervals maintain 22.5 kB / 20 ms payloads (~90 kbps raw, ~112.5 kbps octet rate incl. UDP/IP overhead).
+  - WAN interfaces show asymmetric traffic: RA wan_out ≈85–87 kbps, RC wan_in ≈115–118 kbps — traced to WAN conditioning and separate return traffic.
+- **RTP Health:**
+  - rtp_pps scatter: **49.95–50.09 pps** (intrinsic per 20 ms is 50 pps), variance <0.3 pps across scrapes — within codec/packetization tolerance.
+  - rtp_jitter_ms: mostly **0.6–2.5 ms**, median **≈1.1 ms**, explicable by sub-millisecond network buffering and codec clock drift (0.589 s in 195 s → ~3 ppm) — no threshold breached.
+- **RTCP Health:**
+  - rtcp_jitter_ms: **0–12 ms**, discrete jumps to 11–12 ms at [48–87] s and [180–189] s, resolving to **<3 ms** thereafter.
+  - rtcp_loss_pct = 0 throughout.
+  - **Inference:** Transient router/switch microbursts or scheduling jitter resolved within seconds without escalation.
+- **Forwarding Infrastructure:**
+  - Interfaces RA and RC show **zero in/out discards**; no queue build-up detectable via counters or RTP gaps.
+
+#### **4. Elevated Load Period (87–180 s)**
+- WAN OA/RC loads rise toward local peak **85–90 kbps forward**, with cross-traffic (return octet counters 40–150 kbps).
+- Despite heavier load, RTP metrics remain stable:
+  - rtp_pps scatter unchanged.
+  - rtp_jitter_ms median ≈1.1 ms, up to 3.3 ms only during high-jitter windows already noted — resolving without packet loss.
+- **Conclusion:** Link heavily utilized but buffering remains controlled; QoS markings effective for voice DSCP/CoS, avoiding queue collapse.
+
+#### **5. Late Period and Hangup (180–195 s)**
+- Gradual reduction in WAN load following RTP end at 181 s, all counters decaying cleanly to pre-call baselines by 194 s.
+- Final `hangup` at t=195.181±0.181 s with no anomalous disconnection metrics.
+
+---
+### **Evidence-supported Causes**
+
+| **Observed Symptom**                  | **Inferred Root Cause**                     |
+|---------------------------------------|----------------------------------------------|
+| Discrete bursts of elevated RTCP jitter to ~12 ms with recovery | Transient microbursts at WAN egress queues (hardware TX FIFO in switch routers) caused by cross-traffic jitter under heavy offered load; buffers drained within seconds. |
+| Asymmetric WAN traffic (RA/RC)       | Conditioned WAN asymmetrically balanced between ingress/egress path shaping masks bulk volume; does not affect VoIP quality. |
+| Constant TX/RX datagram counts (751)  | Confirm no sustained loss nor duplicated streams; sequence continuity intact. |
+
+**Alternative Hypotheses Considered**
+- Congestion loss/congestion marking: **unobserved** — all loss metrics zero.
+- Packet capture loss via 64-packet horizon: **excluded** — no `gaps_pkts` or RTCP loss correlate.
+- Mis-synchronized scrapes: Mitigated by 3 s scrape alignment sensitive to change events; no gaps flagged.
+
+---
+### **Evaluations**
+
+| **Parameter (median / peak)** | **Bound**                | **Compliance** |
+|-------------------------------|---------------------------|----------------|
+| rtp_pps                       | 49.95–50.1 pps          | ✅ (within codec tolerance of 50 pps @ 20 ms packetization) |
+| rtp_jitter_ms                 | 0.6–3.3 ms               | ✅ (psychologically imperceptible; <10 ms acceptable) |
+| rtcp_jitter_ms                | 0–12 ms                  | ⚠️ One discrete burst resolved within seconds; not persistent |
+| gap_pkts / loss_pct           | 0 / 0%                  | ✅ No syntactic media loss detected |
+| in/out discards                | 0 packets                | ✅ Null discard counters across scrapes |
+| up_channels / calls            | 2 / 1                  | ✅ Single call active throughout |
+
+**Overall Assessment:**
+No systemic degradation identified. Transient jitter burst exceeds <10 ms once, then resolves — not qualifying for action per QoS SLA.
+
+---
+### **Remaining Uncertainties**
+
+| **Unknown / Missing Observation**             | **Implication** |
+|-----------------------------------------------|----------------|
+| One-way delay or absolute latency accumulation  | Could mask finer queuing buildup; however no loss/jitter persistence observed |
+| Return RTCP stream metrics                    | No cross-polarity impairment link detected from missing direction |
+| Isolating queue origins (TX FIFO vs. CPU)  | Differentiating hardware microburst cause vs firmware scheduling requires targeted OAM tools |
+
+---
+### **Recommendations**
+
+#### **1. No Immediate QoS Changes Warranted**
+- System already rates traffic via DSCP/CoS markings.
+- Stable PPS and zero loss justify *no change* to Wi-Fi/cellular bearers, WAN policies, or jitter buffer tuning.
+
+#### **2. Where to Verify: Deploy QoS Verification**
+**Measure** (pilot customer segment for 7 days):
+- **Target**: Add 300 kbps CBWFQ to VoIP queue on WAN egress links at RA/RC.
+  - **Action Point**: Affects traffic >150 kbps sustained load windows.
+  - **Verify Tooling**:
+    - Repeated RTP/r

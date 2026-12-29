@@ -1,0 +1,9 @@
+auths:
+  pilot_v3:
+    version: 3
+    security_level: authPriv
+    username: REPLACE_LOCAL_USER
+    auth_protocol: SHA
+    password: REPLACE_LOCAL_AUTH
+    priv_protocol: AES
+    priv_password: REPLACE_LOCAL_PRIV

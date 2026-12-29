@@ -1,0 +1,50 @@
+{
+  "campaign_id": "unified-v2-january-2027-iol-final3",
+  "platform": "IOL",
+  "seed": 20270113,
+  "algorithm": "Sort aliases by the SHA-256 digest of UTF-8 seed:topology:block:alias, with block numbered from 1",
+  "models": {
+    "M": "Mistral",
+    "S": "Sol",
+    "L": "Luna"
+  },
+  "topology_order": [
+    "TOP-01",
+    "TOP-02",
+    "TOP-03"
+  ],
+  "faults_per_run": {
+    "TOP-01": 3,
+    "TOP-02": 1,
+    "TOP-03": 2
+  },
+  "blocks": {
+    "TOP-01": [
+      "LSM",
+      "LMS",
+      "SML",
+      "LSM",
+      "SML",
+      "MSL",
+      "SML"
+    ],
+    "TOP-02": [
+      "LSM",
+      "LMS",
+      "MSL",
+      "MLS",
+      "SLM",
+      "LSM",
+      "SLM"
+    ],
+    "TOP-03": [
+      "SML",
+      "SML",
+      "SLM",
+      "LMS",
+      "SLM",
+      "SML",
+      "LSM"
+    ]
+  }
+}

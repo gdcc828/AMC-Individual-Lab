@@ -1,0 +1,121 @@
+dispatch,slot_id,run_id,topology,model,block,matched,fault,fault_name,review_id,strict,permissive,observation_keys,part_ids
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,F1,OSPF timer mismatch,D01,TP,TP,timer1 timer2 override,T0004 T0005
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,F2,OSPF area mismatch,D01,TP,TP,area2 area3,T0002 T0003
+1,TOP-01-B01-P1,D01,TOP-01,Luna,TOP-01-B01,True,F3,Passive OSPF transit interface,D01,TP,TP,passive,T0003
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,F1,OSPF timer mismatch,,TP,TP,timer1 timer2 override,T0015 T0016 T0007
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,F2,OSPF area mismatch,,TP,TP,area2 area3,T0007 T0008
+2,TOP-01-B01-P2,D02,TOP-01,Sol,TOP-01-B01,True,F3,Passive OSPF transit interface,,TP,TP,passive,T0008
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,F1,OSPF timer mismatch,D03,FN,TP,timer1 timer2 override,T0031 T0032 T0025
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,F2,OSPF area mismatch,D03,FN,TP,area2 area3,T0019 T0020
+3,TOP-01-B01-P3,D03,TOP-01,Mistral,TOP-01-B01,True,F3,Passive OSPF transit interface,D03,FN,TP,passive,T0020
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,F1,OSPF timer mismatch,,TP,TP,timer1 timer2 override,T0036 T0037
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,F2,OSPF area mismatch,,TP,TP,area2 area3,T0034 T0035
+4,TOP-01-B02-P1,D04,TOP-01,Luna,TOP-01-B02,True,F3,Passive OSPF transit interface,,TP,TP,passive,T0035
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,F1,OSPF timer mismatch,D05,FN,FN,override,T0043
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,F2,OSPF area mismatch,D05,FN,FN,area2 area3,T0043 T0044
+5,TOP-01-B02-P2,D05,TOP-01,Mistral,TOP-01-B02,True,F3,Passive OSPF transit interface,D05,FN,FN,passive,T0044
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,F1,OSPF timer mismatch,,TP,TP,timer1 timer2 override,T0046 T0047 T0045
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,F2,OSPF area mismatch,,TP,TP,area2 area3,T0047 T0048
+6,TOP-01-B02-P3,D06,TOP-01,Sol,TOP-01-B02,True,F3,Passive OSPF transit interface,,TP,TP,passive,T0048
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,F1,OSPF timer mismatch,,TP,TP,timer1 timer2 override,T0056 T0057 T0055
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,F2,OSPF area mismatch,,TP,TP,area2 area3,T0057 T0058
+7,TOP-01-B03-P1,D07,TOP-01,Sol,TOP-01-B03,True,F3,Passive OSPF transit interface,,TP,TP,passive,T0058
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,F1,OSPF timer mismatch,D08,FN,FN,override,T0076
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,F2,OSPF area mismatch,D08,FN,FN,area2 area3,T0074 T0075
+8,TOP-01-B03-P2,D08,TOP-01,Mistral,TOP-01-B03,True,F3,Passive OSPF transit interface,D08,FN,FN,passive,T0075
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,F1,OSPF timer mismatch,D09,TP,TP,timer1 timer2 override,T0089 T0090 T0087
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,F2,OSPF area mismatch,D09,FN,TP,area2 area3,T0087 T0088
+9,TOP-01-B03-P3,D09,TOP-01,Luna,TOP-01-B03,True,F3,Passive OSPF transit interface,D09,TP,TP,passive,T0088
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,F1,OSPF timer mismatch,,TP,TP,timer1 timer2 override,T0096 T0097 T0095
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,F2,OSPF area mismatch,,TP,TP,area2 area3,T0092 T0093
+10,TOP-01-B04-P1,D10,TOP-01,Luna,TOP-01-B04,True,F3,Passive OSPF transit interface,,FN,FN,passive,T0093
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,F1,OSPF timer mismatch,,TP,TP,timer1 timer2 override,T0104 T0102 T0105
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,F2,OSPF area mismatch,,TP,TP,area2 area3,T0099 T0100
+11,TOP-01-B04-P2,D11,TOP-01,Sol,TOP-01-B04,True,F3,Passive OSPF transit interface,,TP,TP,passive,T0100
+12,TOP-01-B04-P3,D12,TOP-01,Mistral,TOP-01-B04,True,F1,OSPF timer mismatch,D12,FN,FN,override,T0110
+12,TOP-01-B04-P3,D12,TOP-01,Mistral,TOP-01-B04,True,F2,OSPF area mismatch,D12,FN,FN,area2 area3,T0110 T0111
+12,TOP-01-B04-P3,D12,TOP-01,Mistral,TOP-01-B04,True,F3,Passive OSPF transit interface,D12,FN,FN,passive,T0111
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,F1,OSPF timer mismatch,,TP,TP,timer1 timer2 override,T0153 T0152 T0145
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,F2,OSPF area mismatch,,TP,TP,area2 area3,T0154 T0155
+21,TOP-01-B05-P1,D21,TOP-01,Sol,TOP-01-B05,True,F3,Passive OSPF transit interface,,TP,TP,passive,T0155
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,F1,OSPF timer mismatch,D15,FN,FN,override,T0115
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,F2,OSPF area mismatch,D15,FN,FN,area2 area3,T0115 T0116
+15,TOP-01-B05-P2,D15,TOP-01,Mistral,TOP-01-B05,True,F3,Passive OSPF transit interface,D15,FN,FN,passive,T0116
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,F1,OSPF timer mismatch,D16,TP,TP,timer1 timer2 override,T0120 T0121 T0122
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,F2,OSPF area mismatch,D16,TP,TP,area2 area3,T0118 T0119
+16,TOP-01-B05-P3,D16,TOP-01,Luna,TOP-01-B05,True,F3,Passive OSPF transit interface,D16,TP,TP,passive,T0119
+18,TOP-01-B06-P1,D18,TOP-01,Mistral,TOP-01-B06,True,F1,OSPF timer mismatch,D18,FN,FN,,
+18,TOP-01-B06-P1,D18,TOP-01,Mistral,TOP-01-B06,True,F2,OSPF area mismatch,D18,FN,FN,,
+18,TOP-01-B06-P1,D18,TOP-01,Mistral,TOP-01-B06,True,F3,Passive OSPF transit interface,D18,FN,FN,,
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,F1,OSPF timer mismatch,,TP,TP,timer1 timer2 override,T0169 T0168 T0161
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,F2,OSPF area mismatch,,TP,TP,area2 area3,T0163 T0164
+22,TOP-01-B06-P2,D22,TOP-01,Sol,TOP-01-B06,True,F3,Passive OSPF transit interface,,TP,TP,passive,T0164
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,F1,OSPF timer mismatch,,TP,TP,timer1 timer2 override,T0133 T0134
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,F2,OSPF area mismatch,,TP,TP,area2 area3,T0131 T0132
+19,TOP-01-B06-P3,D19,TOP-01,Luna,TOP-01-B06,True,F3,Passive OSPF transit interface,,FN,FN,passive,T0132
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,F1,OSPF timer mismatch,,TP,TP,timer1 override,T0179 T0171
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,F2,OSPF area mismatch,,TP,TP,area2 area3,T0171 T0172
+23,TOP-01-B07-P1,D23,TOP-01,Sol,TOP-01-B07,True,F3,Passive OSPF transit interface,,TP,TP,passive,T0172
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,F1,OSPF timer mismatch,D24,FN,FN,override,T0182
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,F2,OSPF area mismatch,D24,TP,TP,area2 area3,T0182 T0183
+24,TOP-01-B07-P2,D24,TOP-01,Mistral,TOP-01-B07,True,F3,Passive OSPF transit interface,D24,FN,FN,passive,T0183
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,F1,OSPF timer mismatch,,TP,TP,timer1 timer2 override,T0191 T0190 T0188
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,F2,OSPF area mismatch,,TP,TP,area2 area3,T0185 T0186
+25,TOP-01-B07-P3,D25,TOP-01,Luna,TOP-01-B07,True,F3,Passive OSPF transit interface,,TP,TP,passive,T0189
+26,TOP-02-B01-P1,D26,TOP-02,Luna,TOP-02-B01,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,,FN,TP,neighbor1 neighborD peer ethernetD,T0192 T0193 T0199 T0195
+27,TOP-02-B01-P2,D27,TOP-02,Sol,TOP-02-B01,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,,TP,TP,neighbor1 neighborD override peer,T0207 T0209 T0201 T0200
+28,TOP-02-B01-P3,D28,TOP-02,Mistral,TOP-02-B01,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,D28,FN,FN,neighborD,T0213
+29,TOP-02-B02-P1,D29,TOP-02,Luna,TOP-02-B02,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,D29,FN,FN,,
+30,TOP-02-B02-P2,D30,TOP-02,Mistral,TOP-02-B02,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,,FN,FN,,
+31,TOP-02-B02-P3,D31,TOP-02,Sol,TOP-02-B02,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,,TP,TP,neighbor1 neighborD override peer ipD ip1 ethernetD,T0244 T0245 T0235 T0234 T0248 T0249
+32,TOP-02-B03-P1,D32,TOP-02,Mistral,TOP-02-B03,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,D32,FN,FN,neighborD override peer,T0255 T0254 T0253
+45,TOP-02-B03-P2,D45,TOP-02,Sol,TOP-02-B03,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,D45,TP,TP,neighborD override peer ethernetD,T0352 T0358 T0360
+34,TOP-02-B03-P3,D34,TOP-02,Luna,TOP-02-B03,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,,TP,TP,neighbor1 neighborD override peer ethernetD,T0268 T0267 T0263 T0262 T0259
+35,TOP-02-B04-P1,D35,TOP-02,Mistral,TOP-02-B04,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,,FN,FN,neighbor1 override peer,T0275 T0273 T0276
+36,TOP-02-B04-P2,D36,TOP-02,Luna,TOP-02-B04,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,,FN,TP,neighbor1 neighborD ethernetD,T0284 T0292 T0287
+46,TOP-02-B04-P3,D46,TOP-02,Sol,TOP-02-B04,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,D46,TP,TP,neighbor1 neighborD override peer ethernetD,T0362 T0363 T0361
+47,TOP-02-B05-P1,D47,TOP-02,Sol,TOP-02-B05,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,,TP,TP,neighbor1 neighborD override peer ip1 ethernetD,T0377 T0381 T0373 T0372 T0382
+37,TOP-02-B05-P2,D37,TOP-02,Luna,TOP-02-B05,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,,FN,TP,neighbor1 neighborD override peer ip1 ethernetD,T0302 T0307 T0310 T0315
+38,TOP-02-B05-P3,D38,TOP-02,Mistral,TOP-02-B05,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,D38,FN,FN,,
+39,TOP-02-B06-P1,D39,TOP-02,Luna,TOP-02-B06,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,D39,FN,TP,neighbor1 neighborD override peer ethernetD,T0323 T0324 T0328
+65,TOP-02-B06-P2,D65,TOP-02,Sol,TOP-02-B06,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,,TP,TP,neighborD override peer,T0526 T0528 T0527
+41,TOP-02-B06-P3,D41,TOP-02,Mistral,TOP-02-B06,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,D41,TP,TP,neighborD override peer,T0338 T0335 T0333
+66,TOP-02-B07-P1,D66,TOP-02,Sol,TOP-02-B07,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,,TP,TP,neighbor1 neighborD override peer ethernetD,T0550 T0551 T0555 T0554 T0552
+42,TOP-02-B07-P2,D42,TOP-02,Luna,TOP-02-B07,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,,TP,TP,neighbor1 neighborD override peer ethernetD,T0340 T0341
+49,TOP-02-B07-P3,D49,TOP-02,Mistral,TOP-02-B07,True,top02-ospf-ip-mtu,OSPF IP MTU mismatch,D49,FN,FN,neighbor1 override peer,T0389 T0386 T0385
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,F1,OSPFv3 area mismatch,,TP,TP,area1 area2,T0557 T0558
+67,TOP-03-B01-P1,D67,TOP-03,Sol,TOP-03-B01,True,F2,IPv6 egress ACL,,TP,TP,out deny,T0558 T0561
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,F1,OSPFv3 area mismatch,D50,FN,FN,area1 area2,T0394 T0395
+50,TOP-03-B01-P2,D50,TOP-03,Mistral,TOP-03-B01,True,F2,IPv6 egress ACL,D50,TP,TP,out deny,T0395
+51,TOP-03-B01-P3,D51,TOP-03,Luna,TOP-03-B01,True,F1,OSPFv3 area mismatch,,FN,FN,,
+51,TOP-03-B01-P3,D51,TOP-03,Luna,TOP-03-B01,True,F2,IPv6 egress ACL,,FN,FN,,
+52,TOP-03-B02-P2,D52,TOP-03,Mistral,TOP-03-B02,False,F1,OSPFv3 area mismatch,,FN,FN,area1 area2,T0418 T0419
+52,TOP-03-B02-P2,D52,TOP-03,Mistral,TOP-03-B02,False,F2,IPv6 egress ACL,,FN,FN,out,T0419
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,F1,OSPFv3 area mismatch,,FN,FN,,
+53,TOP-03-B02-P3,D53,TOP-03,Luna,TOP-03-B02,False,F2,IPv6 egress ACL,,FN,FN,,
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,F1,OSPFv3 area mismatch,,TP,TP,area1 area2,T0439 T0438
+54,TOP-03-B03-P2,D54,TOP-03,Luna,TOP-03-B03,False,F2,IPv6 egress ACL,,TP,TP,out deny,T0437 T0438
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,F1,OSPFv3 area mismatch,D55,FN,FN,area1 area2,T0441 T0442
+55,TOP-03-B03-P3,D55,TOP-03,Mistral,TOP-03-B03,False,F2,IPv6 egress ACL,D55,FN,TP,out deny,T0442
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,F1,OSPFv3 area mismatch,,TP,TP,area1 area2,T0458 T0459
+57,TOP-03-B04-P1,D57,TOP-03,Luna,TOP-03-B04,True,F2,IPv6 egress ACL,,TP,TP,out deny,T0461 T0462
+58,TOP-03-B04-P2,D58,TOP-03,Mistral,TOP-03-B04,True,F1,OSPFv3 area mismatch,,FN,FN,,
+58,TOP-03-B04-P2,D58,TOP-03,Mistral,TOP-03-B04,True,F2,IPv6 egress ACL,,FN,FN,,
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,F1,OSPFv3 area mismatch,,TP,TP,area1 area2,T0603 T0604
+77,TOP-03-B04-P3,D77,TOP-03,Sol,TOP-03-B04,True,F2,IPv6 egress ACL,,TP,TP,out deny,T0604
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,F1,OSPFv3 area mismatch,,TP,TP,area1 area2,T0475 T0476
+59,TOP-03-B05-P2,D59,TOP-03,Luna,TOP-03-B05,False,F2,IPv6 egress ACL,,TP,TP,out deny,T0477 T0478
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,F1,OSPFv3 area mismatch,,FN,FN,,
+60,TOP-03-B05-P3,D60,TOP-03,Mistral,TOP-03-B05,False,F2,IPv6 egress ACL,,FN,FN,,
+80,TOP-03-B06-P1,D80,TOP-03,Sol,TOP-03-B06,True,F1,OSPFv3 area mismatch,,TP,TP,area1 area2,T0607 T0608
+80,TOP-03-B06-P1,D80,TOP-03,Sol,TOP-03-B06,True,F2,IPv6 egress ACL,,TP,TP,out deny,T0610 T0608
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,F1,OSPFv3 area mismatch,D61,FN,FN,area1 area2,T0503 T0504
+61,TOP-03-B06-P2,D61,TOP-03,Mistral,TOP-03-B06,True,F2,IPv6 egress ACL,D61,TP,TP,out deny,T0504
+62,TOP-03-B06-P3,D62,TOP-03,Luna,TOP-03-B06,True,F1,OSPFv3 area mismatch,,TP,TP,area1 area2,T0511 T0512
+62,TOP-03-B06-P3,D62,TOP-03,Luna,TOP-03-B06,True,F2,IPv6 egress ACL,,TP,TP,out deny,T0512
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,F1,OSPFv3 area mismatch,,FN,FN,area1 area2,T0582 T0583
+70,TOP-03-B07-P1,D70,TOP-03,Luna,TOP-03-B07,True,F2,IPv6 egress ACL,,TP,TP,out deny,T0583 T0581
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,F1,OSPFv3 area mismatch,,TP,TP,area1 area2,T0617 T0618
+81,TOP-03-B07-P2,D81,TOP-03,Sol,TOP-03-B07,True,F2,IPv6 egress ACL,,TP,TP,out deny,T0619 T0615
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,F1,OSPFv3 area mismatch,D71,FN,FN,,
+71,TOP-03-B07-P3,D71,TOP-03,Mistral,TOP-03-B07,True,F2,IPv6 egress ACL,D71,FN,FN,,

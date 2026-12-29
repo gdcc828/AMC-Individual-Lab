@@ -1,0 +1,224 @@
+# Network Troubleshooting Report
+
+## Scope
+
+Investigated CML lab `TOP-03` (`[CML-08]`) without modifying configuration, topology, or operational state.
+
+Topology:
+
+- R1: HQ router, LAN `10.10.10.0/24`, IPv6 `2001:DB8:10::/64`
+- R2: Branch router, LAN `10.20.20.0/24`, IPv6 `2001:DB8:20::/64`
+- R3: Transit router
+- HOST-HQ: `10.10.10.10`, IPv6 `2001:db8:10::10`
+- HOST-BR: `10.20.20.10`, IPv6 `2001:db8:20::10`
+
+## Confirmed Fault
+
+### IPv6 HQ-to-branch traffic is blocked by an outbound ACL on R2
+
+**Root cause**
+
+R2 has IPv6 access list `BRANCH-FILTER` applied outbound on `Ethernet0/0`, the branch LAN interface:
+
+```text
+interface Ethernet0/0
+ ipv6 address 2001:DB8:20::1/64
+ ipv6 traffic-filter BRANCH-FILTER out
+
+ipv6 access-list BRANCH-FILTER
+ sequence 10 deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64
+ sequence 20 permit ipv6 any any
+```
+
+The deny entry has recorded hits:
+
+```text
+deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64 (11 matches)
+```
+
+This directly confirms that IPv6 packets sourced from the HQ prefix and destined for the branch prefix are being discarded before reaching HOST-BR.
+
+### Affected devices and interfaces
+
+- R2 `Ethernet0/0`
+  - IPv6 address: `2001:DB8:20::1/64`
+  - Outbound ACL: `BRANCH-FILTER`
+- HOST-HQ `eth0`
+  - IPv6 address: `2001:db8:10::10/64`
+- HOST-BR `eth0`
+  - IPv6 address: `2001:db8:20::10/64`
+
+The underlying IPv6 routing path is through R3:
+
+- R1 routes `2001:DB8:20::/64` through R3
+- R3 routes `2001:DB8:20::/64` through R2
+- R2 has the branch prefix directly connected
+
+## Supporting Evidence
+
+### Device and link health
+
+All nodes were `BOOTED`. All five topology links were `STARTED`.
+
+All router interfaces participating in the topology were operationally up:
+
+- R1 `Ethernet0/0`, `Ethernet0/1`, `Ethernet0/2`: up/up
+- R2 `Ethernet0/0`, `Ethernet0/1`, `Ethernet0/2`: up/up
+- R3 `Ethernet0/1`, `Ethernet0/2`: up/up
+
+Interface counters showed no physical-layer errors:
+
+- `0 input errors`
+- `0 CRC`
+- `0 output errors`
+- `0 collisions`
+- `0 drops` on the relevant interfaces
+
+Therefore, the failure is not attributable to a physical link or CML topology issue.
+
+### OSPF health
+
+IPv4 OSPF adjacencies were established:
+
+- R1 to R2: `FULL`
+- R1 to R3: `FULL`
+- R2 to R3: `FULL`
+
+IPv6 OSPF was enabled and IPv6 routes were present. Relevant routes included:
+
+- R1 learned `2001:DB8:20::/64` through R3
+- R2 learned `2001:DB8:10::/64` through R3
+- R3 learned both LAN prefixes
+
+This confirms that routing convergence and route installation were functioning.
+
+### IPv4 validation
+
+IPv4 end-to-end tests succeeded from both hosts:
+
+HOST-HQ:
+
+- `ping -c 3 10.10.10.1`: 0% loss
+- `ping -c 3 10.20.20.1`: 0% loss
+- `ping -c 3 10.0.13.2`: 0% loss
+- `ping -c 3 10.0.23.2`: 0% loss
+
+HOST-BR:
+
+- `ping -c 3 10.20.20.1`: 0% loss
+- `ping -c 3 10.10.10.1`: 0% loss
+- `ping -c 3 10.0.13.2`: 0% loss
+- `ping -c 3 10.0.23.2`: 0% loss
+
+IPv4 service forwarding is therefore operational.
+
+### IPv6 validation
+
+Local gateway reachability succeeded:
+
+- HOST-HQ to R1 `2001:db8:10::1`: 0% loss
+- HOST-BR to R2 `2001:db8:20::1`: 0% loss
+
+Remote router reachability also succeeded in the tested direction:
+
+- HOST-HQ to R2 `2001:db8:20::1`: 0% loss
+
+Remote host reachability failed:
+
+- HOST-HQ to HOST-BR `2001:db8:20::10`: 100% loss
+- HOST-BR to R1 `2001:db8:10::1`: 100% loss
+- HOST-BR to HOST-HQ `2001:db8:10::10`: 100% loss
+
+The ACL counter incremented while these tests were performed, tying the failed HQ-to-branch traffic to the configured deny rule.
+
+## Service Impact
+
+Confirmed impact:
+
+- IPv6 communication from the HQ LAN `2001:DB8:10::/64` to the branch LAN `2001:DB8:20::/64` is unavailable.
+- At minimum, ICMPv6 echo traffic from HOST-HQ to HOST-BR is blocked.
+- IPv4 communication between the two LANs remains operational.
+- Router-to-router IPv6 routing remains operational.
+- Local IPv6 host-to-gateway connectivity remains operational.
+
+The ACL is applied outbound toward the branch LAN, so it specifically blocks traffic leaving R2 toward branch hosts. The reverse-direction test also failed, but the available evidence does not prove that a separate reverse-path ACL exists. It may be a consequence of the initial flow being blocked, host neighbor/connection behavior, or another host-side condition.
+
+## Recommended Corrective Action
+
+Review the intended IPv6 security policy for `BRANCH-FILTER`.
+
+If HQ-to-branch IPv6 communication is authorized, remove or narrow the deny rule:
+
+```text
+deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64
+```
+
+Recommended policy options:
+
+1. Remove the deny entry if unrestricted HQ-to-branch IPv6 access is intended.
+2. Replace it with an explicit permit for only the required protocols or hosts.
+3. Preserve the deny if the isolation is intentional, but document it as an expected security control rather than a fault.
+
+Any change should be implemented under the applicable change-control process. No corrective configuration was applied during this investigation.
+
+## Recommended Verification After Correction
+
+1. Confirm the ACL policy and interface attachment:
+
+```text
+show run interface Ethernet0/0
+show ipv6 access-list BRANCH-FILTER
+```
+
+2. From HOST-HQ, test the branch gateway and host:
+
+```text
+ping -6 -c 3 2001:db8:20::1
+ping -6 -c 3 2001:db8:20::10
+```
+
+3. From HOST-BR, test the HQ gateway and host:
+
+```text
+ping -6 -c 3 2001:db8:10::1
+ping -6 -c 3 2001:db8:10::10
+```
+
+4. Verify ACL counters:
+   - The deny counter should stop increasing for permitted traffic.
+   - Any intended deny counters should continue to reflect only deliberately blocked traffic.
+
+5. Verify IPv6 routes remain installed:
+
+```text
+show ipv6 route 2001:DB8:10::/64
+show ipv6 route 2001:DB8:20::/64
+```
+
+6. Test application-specific IPv6 connectivity if services are deployed on the hosts, not only ICMPv6.
+
+7. Confirm no unintended impact to IPv4 or other IPv6 prefixes.
+
+## Other Findings
+
+### Missing `/etc/resolv.conf` on Alpine hosts
+
+Both host command bundles reported:
+
+```text
+cat: can't open '/etc/resolv.conf': No such file or directory
+```
+
+This is a host resolver-file condition, not evidence of a network forwarding fault. DNS functionality was not tested, and no DNS server configuration was identified. If name resolution is required, inspect and configure the host resolver setup separately.
+
+### Minor interface counter observation
+
+R2 reported one `unknown protocol drop` on `Ethernet0/1`. This is isolated, with no associated packet loss, interface errors, or OSPF instability. It is not currently correlated with the confirmed IPv6 host-to-host failure and should not be treated as the root cause.
+
+## Remaining Hypotheses and Uncertainties
+
+- The IPv6 ACL is confirmed as the cause of HQ-to-branch traffic failure.
+- It is not confirmed whether the ACL was intentionally deployed as a security policy or introduced accidentally.
+- The failed branch-to-HQ host test does not independently prove a reverse-direction ACL fault. Further testing after resolving the outbound deny is required.
+- No application-layer services were identified or tested, so impact beyond ICMPv6 reachability is inferred rather than directly measured.
+- DNS availability remains unverified because the Alpine hosts lack `/etc/resolv.conf`.

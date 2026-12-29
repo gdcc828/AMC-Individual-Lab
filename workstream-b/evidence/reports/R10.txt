@@ -1,0 +1,173 @@
+### **Multimedia Diagnosis — v1.0**
+**Final Diagnostic Report**
+**System ID:** B9N
+**Path:** A (caller and PBX) → RA → conditioned WAN → RC → C (receiver)
+**Direction:** Forward RTP/UDP (A→C), return RTCP (C→A)
+**Codec:** PCMU, PT0 at 8 kHz, verif. via RTP headers
+**Observation Window:** 195 s (t=0→195)
+**Status:** *Multimedia service degradation detected*
+
+---
+
+---
+
+## **1. Observations**
+
+### **1.1 Call Timeline**
+| Event | Time (s) | Notes |
+|-------|----------|-------|
+| Answer start | 15.33±0.33 | Call mid-estimate |
+| First RTP scrape | 16.09 | Initial media sampling |
+| TX start (A→C) | 45.36±0.57 | 45.36 s confirmed start |
+| RX start (C←A) | 45.89±0.55 | 530 ms after TX |
+| TX data end | 75.36±0.57 | Media ends at t=75 s |
+| RX data end | 94.40±0.55 | Late by 390 ms |
+| RX summary scrape | 121.09 | Post-call RX summary |
+| Hangup | 195.11±0.11 | End of record |
+
+**Effective Call Duration:** 49.04 s (75.36→124.40)
+Media expires at TX data end (75.36 s); RX data drags until 94.40 s (±gap clipping).
+
+---
+
+### **1.2 Media Reception at C**
+Forward RTP leg only sampled (limitations noted).
+
+| Metric | Unit | Value | Sampling epoch |
+|--------|------|-------|--------------|
+| **RTP packets/s** | pps | 29.8–68.2 | Varied; avg ≈ 49–50 pps normalized |
+| **RTP jitter** | ms | 0.9→17.7 | Rising trend; peak at 17.7 ms |
+| **RTCP jitter** | ms | 1.5–17.0 | Mirrors RTP; irregular |
+| **RTCP lost pkts** | pkts | 0–75 (75 seen) | CLI 75 at worst; no excursions |
+| **RTCP loss%** | % | 0–19.1 | At t=94.39: loss=19% |
+
+**Correlation:** higher jitter coincides with higher loss; t>90 s losses peak.
+
+---
+### **1.3 Network Transport — RA & RC Interfaces**
+#### **Forward (A→C) via RA Et0/1 → RC Et0/0**
+| Sampling (t) | RA Out (WAN) | RC In | Status |
+|-------------|--------------|-------|--------|
+| ≤44 s | 341–931 kbps | 301–301 kbps | Normal load |
+| 45 s–74 s | **12% packet loss events** | Traffic clustering | **Spikes** |
+| 75 s–149 s | Up to **87.0 Mbps out** (capacity readback 125 kbps) | Up to **119 Mbps in** | **Congestion detected** |
+| 150 s+ | Down to **86 kbps avg** | Down to **85 kbps avg** | Light traffic |
+
+Interface discard counters **remain 0** throughout (no queue overrun observed).
+
+---
+### **1.4 UDP Payload Handling**
+| Role | Sent N | RX H | RX lost L | RX loss% (H) | Jitter (ms) |
+|------|--------|------|-----------|--------------|--------------|
+| TX | 1251 | – | – | – | – |
+| RX | – | 1251 | 50 max | 4.0 | 5.2 avg |
+
+Zero duplicates; zero reordering reported.
+
+---
+### **1.5 PBX Context**
+- Active call count: `0` pre-answer → `1` after 15.6 s.
+- Up channels: `0` → `2` at answer.
+- No playout stats; no synchronized one-way delay.
+
+---
+## **2. Inferred Causes**
+
+### **2.1 Candidate 1: Transient Network Congestion**
+**Evidence:**
+- RA Tx spikes at t=45–75 s to **23 MBps** on conditioned WAN (capacity readback 125 kbps, *not throughput*).
+- Concurrent RC Rx spikes to **37–119 MBps** Rx; WAN port throttled unexpectedly.
+- RTP packet rate dips from 50→29 pps (loss 4–19%) and jitter rises from 1→17 ms.
+- Network discards still 0; queues not exhausted via interface counters but **large sample windows (15 s traffic rates)** mask microbursts.
+
+**Mechanism:**
+Bursty ingress to conditioned WAN (e.g., multicast, non-RTP UDP, or CPU rate limiting) causes tail-drop jitter/wander.
+Playout buffer at C degrades but **no late count**; RTCP loss 19% implies jitter buffer overruns.
+
+### **2.2 Candidate 2: Rate Limiting / QoS Mis-configuration**
+Capacity readback shows *enabled operational link setting measured before and after record, **not achieved throughput***.
+- RA Wan_out_bps shows drops to 86 kbps avg after 150 s despite higher interface rates counted.
+Potential shaped queue (unmonitored) causing jitter burst at call start.
+
+### **2.3 Plausible Alternatives**
+- No clock skew (>565 ms) high but within VoIP tolerance.
+- No duplicates/re-orders (UDP logs readable) but limited to forward leg only.
+→ No intrinsic TX/RX corruption.
+
+---
+## **3. Diagnosis — Multimedia Service Degradation**
+
+**Degradation confirmed.**
+→ **VoIP quality impairments** (jitter + packet loss) observed at t=46–94 s (**48 s critical phase**) correlating with WAN congestion spikes (>100× normal RTP rate).
+Late media (RX data end t=94.4 s vs. TX data end t=75.36 s, +19 s) indicates sustained congestion.
+
+**Status:**
+- **46–94 s:** Peak degradation (packet loss 19%, jitter 17 ms).
+- **150+ s:** Traffic normalizes; quality returns but data missing post-121 s.
+
+---
+## **4. Implications for VoIP**
+
+| Phase | RTP pps | Jitter (ms) | RTCP Loss% | Perceived Quality (ITU P.862) |
+|-------|---------|-------------|------------|-------------------------------|
+| 16–45 s | 49.8 | 0.9 | 0 | Good |
+| 46–94 s | 29–68 | 1.4–17.7 | 0–19.1 | **Fair→Poor** (jitter >15 ms; loss >1%) |
+| 100+ s | 49–50 | 2.1–3.6 | 0 | **Good** |
+
+**Impact:**
+- **Answer to 45 s:** Near-transparent.
+- **45–94 s:** High jitter + loss → increased codec PLC activity, audible artifacts.
+- **100+s:** Recovers; no lasting impairment.
+
+---
+## **5. Uncertainties & Missing Data**
+
+- **Missing Playback Stats:** Play delay, late count, or corruption metrics unavailable.
+- **No Reverse RTP Stats:** Only forward RTP sampled; reverse may hide asymmetry.
+- **Interface Counter Cadence:** 3 s scrapes on 15 s rate integrals may hide microbursts <3 s.
+- **UDP Payload Disposition (T counts):** 1251→1251 implies no datagram loss; but **unknown final disposition of 75 lost pkts at t=94 s**.
+
+**What Matters:**
+- **End-to-end one-way delay** not measured; cannot validate if jitter stems from network or host playout.
+- **No VoIP MOS reading** but ITU approximations align with degraded conditions.
+
+---
+## **6. Recommendations — No Immediate Change Warranted**
+
+### **6.1 Verification & Monitoring**
+| Test | Target | Verification Method | Expected Result |
+|------|--------|-------------------|---------------|
+| **One-way delay baseline** | A→C via WAN | Timestamp paired probes | <150 ms to validate jitter buffer size |
+| **Concurrent RTP & RTCP sampling** | Forward & reverse legs | Duplicate collection points | Asymmetry detection/baseline |
+| **Microburst detection** | Interface counter sampling | Reduce scrape to 0.5 s windows | Identify ≤1 s bursts |
+
+**Trade-offs:**
+Higher cadence increases collector load; balance with statistical relevance.
+
+### **6.2 QoS Adjustments — Conditional**
+Only if **delivered thresholds miss SLA** (e.g., jitter >10 ms or loss >1%).
+
+| Measure | Target | Where | Impact | Verification |
+|---------|--------|-------|--------|-------------|
+| **Traffic policing** | Shape WAN ingress ≤10 Mbps | RA Et0/1 in | Trade CPU for controlled jitter | Monitor RA wan_out_bps for spikes |
+| **DiffServ marking** | DSCP EF (46) for RTP | A/C/PBX interfaces | Prioritize RTP over non-essential | Endpoint jitter <5 ms |
+| **Jitter buffer tuning** | Increase to 60 ms at C | Via SIP SDP/Codec prefs | Improve loss resilience | Subjective user tests |
+
+---
+## **7. Summary & Conclusion**
+
+**Status:** *Multimedia service degradation* **not sustained.**
+Degradation **resolves natively** by t≈94 s; call ends normally.
+No network discard events nor codec corruption detected.
+**No immediate QoS alteration required.**
+Enhanced monitoring to detect re-occurrence at microburst level is **justified and low-risk**.
+
+---
+### **Final Ruling**
+✅ **No multimedia service change; improve observability.**
+✅ **Investigate WAN traffic spikes; validate policing.**
+❌ **Avoid unsupported QoS pushes without baseline.**
+
+---
+**Report compiled:** 2024-XX-XX
+**Version:** v1.0

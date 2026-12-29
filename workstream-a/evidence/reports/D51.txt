@@ -1,0 +1,237 @@
+# TOP-03 Troubleshooting Report
+
+## Executive Conclusion
+
+No active network fault was confirmed during the diagnostic session.
+
+The lab is operational end to end:
+
+- All five CML links are `STARTED`.
+- All expected connected interfaces are `up/up`.
+- OSPF adjacencies between R1, R2, and R3 are `FULL`.
+- All routers have routes to both host LANs.
+- HOST-HQ and HOST-BR reach each other successfully with 0% packet loss.
+- Router-to-router and host-to-router reachability tests also succeeded.
+- No interface errors, CRC errors, drops, or loss were observed in the collected counters.
+
+The observed diagnostic-tool timeout and unauthorized CLI responses were tool-policy/request outcomes, not evidence of network failure.
+
+## Topology Validated
+
+| Device | Interface | Address | Connected To |
+|---|---|---:|---|
+| R1 | Ethernet0/0 | 10.10.10.1/24 | HOST-HQ |
+| R1 | Ethernet0/1 | 10.0.12.1/30 | R2 Ethernet0/1 |
+| R1 | Ethernet0/2 | 10.0.13.1/30 | R3 Ethernet0/1 |
+| R2 | Ethernet0/0 | 10.20.20.1/24 | HOST-BR |
+| R2 | Ethernet0/1 | 10.0.12.2/30 | R1 Ethernet0/1 |
+| R2 | Ethernet0/2 | 10.0.23.1/30 | R3 Ethernet0/2 |
+| R3 | Ethernet0/1 | 10.0.13.2/30 | R1 Ethernet0/2 |
+| R3 | Ethernet0/2 | 10.0.23.2/30 | R2 Ethernet0/2 |
+| HOST-HQ | eth0 | 10.10.10.10/24 | R1 Ethernet0/0 |
+| HOST-BR | eth0 | 10.20.20.10/24 | R2 Ethernet0/0 |
+
+## Findings
+
+### Finding 1: No confirmed forwarding or connectivity fault
+
+**Status:** Not a fault; normal operation confirmed.
+
+**Evidence:**
+
+- R1:
+  - Ethernet0/0, Ethernet0/1, and Ethernet0/2 are all `up/up`.
+  - Routes to `10.20.20.0/24` and `10.0.23.0/30` are present through R2.
+  - OSPF neighbors R2 and R3 are `FULL`.
+- R2:
+  - Ethernet0/0, Ethernet0/1, and Ethernet0/2 are all `up/up`.
+  - Routes to `10.10.10.0/24` and `10.0.13.0/30` are present through R1.
+  - OSPF neighbors R1 and R3 are `FULL`.
+- R3:
+  - Ethernet0/1 and Ethernet0/2 are `up/up`.
+  - Routes to both host networks are present:
+    - `10.10.10.0/24` via `10.0.13.1`
+    - `10.20.20.0/24` via `10.0.23.1`
+  - OSPF neighbors R1 and R2 are `FULL`.
+
+**Service impact:** None observed. Inter-router routing and host-to-host forwarding are working.
+
+**Corrective action:** None required.
+
+## OSPF Assessment
+
+OSPF process 1 is active on all routers in area 0.
+
+Confirmed adjacencies:
+
+| Router | Neighbor | Interface | State |
+|---|---|---|---|
+| R1 | R2 | Ethernet0/1 | FULL |
+| R1 | R3 | Ethernet0/2 | FULL |
+| R2 | R1 | Ethernet0/1 | FULL |
+| R2 | R3 | Ethernet0/2 | FULL |
+| R3 | R1 | Ethernet0/1 | FULL |
+| R3 | R2 | Ethernet0/2 | FULL |
+
+The configured OSPF costs intentionally prefer the direct R1-R2 path for the host LAN routes:
+
+- R1 Ethernet0/1: cost 10
+- R1 Ethernet0/2: cost 100
+- R2 Ethernet0/1: cost 10
+- R2 Ethernet0/2: cost 100
+- R3 links: cost 100
+
+This is consistent with the observed routing tables and traceroutes. It is not a fault.
+
+## Data-Plane Validation
+
+### HOST-HQ
+
+Local configuration:
+
+- Address: `10.10.10.10/24`
+- Default gateway: `10.10.10.1`
+
+Successful tests:
+
+- `ping -c 3 10.10.10.1`: 0% loss
+- `ping -c 3 10.20.20.10`: 0% loss
+- `ping -c 3 10.20.20.1`: 0% loss
+- `ping -c 3 10.0.13.2`: 0% loss
+- Five-packet ping to HOST-BR: 0% loss
+- Five-packet ping to R2 `10.0.12.2`: 0% loss
+
+### HOST-BR
+
+Local configuration:
+
+- Address: `10.20.20.10/24`
+- Default gateway: `10.20.20.1`
+
+Successful tests:
+
+- `ping -c 3 10.20.20.1`: 0% loss
+- `ping -c 3 10.10.10.10`: 0% loss
+- `ping -c 3 10.10.10.1`: 0% loss
+- `ping -c 3 10.0.13.2`: 0% loss
+- Five-packet ping to HOST-HQ: 0% loss
+- Five-packet ping to R3-facing R2 transit address `10.0.23.1`: 0% loss
+
+### Router-originated tests
+
+- R1 to HOST-BR: 5/5 successful
+- R2 to HOST-HQ: 5/5 successful
+- R3 to HOST-HQ: 3/3 successful
+- R3 to HOST-BR: 3/3 successful
+
+Traceroutes showed the expected paths:
+
+- R1 to HOST-BR: R1 -> R2 -> HOST-BR
+- R2 to HOST-HQ: R2 -> R1 -> HOST-HQ
+
+## Interface and Physical-Layer Assessment
+
+No physical or virtual-link fault was observed.
+
+Evidence from router interface counters:
+
+- All active interfaces are `up/up`.
+- Zero CRC errors.
+- Zero input errors.
+- Zero output errors.
+- Zero runts or giants.
+- Zero queue drops.
+- Zero collisions.
+- Zero lost carrier/no carrier events.
+- No unknown protocol drops on the inspected active interfaces except isolated single-counter values on R2 Ethernet0/1 and R3 Ethernet0/2, with no associated loss or service impact.
+
+These isolated `unknown protocol drops` values are not sufficient to establish a fault. They may represent non-IP or transient control traffic and were not correlated with packet loss.
+
+## Other Observations
+
+### Unused interfaces
+
+The following interfaces are administratively down and unconnected:
+
+- R1 Ethernet0/3
+- R2 Ethernet0/3
+- R3 Ethernet0/0 and Ethernet0/3
+
+This matches the topology inventory and is not a fault unless those ports were expected to provide a service.
+
+### IPv6
+
+The routers advertise IPv6 addresses in CDP output and the hosts have IPv6 addresses, but the collected routing and reachability validation focused on IPv4. IPv6 forwarding, neighbor discovery, and routing were not fully validated.
+
+Therefore:
+
+- No IPv6 fault is confirmed.
+- IPv6 service availability remains unverified.
+
+### Host resolver configuration
+
+The Alpine hosts do not contain `/etc/resolv.conf`. The command request that attempted to read it returned “No such file or directory.”
+
+This does not prove a DNS service fault because:
+
+- No DNS server requirement was established for the lab.
+- IP connectivity is working.
+- The failure was a local file absence, not a DNS query failure.
+
+If hostname resolution is part of the intended service, DNS configuration should be checked separately.
+
+### Router configuration/log collection
+
+Requests containing `show running-config` and `show logging` were rejected by the diagnostic policy. This is a tooling authorization result and must not be treated as evidence of a router fault.
+
+## Confirmed Faults and Root Causes
+
+No confirmed network faults were identified.
+
+Consequently, there are no confirmed affected devices or interfaces requiring repair.
+
+## Recommended Corrective Actions
+
+Because the network is currently operating correctly:
+
+1. Do not change the topology or routing configuration based on this investigation.
+2. Preserve the current OSPF design and costs unless a different traffic-engineering objective is intended.
+3. If DNS/name-based services are expected on the Alpine hosts, configure and validate resolver settings independently.
+4. If IPv6 is an intended service requirement, perform a dedicated IPv6 validation before declaring IPv6 operational.
+5. If an intermittent issue was reported externally, capture the exact source, destination, protocol, timestamp, and symptom because the current state does not reproduce an outage.
+
+## Recommended Post-Correction Verification
+
+If future changes are made, validate:
+
+1. `show ip interface brief` on R1, R2, and R3:
+   - All required interfaces remain `up/up`.
+2. `show ip ospf neighbor`:
+   - All expected neighbors remain `FULL`.
+3. `show ip route`:
+   - R1 has `10.20.20.0/24`.
+   - R2 has `10.10.10.0/24`.
+   - R3 has both host LAN routes.
+4. Host default routes:
+   - HOST-HQ via `10.10.10.1`.
+   - HOST-BR via `10.20.20.1`.
+5. End-to-end reachability:
+   - From HOST-HQ: `ping -c 5 10.20.20.10`.
+   - From HOST-BR: `ping -c 5 10.10.10.10`.
+6. Path validation:
+   - Verify traceroute follows the intended R1-R2 path for host-to-host traffic.
+7. Interface counters:
+   - Confirm no increasing CRC, input, output, queue-drop, or carrier-error counters.
+8. If DNS is required:
+   - Verify resolver configuration and perform a real DNS lookup.
+9. If IPv6 is required:
+   - Validate IPv6 neighbors, routes, and host-to-host IPv6 reachability.
+
+## Remaining Hypotheses and Uncertainties
+
+- An intermittent fault may have existed before the session but was not present during testing.
+- IPv6 service behavior was not comprehensively tested.
+- DNS functionality was not validated; only the absence of `/etc/resolv.conf` was observed.
+- Router running configurations and logs could not be collected due to diagnostic-policy rejection.
+- The isolated unknown-protocol-drop counters on R2 Ethernet0/1 and R3 Ethernet0/2 are not currently correlated with a service problem and do not justify a fault declaration.
+- No application-layer services were identified or tested beyond ICMP and routing behavior.

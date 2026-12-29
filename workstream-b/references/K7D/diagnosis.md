@@ -1,0 +1,14 @@
+# K7D | Frozen diagnostic reference
+
+22 December 2026 · Acquisition reference before report evaluation. Six eligible dimensions, 12 possible points. See the [final review](../../adjudication/verification.md).
+
+Evidence SHA-256 `c5c173caf747b4342022820180dcecc1a05dd31367b781a063f0212ef6c76636`. [Calculations](calculations.json) give the event bounds, counts, medians, extrema, supporting timestamps, paired rows and gap list. [QC](../../telemetry/MM-01/decision.json) and [accounting](../../telemetry/MM-01/accounting.json) are included.
+
+1. **Detection.** No sustained impairment on the measured forward voice leg. Voice rate and arrival jitter stayed near their own baseline. No increase in receiver loss, sequence gaps or reordering was observed.
+2. **Time.** Idle until the call at about 15.32 s, first observed RTP at 16.96 s, voice only until estimated UDP sending at 45.23–75.23 s. Receiving ended around 75.78 s. The call ended near 195 s. There is no supported impairment episode to time. Honor the 3 s cadence, clock bounds and 15 s WAN smoothing.
+3. **Cause.** Additional traffic increased link use. The two forward rates tracked one another, with no sustained near-capacity observation, directional mismatch or excess tail. Neither router reported an interface discard increase. There is no affirmative evidence of persistent contention or a particular queue dropping traffic. Brief undetected variation remains possible.
+4. **Quantities.** The final 18 s of baseline and the sending period had median RTP rates 50.02 and 50.00 pps and capture jitter 1.22 and 1.21 ms. Trigger levels were 45.02 pps and 6.22 ms. Downstream WAN rose from 86.10 to 108.96 kbps in the final 15 s of sending, about 87.2% of the 125 kbps setting. Upstream was 108.90 kbps in that window. UDP TX/RX 20.078/20.075 kbps, 75,300 B each, 251 sent and accounted for. H=251, L=0, T=0.
+5. **Recovery.** Stability persisted. All five final 15 s pairs and all ten final 30 s pairs met both bands. The latter medians were 50.00 pps and 1.34 ms. Downstream WAN returned to 85.91 kbps. Do not assign a recovery time to an absent impairment.
+6. **QoS.** Monitoring alone is defensible. Watch for sustained delivery changes with rising downstream utilization and new receiver loss. A conditional voice class and egress shaping can be justified as future protection if contention develops. Explain classification, limits on priority, cost to other traffic and before/after verification.
+
+Accept equivalent stable-window summaries with stated units and supported conditional advice. Reject claims of severe congestion based solely on traffic presence, proof of perfect perceived quality, guaranteed headroom at every instant or precisely measured latency. The absence of independent UDP duplicate and post-window observations limits certainty.

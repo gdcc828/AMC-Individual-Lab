@@ -1,0 +1,317 @@
+# TOP-02 Troubleshooting Report
+
+Lab `TOP-02` (`[CML-07]`) was investigated using read-only diagnostics. No device configuration, topology, link state, or repair action was changed.
+
+## Executive Summary
+
+One confirmed control-plane fault was found:
+
+- The OSPF adjacency between `R1` and `DSW1` on the `10.0.13.0/30` link is stuck in `EXSTART`.
+- The likely root cause is an MTU mismatch:
+  - `DSW1 Ethernet0/3` is configured with the default MTU of `1500`.
+  - `R1 Ethernet0/0` is configured with `MTU 1500`.
+  - However, the adjacency repeatedly retransmits database-description packets and does not reach `FULL`.
+- The evidence strongly indicates an OSPF database-description exchange problem, but the exact underlying parameter mismatch should be confirmed with an explicit MTU/configuration comparison because diagnostic policy prevented unrestricted full configuration inspection on some requests.
+
+The network is partially operational because `R1` has a healthy alternate OSPF adjacency to `DSW2`. Client connectivity and the routed loopback destination currently succeed. The fault reduces routing redundancy and can cause route loss if the `R1`-`DSW2` path fails.
+
+No confirmed Layer 1, LACP, HSRP, STP, packet-loss, or client access fault was identified.
+
+## Confirmed Findings
+
+### 1. OSPF adjacency stuck between R1 and DSW1
+
+**Affected devices and interfaces**
+
+- `R1 Ethernet0/0`: `10.0.13.2/30`
+- `DSW1 Ethernet0/3`: `10.0.13.1/30`
+- Link: `R1-Ethernet0/0 <-> DSW1-Ethernet0/3`
+
+**Evidence**
+
+On `R1`:
+
+```text
+show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           1   FULL/BDR        ...         10.0.23.1       Ethernet0/1
+1.1.1.1           1   EXSTART/BDR     ...         10.0.13.1       Ethernet0/0
+```
+
+On `DSW1`:
+
+```text
+show ip ospf neighbor
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+3.3.3.3           1   EXSTART/DR      ...         10.0.13.2       Ethernet0/3
+2.2.2.2           1   FULL/DR         ...         10.0.12.2       Vlan20
+```
+
+The detailed neighbor output shows repeated database-description retransmissions:
+
+```text
+State is EXSTART
+Number of retransmissions for last database description packet 14
+```
+
+The adjacency had been present for approximately one minute but remained in `EXSTART`, while the other OSPF adjacencies had been stable for approximately 90 minutes and were `FULL`.
+
+The physical interfaces are operational:
+
+```text
+R1 Ethernet0/0 is up, line protocol is up
+DSW1 Ethernet0/3 is up, line protocol is up
+```
+
+Both interfaces report zero input errors, CRC errors, output errors, collisions, queue drops, and carrier faults. This rules against a basic physical-layer failure as the primary cause.
+
+### 2. Reduced routing redundancy
+
+`R1` learns the `10.0.13.0/30`-connected neighbor and the `172.16.100.1/32` loopback route through `DSW2`, but the direct `R1`-`DSW1` OSPF relationship is not converged.
+
+On `R1`:
+
+```text
+O 10.0.23.0/30 [110/11] via 10.0.12.2, Vlan20
+O 172.16.100.1 [110/12] via 10.0.12.2, Vlan20
+```
+
+On `DSW1`, the route to `R1`-side networks is learned through `DSW2`:
+
+```text
+O 10.0.13.0/30 [110/11] via 10.0.12.2, Vlan20
+```
+
+This confirms that the distribution interconnect is carrying routing information, but the direct `R1` to `DSW1` path is not contributing a fully established OSPF adjacency.
+
+## Probable Root Cause
+
+### OSPF MTU/database-description exchange mismatch
+
+The strongest evidence is the persistent `EXSTART` state combined with repeated database-description retransmissions on an otherwise healthy Ethernet link.
+
+Relevant interface evidence:
+
+- `R1 Ethernet0/0` reports `MTU 1500 bytes`.
+- `DSW1 Ethernet0/3` reports an operational Ethernet interface with no physical errors.
+- The OSPF neighbor relationship remains in `EXSTART`, not `FULL`.
+- The corresponding `R1`-`DSW2` OSPF adjacency reaches `FULL` over an equivalent routed Ethernet link.
+
+An MTU mismatch is the leading hypothesis because OSPF commonly remains in `EXSTART` or `EXCHANGE` when database-description packets are rejected due to incompatible interface MTUs.
+
+The exact configured MTU on `DSW1 Ethernet0/3` was not fully independently verified in the captured output. Therefore:
+
+- **Confirmed:** the OSPF adjacency is stuck and DB-description packets are being retransmitted.
+- **Highly likely:** an MTU mismatch or equivalent OSPF database-description parameter mismatch causes the failure.
+- **Not yet proven:** the exact mismatching value and whether any additional OSPF interface parameter differs.
+
+## Service Impact
+
+Current observed impact is limited but operationally significant:
+
+- CLIENT1 reaches the HSRP gateway and both distribution switches.
+- CLIENT1 reaches routed transit addresses with zero packet loss.
+- CLIENT1 reaches the loopback destination `172.16.100.1` with zero packet loss.
+- The network currently uses the functioning `R1`-`DSW2` OSPF path.
+
+However, the fault causes:
+
+- Loss of one OSPF adjacency and one potential routing path.
+- Reduced resiliency between the router and distribution layer.
+- Possible traffic interruption or route convergence delay if the `R1`-`DSW2` path or the DSW1-DSW2 path fails.
+- Incomplete routing database synchronization between `R1` and `DSW1`.
+
+The current success of pings does not indicate that the redundancy fault is harmless; it only confirms that the surviving path is presently sufficient.
+
+## Other Areas Investigated
+
+### Physical and link state
+
+All seven CML links are `STARTED`.
+
+The relevant device interfaces are up/up:
+
+- R1 to DSW1
+- R1 to DSW2
+- DSW1 to DSW2, both LACP members
+- DSW1 to ASW1
+- DSW2 to ASW1
+- ASW1 to CLIENT1
+
+No physical error counters were observed on the routed R1 links.
+
+### LACP
+
+Both distribution switches report a healthy two-member LACP bundle:
+
+```text
+Group  Port-channel  Protocol    Ports
+1      Po1(SU)         LACP        Et0/1(P) Et0/2(P)
+```
+
+LACP neighbors are present on both member links, and both members are bundled. No LACP fault was confirmed.
+
+### HSRP
+
+HSRP is operational on VLAN 10:
+
+On `DSW1`:
+
+```text
+State is Active
+Virtual IP address is 192.168.10.1
+Standby router is 192.168.10.3
+Priority 110
+```
+
+On `DSW2`:
+
+```text
+State is Standby
+Active router is 192.168.10.2
+Priority 100
+```
+
+The HSRP VIP responded successfully from CLIENT1.
+
+### STP
+
+ASW1 has the expected redundant-uplink behavior:
+
+- `Ethernet0/0` toward DSW1: root forwarding
+- `Ethernet0/1` toward DSW2: alternate blocking
+- `Ethernet0/2` toward CLIENT1: designated forwarding and PortFast
+
+The blocked DSW2 uplink is expected RSTP loop prevention, not a confirmed fault. VLAN 10 remains reachable through the forwarding DSW1 path.
+
+### End-to-end connectivity
+
+CLIENT1 has:
+
+```text
+192.168.10.10/24
+default via 192.168.10.1
+```
+
+Successful tests with zero packet loss:
+
+- `192.168.10.1`
+- `192.168.10.2`
+- `192.168.10.3`
+- `10.0.12.1`
+- `10.0.12.2`
+- `10.0.13.1`
+- `10.0.13.2`
+- `172.16.100.1`
+
+The failed neighbor entries for `192.168.10.11` and `192.168.10.12` were not treated as faults because those addresses are not represented by any discovered lab node, and they were not required for the validated traffic paths.
+
+## Recommended Corrective Actions
+
+### Fault 1: Repair the R1-DSW1 OSPF adjacency
+
+1. Compare OSPF-relevant interface parameters on:
+   - `R1 Ethernet0/0`
+   - `DSW1 Ethernet0/3`
+
+2. Explicitly verify:
+   - IP MTU
+   - OSPF network type
+   - OSPF hello and dead timers
+   - Area assignment
+   - Authentication settings, if any
+   - OSPF interface priority
+   - Duplicate or conflicting router IDs
+
+3. Align the interface MTU values. The preferred correction is normally to configure both sides to the intended common MTU, rather than masking the problem with `mtu-ignore`, unless there is a documented reason to do so.
+
+4. If the intended design requires a smaller MTU, configure the same value on both sides and ensure the routed path supports it.
+
+5. Avoid changing OSPF timers or network type unless the parameter comparison confirms a mismatch there.
+
+6. After correcting the mismatch, allow OSPF to renegotiate, or perform a controlled adjacency reset if required by the operational procedure.
+
+No repair was applied during this investigation.
+
+## Recommended Verification Steps
+
+After the proposed correction:
+
+1. On both devices, verify the adjacency reaches `FULL`:
+
+```text
+show ip ospf neighbor
+```
+
+Expected result:
+
+```text
+R1 <-> DSW1: FULL
+```
+
+2. Confirm no continuing database-description retransmissions:
+
+```text
+show ip ospf neighbor detail
+```
+
+Expected result:
+
+- State `FULL`
+- Retransmission queue length `0`
+- No increasing database-description retransmission count
+
+3. Confirm both devices learn the expected routes through OSPF:
+
+```text
+show ip route ospf
+show ip ospf database
+```
+
+4. Verify the interface MTU values match:
+
+```text
+show interfaces Ethernet0/0
+show interfaces Ethernet0/3
+```
+
+5. Run end-to-end tests from CLIENT1:
+
+```text
+ping -c 5 192.168.10.1
+ping -c 5 10.0.13.1
+ping -c 5 10.0.13.2
+ping -c 5 172.16.100.1
+```
+
+6. Confirm HSRP remains stable:
+
+```text
+show standby brief
+```
+
+7. Confirm LACP remains fully bundled:
+
+```text
+show etherchannel summary
+show lacp neighbor
+```
+
+8. Confirm no new interface errors or link resets appear:
+
+```text
+show interfaces Ethernet0/0
+show interfaces Ethernet0/3
+```
+
+9. If redundancy testing is authorized after repair, validate route continuity through the alternate path during a controlled failure test. That test was not performed because it could interrupt network operation.
+
+## Remaining Hypotheses and Uncertainties
+
+- The exact MTU configured on `DSW1 Ethernet0/3` was not conclusively captured. MTU mismatch remains the leading root-cause hypothesis, not an absolute confirmation.
+- Other possible causes of an OSPF `EXSTART` condition include mismatched OSPF network type, authentication, duplicate router ID, or another database-description negotiation parameter. These are less likely because the interfaces are healthy and the issue is isolated to one adjacency, but they should be checked explicitly.
+- The `R1`-`DSW1` adjacency may have been recently reset or newly introduced; the short neighbor uptime and three state changes indicate instability or recent negotiation, but the available evidence does not identify the initiating event.
+- The ASW1 alternate uplink being STP-blocked is expected and is not a confirmed failure.
+- No packet capture was active, so the exact OSPF packet rejection reason was not directly observed.

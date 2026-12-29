@@ -1,0 +1,13 @@
+groups:
+  - name: pilot-wan
+    rules:
+      - record: pilot_wan_ingress_bits_per_second
+        expr: |
+          8 * (rate(ifHCInOctets{job="pilot-router-snmp",router="R1-IOL",ifName="Et0/1"}[15s])
+          or rate(ifHCInOctets{job="pilot-router-snmp",router="R2-IOL",ifName="Et0/0"}[15s]))
+          and on (job, instance) (up{job="pilot-router-snmp"} == 1)
+      - record: pilot_wan_egress_bits_per_second
+        expr: |
+          8 * (rate(ifHCOutOctets{job="pilot-router-snmp",router="R1-IOL",ifName="Et0/1"}[15s])
+          or rate(ifHCOutOctets{job="pilot-router-snmp",router="R2-IOL",ifName="Et0/0"}[15s]))
+          and on (job, instance) (up{job="pilot-router-snmp"} == 1)

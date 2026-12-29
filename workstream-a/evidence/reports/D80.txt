@@ -1,0 +1,182 @@
+**Investigation Summary**
+TOP-03 has two confirmed IPv6 faults on R2:
+
+1. An OSPFv3 area mismatch prevents the direct R1-R2 IPv6 adjacency.
+2. An outbound IPv6 ACL on the branch LAN blocks HQ-to-branch traffic.
+
+IPv4 operation is healthy. All relevant physical links and interfaces are operational, with no meaningful interface errors.
+
+**Confirmed Fault 1: OSPFv3 Area Mismatch**
+
+- Affected devices: R1 and R2
+- Affected interfaces: `R1 Ethernet0/1` and `R2 Ethernet0/1`
+- Link: `2001:db8:12::/64`
+- Root cause: R1 assigns this interface to OSPFv3 area 0, while R2 assigns it to area 1.
+
+Configuration evidence:
+
+```text
+R1 Ethernet0/1:
+ ipv6 ospf 1 area 0
+ ipv6 ospf cost 10
+
+R2 Ethernet0/1:
+ ipv6 ospf 1 area 1
+ ipv6 ospf cost 10
+```
+
+Operational evidence:
+
+- Both interfaces are `up/up`.
+- R1 reports `Ethernet0/1` in OSPFv3 area 0 with `0/0` neighbors.
+- R2 reports `Ethernet0/1` in OSPFv3 area 1 with `0/0` neighbors.
+- Neither router lists the other as an OSPFv3 neighbor on the direct link.
+- IPv4 OSPF is correctly formed over the same link:
+  - R1 sees R2 `FULL/DR`.
+  - R2 sees R1 `FULL/BDR`.
+- Both R1 and R2 instead reach each other's IPv6 LAN through R3:
+  - R1 route to `2001:db8:20::/64`: metric 210 via R3 on `Ethernet0/2`.
+  - R2 route to `2001:db8:10::/64`: metric 210 via R3 on `Ethernet0/2`.
+- An R1 IPv6 trace to the branch follows:
+
+```text
+R1 -> 2001:db8:13::2 (R3) -> 2001:db8:23::1 (R2)
+```
+
+The intended direct route would have a calculated cost of 20, based on the direct transit cost 10 plus destination LAN cost 10.
+
+Service impact:
+
+- The direct R1-R2 path is unavailable to IPv6 routing.
+- IPv6 traffic is unnecessarily carried through R3.
+- IPv6 has reduced path diversity because R3 is required for reachability between the LANs.
+- Failure of either R1-R3 or R2-R3 currently interrupts inter-LAN IPv6 routing, even though the direct R1-R2 link remains physically healthy.
+- IPv4 is unaffected because its OSPF area assignment is correct.
+
+Recommended correction:
+
+- If area 0 is the intended design, change `R2 Ethernet0/1` from OSPFv3 area 1 to area 0.
+- Confirm the intended area design before applying the change. The rest of the transit topology is area 0, making area 0 the strongly supported intended value.
+- Do not change OSPF costs unless the path preference policy is also being redesigned.
+
+Recommended verification:
+
+1. Confirm R1 and R2 form a `FULL` OSPFv3 adjacency on `Ethernet0/1`.
+2. Confirm both sides report the interface in the same area.
+3. Confirm R1 learns `2001:db8:20::/64` directly through `Ethernet0/1` at approximately metric 20.
+4. Confirm R2 learns `2001:db8:10::/64` directly through `Ethernet0/1` at approximately metric 20.
+5. Run IPv6 traceroutes in both directions and verify the path no longer transits R3.
+6. Confirm R3 remains available as the higher-cost backup path.
+
+**Confirmed Fault 2: Branch IPv6 ACL Blocks HQ Traffic**
+
+- Affected device: R2
+- Affected interface: `Ethernet0/0`, outbound
+- Affected networks:
+  - Source: `2001:db8:10::/64` HQ
+  - Destination: `2001:db8:20::/64` branch
+- Root cause: ACL `BRANCH-FILTER` explicitly denies IPv6 traffic from the HQ prefix to the branch prefix and is applied outbound toward the branch LAN.
+
+Configuration evidence:
+
+```text
+interface Ethernet0/0
+ ipv6 traffic-filter BRANCH-FILTER out
+
+ipv6 access-list BRANCH-FILTER
+ sequence 10 deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64
+ sequence 20 permit ipv6 any any
+```
+
+Operational evidence:
+
+- `show ipv6 interface Ethernet0/0` confirms:
+
+```text
+Output features: Access List
+Outgoing access list BRANCH-FILTER
+```
+
+- ACL counters showed active matching traffic:
+
+```text
+deny ipv6 2001:DB8:10::/64 2001:DB8:20::/64 (10 matches)
+permit ipv6 any any (6 matches)
+```
+
+- `HOST-HQ` to `2001:db8:20::10` failed with 100% packet loss.
+- R1 sourced from `2001:db8:10::1` could reach R2’s branch gateway address `2001:db8:20::1`, but could not reach the branch host:
+  - Gateway: 3/3 successful
+  - Branch host: 0/3, reported as `SSS`
+- R1’s traceroute terminated at R2 with administratively prohibited responses:
+
+```text
+1  2001:db8:13::2
+2  2001:db8:23::1
+3  2001:db8:23::1 !S !S !S
+```
+
+- `HOST-HQ` traceroute similarly reached R2 and then received administrative-prohibition indications.
+- R3 successfully pinged both hosts using transit-prefix source addresses, proving the hosts, LAN links, and forwarding path are otherwise functional.
+- R2, sourced from `2001:db8:20::1`, successfully reached `HOST-HQ`. This further isolates the fault to the ACL’s specified source/destination combination.
+
+Why branch-to-HQ ping also appears broken:
+
+- The initial branch-to-HQ echo request is permitted and reaches the HQ side.
+- The echo reply has source `2001:db8:10::/64` and destination `2001:db8:20::/64`.
+- That reply matches the outbound deny on R2 `Ethernet0/0`.
+- Thus, a one-directional filter causes stateful or request-response services to fail in both initiation directions.
+
+Service impact:
+
+- General IPv6 communication between the HQ and branch LANs is unavailable.
+- ICMPv6 echo tests fail between the two hosts.
+- TCP, UDP, and other IPv6 protocols are also denied because the rule is `deny ipv6`, not merely `deny icmp`.
+- Services requiring return traffic fail regardless of which site initiates the connection.
+- Connectivity to R2’s own branch gateway address may still succeed because traffic destined to the router itself is not forwarded outbound through the filtered interface.
+- IPv4 communication remains healthy:
+  - HQ-to-branch IPv4 ping: 3/3 successful.
+  - Branch-to-HQ IPv4 ping: 3/3 successful.
+
+Recommended correction:
+
+- Validate the intended security policy.
+- If HQ-to-branch IPv6 connectivity is required, remove or replace sequence 10 with the required permit policy.
+- If filtering is required, define explicit permitted application traffic before a narrower deny.
+- If the intent is stateful security, use a stateful firewall or zone-based policy rather than a broad stateless outbound ACL that also blocks return traffic.
+- Preserve required ICMPv6 control traffic such as Packet Too Big, Destination Unreachable, Neighbor Discovery where relevant. Broad IPv6 filtering can otherwise break PMTUD and normal IPv6 operation.
+
+Recommended verification:
+
+1. Record and clear ACL counters during the approved maintenance procedure.
+2. Ping between `HOST-HQ` and `HOST-BR` in both directions using finite counts.
+3. Test required TCP and UDP services in both directions, not only ICMP.
+4. Run traceroutes and verify packets pass R2 instead of ending with administrative prohibition.
+5. Confirm the ACL permit counters increase for authorized traffic and deny counters increase only for explicitly prohibited traffic.
+6. Verify IPv6 gateway reachability and Neighbor Discovery on each LAN.
+7. Test with packet sizes that exercise IPv6 Path MTU Discovery if production applications carry larger payloads.
+
+**Healthy Components**
+
+- All five nodes are booted.
+- All five topology links are started.
+- Relevant interfaces are `up/up`.
+- Examined transit interfaces reported:
+  - No input errors
+  - No CRC errors
+  - No output errors
+  - No collisions
+  - No queue drops
+- IPv4 OSPF adjacencies are full across all transit links.
+- IPv4 LAN-to-LAN connectivity succeeds in both directions.
+- OSPFv3 adjacencies from R1 and R2 to R3 are full.
+- R3 can reach both IPv6 hosts.
+- Host addresses, local prefixes, default routes, and gateway reachability are valid.
+
+**Remaining Hypotheses And Uncertainties**
+
+- The ACL could theoretically represent an intentional isolation policy. Its behavior is conclusively confirmed, but its status as an accidental configuration fault depends on the undocumented security intent. Given the objective of restoring inter-site operation, it must be corrected or redesigned if inter-site IPv6 service is expected.
+- The intended OSPFv3 area on the direct R1-R2 link is not documented in lab notes. Area 0 is strongly indicated because R1 uses area 0, all other transit interfaces use area 0, IPv4 uses area 0, and the configured cost indicates the direct link is intended as the preferred path.
+- No additional physical-layer or IPv4 routing fault was found.
+- Application-specific testing was not possible because no required application services were documented. The ACL’s protocol-wide deny means the impact is broader than ICMP, but individual application failures were not separately exercised.
+- No configuration, topology, runtime state, or link state was modified during the investigation.

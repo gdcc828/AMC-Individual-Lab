@@ -1,0 +1,232 @@
+**Investigation Summary**
+
+One network fault was confirmed in TOP-02: an IP MTU mismatch prevents OSPF from forming an adjacency between R1 and DSW1. Current traffic remains operational through DSW2, but path redundancy is degraded.
+
+No configuration, topology, link, or device state was modified.
+
+## Confirmed Fault
+
+### OSPF adjacency failure between R1 and DSW1
+
+**Root cause**
+
+DSW1 `Ethernet0/3` has an IP MTU of 1400, while R1 `Ethernet0/0` uses the default IP MTU of 1500:
+
+```text
+DSW1 Ethernet0/3:
+ ip address 10.0.13.1 255.255.255.252
+ ip mtu 1400
+
+R1 Ethernet0/0:
+ ip address 10.0.13.2 255.255.255.252
+ MTU 1500 bytes
+```
+
+The peers exchange OSPF hellos, but the MTU mismatch prevents successful database description exchange. The adjacency repeatedly stalls at `EXSTART` and is eventually suppressed by DSW1.
+
+**Affected devices and interfaces**
+
+| Device | Interface | Address | Condition |
+|---|---|---:|---|
+| R1 | `Ethernet0/0` | `10.0.13.2/30` | Physical/IP connectivity up, OSPF not adjacent |
+| DSW1 | `Ethernet0/3` | `10.0.13.1/30` | Configured `ip mtu 1400`, OSPF not adjacent |
+
+**Supporting evidence**
+
+Physical and IP connectivity are healthy:
+
+```text
+R1 Ethernet0/0: up/up
+DSW1 Ethernet0/3: up/up
+```
+
+Bidirectional ICMP succeeded:
+
+```text
+R1 -> 10.0.13.1: 5/5
+DSW1 -> 10.0.13.2: 5/5
+```
+
+Both interfaces agree on the basic OSPF parameters:
+
+```text
+Area 0
+Network Type BROADCAST
+Hello 10
+Dead 40
+Cost 10
+```
+
+However, neither side has a full adjacency:
+
+```text
+R1:
+Neighbor 1.1.1.1
+State is EXSTART
+Number of retransmissions for last database description packet 21
+
+DSW1:
+Neighbor 3.3.3.3
+State is DOWN
+Neighbor ignored, reenable in 00:00:39
+```
+
+The MTU settings differ:
+
+```text
+R1 Ethernet0/0:
+MTU 1500 bytes
+
+DSW1 Ethernet0/3:
+ip mtu 1400
+```
+
+Routing tables prove that the direct R1-DSW1 path is not participating in OSPF:
+
+```text
+R1 route to 192.168.10.0/24:
+via 10.0.23.1, Ethernet0/1
+```
+
+```text
+DSW1 route to 172.16.100.1/32:
+via 10.0.12.2, Vlan20
+```
+
+Thus, R1 reaches the client network through DSW2, and DSW1 reaches R1's loopback through DSW2 rather than over their direct link.
+
+## Service Impact
+
+Current client service is operational, but routing resilience is impaired.
+
+Validated working services:
+
+- CLIENT1 is configured as `192.168.10.10/24`.
+- Its default route is `192.168.10.1`.
+- HSRP is healthy:
+  - DSW1 is Active with priority 110.
+  - DSW2 is Standby with priority 100.
+  - Virtual IP is `192.168.10.1`.
+- CLIENT1 reached the HSRP gateway with `5/5` replies.
+- CLIENT1 reached DSW1 `192.168.10.2` with `5/5` replies.
+- CLIENT1 reached DSW2 `192.168.10.3` with `5/5` replies.
+- CLIENT1 reached R1 loopback `172.16.100.1` with `10/10` replies and 0% loss.
+- R1 reached CLIENT1 with `5/5` replies.
+
+The traceroute demonstrates the current detour:
+
+```text
+CLIENT1 -> 192.168.10.2 (DSW1)
+        -> 10.0.12.2 (DSW2)
+        -> 10.0.23.2 (R1)
+```
+
+Consequences:
+
+- The direct R1-DSW1 routed path cannot carry OSPF-learned traffic.
+- Traffic from active gateway DSW1 to R1 is hairpinned through DSW2.
+- R1 has only one usable OSPF path to VLAN 10, through DSW2.
+- A failure of DSW2, the R1-DSW2 link, or the relevant inter-distribution forwarding path would disconnect VLAN 10 from R1 even though the physical R1-DSW1 link remains up.
+- The topology is therefore operating with degraded Layer 3 redundancy and potentially unnecessary latency/load.
+
+## Recommended Correction
+
+Make the IP MTU consistent on both ends of the R1-DSW1 link.
+
+Preferred correction, assuming no documented need for a reduced MTU:
+
+```text
+DSW1
+interface Ethernet0/3
+ no ip mtu 1400
+```
+
+This restores the default IP MTU of 1500 to match R1.
+
+If the link is intentionally required to use 1400, configure the same IP MTU on R1 `Ethernet0/0` instead. The intended design should be confirmed before choosing that alternative.
+
+Do not use `ip ospf mtu-ignore` as the primary fix. It may permit adjacency formation while preserving a real forwarding MTU inconsistency, potentially causing larger data packets to fail or fragment.
+
+## Post-Correction Verification
+
+1. Confirm matching interface MTUs:
+
+```text
+show interfaces Ethernet0/0 | include MTU
+show interfaces Ethernet0/3 | include MTU
+```
+
+2. Confirm the R1-DSW1 OSPF adjacency reaches `FULL`:
+
+```text
+R1:   show ip ospf neighbor
+DSW1: show ip ospf neighbor
+```
+
+Expected peers:
+
+```text
+R1 sees router ID 1.1.1.1 as FULL
+DSW1 sees router ID 3.3.3.3 as FULL
+```
+
+3. Confirm the neighbor no longer cycles through `EXSTART`, `DOWN`, or ignored/suppressed states:
+
+```text
+show ip ospf neighbor 1.1.1.1 detail
+show ip ospf neighbor 3.3.3.3 detail
+```
+
+4. Confirm direct routing is installed:
+
+```text
+R1:   show ip route 192.168.10.0
+DSW1: show ip route 172.16.100.1
+```
+
+Expected behavior:
+
+- R1 should gain a route toward `192.168.10.0/24` through DSW1 over `Ethernet0/0`, potentially as an equal-cost path alongside DSW2.
+- DSW1 should gain a direct OSPF route to `172.16.100.1/32` over `Ethernet0/3`.
+
+5. Repeat finite data-plane tests:
+
+```text
+CLIENT1: ping -c 10 172.16.100.1
+CLIENT1: traceroute 172.16.100.1
+```
+
+6. Validate return reachability from R1:
+
+```text
+ping 192.168.10.10 repeat 10
+```
+
+7. Confirm there are no interface errors or drops on both ends.
+
+8. During an approved maintenance test, validate actual redundancy by testing each routed path independently. No failover test was performed during this investigation because interrupting links or devices was prohibited.
+
+## Other Validated Components
+
+No additional fault was confirmed in these areas:
+
+- All five nodes were booted.
+- All seven CML links were started.
+- DSW1-DSW2 LACP `Port-channel1` was `SU`, with both `Ethernet0/1` and `Ethernet0/2` bundled.
+- Port-channel interfaces were up/up with no reported input/output errors or drops.
+- VLAN 10 spanning tree was stable:
+  - DSW1 was root.
+  - ASW1 `Ethernet0/0` was forwarding as root port.
+  - ASW1 `Ethernet0/1` was alternate/blocking.
+  - ASW1 client port `Ethernet0/2` was forwarding.
+- ASW1 learned the CLIENT1 MAC on `Ethernet0/2`.
+- DSW1 learned the client MAC through its access link.
+- DSW2 learned the client MAC through `Port-channel1`.
+- OSPF adjacencies R1-DSW2 and DSW1-DSW2 were `FULL`.
+
+## Remaining Hypotheses and Uncertainties
+
+- It is not known whether `ip mtu 1400` on DSW1 was accidental or intended. No corresponding reduced MTU was found on R1 or on the healthy R1-DSW2 path, so accidental configuration is the strongest interpretation.
+- The exact user-facing behavior during a DSW2 or inter-distribution failure was not tested because doing so would require interrupting network operation.
+- Some diagnostic requests produced policy rejection, timeout, or malformed/duplicated CLI output. These tool behaviors were not treated as evidence of network faults.
+- No DNS or external network service was present or validated in the assigned topology. The investigation therefore established internal IP reachability only.

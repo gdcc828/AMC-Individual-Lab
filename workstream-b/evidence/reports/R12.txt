@@ -1,0 +1,256 @@
+# Multimedia Diagnostic Report — Q2F
+
+## 1. Scope and result
+
+**Record duration:** 195 s, with times relative to record start.  
+**Path and direction:** A → PBX/RA → conditioned WAN → RC → C for forward RTP/UDP; RTCP returns from C.  
+**Voice format:** PCMU, 8 kHz, 20 ms packetization, nominal 50 RTP packets/s.  
+**Configured capacity:** 125 kbps. This is an operational link setting read back before and after the record, not a measured achieved-throughput limit.
+
+### Overall assessment
+
+**Result: Multimedia service degradation is detected, specifically a transient forward-media timing/regularity disturbance.**
+
+The record does **not** show confirmed RTP packet loss, reordering, interface discards, or call failure. However, during approximately **48.5–84.5 s**, forward RTP arrival behavior at C changed materially:
+
+- RTP jitter increased from approximately **0.6–3.3 ms** before the disturbance to about **10.9–12.1 ms**.
+- RTCP-reported jitter increased from approximately **1.1–1.5 ms** to **11.25–12.5 ms**.
+- RTP rate scrapes fell from approximately **50 packets/s** to **37.8–39.0 packets/s**, then temporarily rose to approximately **65–68 packets/s** during recovery.
+- The disturbance coincided with increased forward WAN traffic, including RA forward output values above the configured 125 kbps setting.
+
+The evidence supports increased packet-spacing variability, burstiness, buffering, or scheduling delay. It does **not** establish packet loss or prove that the conditioned WAN was the sole cause. Because playout behavior and one-way delay were not measured, the audible VoIP effect cannot be quantified directly.
+
+---
+
+## 2. Observations
+
+### 2.1 Call and media lifecycle
+
+- The call was commanded/confirmed answered at approximately **15.32 s**.
+- The first RTP scrape occurred at **15.54 s**; this is the first rate observation, not a packet timestamp.
+- PBX call and channel activity became visible at **18.05 s**, with one call and two up channels.
+- The call remained active through the final PBX observation at **192.05 s**.
+- Hangup occurred at approximately **195.18 s**.
+
+The forward RTP stream was therefore observed for most of the call, but the separately logged UDP test streams ran only from approximately **45.36–84.53 s**.
+
+### 2.2 Baseline before the disturbance
+
+From the first RTP observations through approximately **39.5 s**:
+
+- RTP rate was generally close to the expected **50 packets/s**, for example:
+  - **49.18 packets/s** at 15.54 s
+  - **50.08 packets/s** at 18.54 s
+  - **49.96–50.01 packets/s** through approximately 39.5 s
+- RTP jitter was generally low, approximately **0.6–1.7 ms**, rising to:
+  - **2.49 ms** at 42.54 s
+  - **3.34 ms** at 45.54 s
+- RTP capture counters showed:
+  - `gaps_pkts = 0`
+  - `reordered_pkts = 0`
+- RTCP reported zero loss and zero cumulative lost packets in the available reports.
+- Interface discard counters at RA and RC remained zero.
+
+The first signs of increased timing variability therefore preceded the main disturbance by roughly several seconds.
+
+### 2.3 Disturbance phase
+
+The clearest deterioration was observed from approximately **48.5 s**:
+
+- At **48.54 s**:
+  - RTP rate: **39.03 packets/s**
+  - RTP jitter: **11.45 ms**
+  - RTCP jitter: **11.25 ms**
+- At **51.54–60.54 s**:
+  - RTP rate remained approximately **38.4–38.6 packets/s**
+  - RTP jitter remained approximately **10.9–11.1 ms**
+  - RTCP jitter remained approximately **11.25 ms**
+- From approximately **63.5–84.5 s**:
+  - RTP jitter remained broadly elevated, approximately **11.3–12.0 ms**
+  - RTCP jitter ranged approximately **11.25–12.5 ms**
+  - RTP rate remained below the expected 50 packets/s, mostly approximately **37.8–38.6 packets/s**
+
+Despite the timing disturbance:
+
+- `gaps_pkts` remained **0** at every displayed RTP scrape.
+- `reordered_pkts` remained **0**.
+- RTCP loss remained **0%** and cumulative lost packets remained **0**.
+- RA and RC interface discard counters remained **0**.
+
+The rate reduction is therefore not evidence, by itself, of packet loss. The RTP rate is a scrape calculation based on arrivals and elapsed time, and it can be affected by bursty or irregular arrival timing, capture behavior, or stream timing changes.
+
+### 2.4 Recovery and subsequent behavior
+
+A recovery was observed beginning at approximately **87.5 s**:
+
+- At **87.54 s**, RTP rate temporarily increased to **66.14 packets/s** while RTP jitter fell to **5.07 ms**.
+- At **90.54–108.54 s**, RTP rate remained approximately **65–68 packets/s**, with RTP jitter approximately **5.2–5.8 ms**.
+- RTCP jitter decreased to approximately **6.25–5.5 ms**.
+- By **114.54–126.54 s**, RTP rate returned close to nominal, approximately **49.96–50.02 packets/s**, and RTP jitter fell to approximately **0.6–1.7 ms**.
+- From approximately **129.5 s** through the end of the RTP observations, RTP rate was generally close to **50 packets/s** and jitter was mostly low, although occasional short increases occurred:
+  - RTP jitter approximately **2.62–2.91 ms** at 186.54–189.54 s
+  - RTCP jitter approximately **3.1–3.4 ms** in the same late period
+
+The principal disturbance therefore **resolved by approximately 114–126 s**. It was not persistent through the end of the call. The later small fluctuations do not reproduce the sustained disturbance seen from approximately 48.5–84.5 s.
+
+### 2.5 WAN measurements
+
+Forward-path interface measurements changed substantially during the same broad period.
+
+Before the disturbance:
+
+- RA forward output was approximately **19.7 kbps** at 19.47 s,
+- then increased through approximately **40.8, 62.0, 83.5, and 85.9 kbps** by 31.47 s.
+- RC forward input rose correspondingly, reaching approximately **85.8 kbps** by 31.47 s.
+
+During and around the disturbance:
+
+- RA forward output reached:
+  - **99.6 kbps** at 49.47 s
+  - **116.4 kbps** at 52.47 s
+  - **133.0 kbps** at 55.47 s
+  - **150.4 kbps** at 58.47 s
+  - **153.8–157.7 kbps** from approximately 61.5–73.5 s
+- RC forward input reached approximately:
+  - **90.2 kbps** at 49.47 s
+  - **98.3 kbps** at 52.47 s
+  - **106.2 kbps** at 55.47 s
+  - **114.4–120.1 kbps** from approximately 58.5–67.5 s
+
+Thus, RA forward output exceeded the configured **125 kbps** setting during several 15-second rate windows, while RC forward input approached but did not exceed approximately **120 kbps** in the displayed samples. These measurements include overhead and other traffic and are not isolated to RTP.
+
+After approximately 127 s, the forward interface measurements settled near **85–87 kbps** at both RA and RC, coinciding with normal RTP rate and low jitter.
+
+### 2.6 Separately logged UDP test
+
+The UDP stream is explicitly distinct from the voice stream and must not be treated as a direct RTP measurement.
+
+Observed UDP totals:
+
+- TX: **225,300 bytes**, **751 datagrams**, approximately **60.08 kbps**, over **30.0008 s**
+- RX: **225,300 bytes**, **751 datagrams**, **0 reported lost datagrams**, **0% reported loss**, approximately **46.01 kbps**, over **39.1753 s**
+- RX native UDP jitter summary: **12.50 ms**
+- TX started at approximately **45.81 s**
+- RX started at approximately **45.36 s**
+- TX data ended at approximately **75.81 s**
+- RX data ended at approximately **84.53 s**
+
+The equal byte and datagram totals and zero reported RX loss are consistent with all counted UDP datagrams being represented in the RX summary. However, the longer RX interval and lower calculated RX rate indicate different timing or arrival duration. The application logs cannot independently distinguish duplicates, late arrivals, wire disposition, or endpoint scheduling effects. The terminal-position count is not applicable here because the RX highest sequence was not supplied in the displayed totals.
+
+---
+
+## 3. Inferred causes and supported mechanisms
+
+### 3.1 Most supported mechanism: transient forward-path queueing or pacing disturbance
+
+The strongest supported interpretation is a **temporary increase in packet-spacing variability on the forward path**, associated in time with increased WAN traffic.
+
+The correlation is representative:
+
+- Forward traffic increased from approximately **85–87 kbps** to more than **116–157 kbps** in RA output windows.
+- RTP/RTCP jitter increased from approximately **1–3 ms** to approximately **11–12.5 ms**.
+- RTP rate scrapes became irregular, first falling to approximately **38–39 packets/s**, then temporarily exceeding nominal rate at approximately **65–68 packets/s** during recovery.
+- The timing disturbance ended after forward traffic returned toward approximately **85–87 kbps**.
+
+This pattern is compatible with buffering, queueing, burst coalescence, shaping, or scheduling around the conditioned WAN. A receiver may observe packets arriving in uneven groups even when packets are not discarded. Such behavior can elevate RTP jitter and produce lower-then-higher rate scrapes as the measurement window encounters sparse and bursty arrivals.
+
+### 3.2 What is not demonstrated
+
+The evidence does not demonstrate:
+
+- Packet loss on the forward RTP path.
+- Interface queue overflow.
+- A specific congested interface or queue.
+- Increased one-way propagation delay.
+- Receiver playout underrun or concealment.
+- Audible clipping, robotic speech, or interruption.
+- A fault in the PCMU codec or RTP packetization.
+- That the UDP stream and RTP stream experienced exactly the same treatment.
+
+Interface discard counters were zero, and RTP/RTCP loss indicators remained zero. The configured 125 kbps value is a setting, not an achieved throughput measurement; exceeding it in RA output does not alone prove capacity violation or queue overflow.
+
+### 3.3 Plausible alternatives
+
+Other explanations remain possible:
+
+1. **Endpoint or host scheduling:** A, C, PBX, or the capture process may have delayed or batched packet handling.
+2. **Measurement-window effects:** RTP rate is calculated over short, up-to-3-second windows and may be strongly affected by burst arrival timing. The first RTP observation is also a rate scrape rather than a packet timestamp.
+3. **Conditioned-WAN behavior:** The WAN conditioning could have introduced deliberate delay variation or burst release without loss.
+4. **Unobserved traffic or directionality:** Interface rates include other traffic and overhead. Only the forward RTP leg is directly sampled; the reverse path is not equivalently characterized.
+5. **Clock and scrape alignment:** Event and scrape timing have limited precision, and the source clocks are not perfectly aligned. The apparent onset and recovery should therefore be treated as approximate.
+
+---
+
+## 4. VoIP implications
+
+The evidence indicates a **real risk of transient voice-quality impairment**, principally from packet timing irregularity rather than confirmed loss.
+
+Possible VoIP effects include:
+
+- increased jitter-buffer occupancy,
+- added playout delay if the receiver adapts its jitter buffer,
+- late packets being discarded by a playout process not measured here,
+- short periods of uneven speech delivery or concealment if the jitter buffer is insufficient,
+- temporary speech gaps or bursty audio.
+
+However, the observed RTP and RTCP counters show no packet gaps or loss, and no playout statistics are available. Therefore, it is not justified to state that users definitely heard impairment. The correct conclusion is that the network/media measurements show a transient degradation mechanism capable of affecting VoIP, but the actual listener impact is unquantified.
+
+The later return to approximately **50 packets/s** and approximately **0.6–1.7 ms** RTP jitter indicates that the main condition resolved. The record does not show that it continued through hangup.
+
+---
+
+## 5. Recommendations
+
+### 5.1 Recommended QoS action: prioritize forward RTP
+
+Apply or verify QoS on the **A/PBX → RA → conditioned WAN → RC → C forward path**, specifically:
+
+- classify RTP using the actual RTP transport characteristics,
+- place RTP in a low-latency priority queue,
+- reserve sufficient bandwidth for the call and expected concurrent calls,
+- ensure RTCP receives appropriate treatment,
+- avoid allowing bulk or bursty traffic to occupy the same queue ahead of RTP.
+
+**Why justified:** The disturbance coincided with elevated forward traffic and increased RTP/RTCP jitter, while no loss was observed. Priority queueing can reduce variable waiting time without requiring a capacity increase.
+
+**Trade-offs:** Strict priority can starve other traffic if the class is too broad or under-policed. RTP should therefore be rate-limited or admission-controlled, and the priority class should not be configured to consume the entire link.
+
+### 5.2 Verify shaping location and rate
+
+If the 125 kbps setting is intended as a WAN ceiling, shape traffic at the **egress point before the actual bottleneck**, rather than allowing bursts to reach the downstream queue. Use a measured shaper rate appropriate to protocol overhead and concurrent traffic.
+
+**Trade-off:** Shaping reduces bursts and queue overflow risk but may reduce peak throughput for non-voice traffic. An incorrectly placed or incorrectly sized shaper can add delay rather than reduce it.
+
+### 5.3 Verification criteria
+
+Repeat the test under comparable load and measure, at minimum:
+
+- RTP inter-arrival timing and jitter at C,
+- RTP and RTCP loss,
+- packet gaps and reordering,
+- interface queue depth, drops, and shaping statistics on RA and RC,
+- one-way delay or a synchronized delay proxy,
+- receiver playout delay, late packets, concealment, and underruns,
+- the same forward and reverse QoS classes.
+
+A successful QoS change should show that, during comparable WAN load, forward RTP/RTCP jitter remains near the pre-event range, approximately **0.6–3 ms**, without the sustained **11–12.5 ms** elevation or the corresponding irregular RTP-rate behavior.
+
+### 5.4 No recommendation for codec or packetization changes
+
+There is no evidence that PCMU, 20 ms packetization, or the 8 kHz RTP configuration caused the event. Changing codec or packetization is therefore not warranted on this record and could introduce additional delay, bandwidth, or interoperability trade-offs.
+
+### 5.5 Missing observations that matter
+
+The following missing measurements prevent a more definitive causal and user-impact conclusion:
+
+- per-queue occupancy and drop counters,
+- packet captures at both WAN endpoints,
+- synchronized one-way delay,
+- receiver jitter-buffer and playout statistics,
+- endpoint CPU/scheduling data,
+- confirmation that the separately logged UDP traffic shared the exact same path and QoS class as RTP,
+- direct listening or call-quality scoring.
+
+## Final diagnosis
+
+**Transient forward multimedia service degradation detected.** The principal evidence is a roughly **48.5–84.5 s** period of elevated RTP/RTCP jitter and irregular RTP arrival-rate measurements, temporally associated with increased forward WAN traffic. The event appears to have **resolved by approximately 114–126 s** and was not sustained through the end of the record. Confirmed packet loss, reordering, interface discards, call failure, and user-audible impairment are **not established**.

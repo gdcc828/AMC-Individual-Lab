@@ -1,0 +1,400 @@
+# Network Troubleshooting Report: TOP-02
+
+Lab: `[CML-07]`
+
+## Executive Summary
+
+One confirmed control-plane fault was identified:
+
+- The OSPF adjacency between `R1 Ethernet0/0` and `DSW1 Ethernet0/3` is persistently stuck in `EXSTART`.
+- The adjacency has repeated database-description retransmissions and has not reached `FULL`.
+- The fault does not currently interrupt client service because the alternate OSPF path through `DSW2` is operational and the client successfully reaches all tested endpoints.
+
+The Layer 2 topology, LACP port-channel, HSRP, physical interfaces, and client connectivity were otherwise operational during the investigation.
+
+The exact underlying cause of the OSPF EXSTART failure could not be conclusively isolated with the permitted read-only diagnostics. MTU mismatch is not supported by the evidence. The most likely cause is an OSPF database-description negotiation/state problem or an unobserved configuration mismatch on the R1-DSW1 adjacency.
+
+## Confirmed Faults
+
+### 1. OSPF adjacency stuck in EXSTART
+
+Affected adjacency:
+
+- `R1 Ethernet0/0: 10.0.13.2/30`
+- `DSW1 Ethernet0/3: 10.0.13.1/30`
+- OSPF area: `0`
+- R1 router ID: `3.3.3.3`
+- DSW1 router ID: `1.1.1.1`
+
+Observed state from both devices:
+
+```text
+R1:
+Neighbor 1.1.1.1, interface address 10.0.13.1
+State is EXSTART
+Number of retransmissions for last database description packet 6
+
+DSW1:
+Neighbor 3.3.3.3, interface address 10.0.13.2
+State is EXSTART
+Number of retransmissions for last database description packet 6
+```
+
+The condition was observed repeatedly during the investigation:
+
+```text
+R1 show ip ospf neighbor:
+2.2.2.2  FULL/BDR
+1.1.1.1  EXSTART/BDR
+
+DSW1 show ip ospf neighbor:
+2.2.2.2  FULL/DR
+3.3.3.3  EXSTART/DR
+```
+
+The neighbor details show:
+
+- Three OSPF state changes.
+- Neighbor uptime of approximately 31 seconds at one observation.
+- Six database-description retransmissions.
+- No completed database exchange.
+- `Nbrs F/C` of `0/1` on both affected interfaces.
+
+This is a confirmed OSPF control-plane fault.
+
+## Root Cause Assessment
+
+### Confirmed facts
+
+The following conditions were verified:
+
+- Both interfaces are operationally `up/up`.
+- Both interfaces use MTU 1500.
+- Both interfaces use OSPF area 0.
+- Both interfaces use broadcast network type.
+- Both interfaces use matching hello and dead timers.
+- Both interfaces successfully exchange enough OSPF Hello traffic to form a neighbor relationship.
+- Both interfaces successfully pass ICMP traffic.
+- The OSPF database-description exchange is not completing.
+- The alternate R1-DSW2 OSPF adjacency is `FULL`.
+
+### Not confirmed
+
+The precise root cause of the EXSTART condition was not proven. In particular:
+
+- A physical link fault is not supported by the evidence.
+- An MTU mismatch is not supported by the evidence.
+- An OSPF area mismatch is not supported by the evidence.
+- An OSPF timer mismatch is not supported by the evidence.
+- An authentication mismatch is not indicated; both OSPF processes report no area authentication.
+- A configuration-level mismatch involving OSPF database exchange behavior, interface parameters, or a transient/stale neighbor state remains possible.
+- A platform/software defect or stale OSPF neighbor state is also possible.
+
+The strongest current diagnosis is:
+
+> Persistent OSPF database-description negotiation failure on the R1-DSW1 adjacency, with the exact trigger unresolved.
+
+## Affected Devices and Interfaces
+
+| Device | Interface | Address | Role |
+|---|---|---:|---|
+| R1 | Ethernet0/0 | `10.0.13.2/30` | OSPF adjacency to DSW1 |
+| DSW1 | Ethernet0/3 | `10.0.13.1/30` | OSPF adjacency to R1 |
+
+Related healthy control-plane interfaces:
+
+| Device | Interface | Address | State |
+|---|---|---:|---|
+| R1 | Ethernet0/1 | `10.0.23.2/30` | OSPF `FULL` with DSW2 |
+| DSW2 | Ethernet0/3 | `10.0.23.1/30` | OSPF `FULL` with R1 |
+| DSW1 | Vlan20 | `10.0.12.1/30` | OSPF `FULL` with DSW2 |
+| DSW2 | Vlan20 | `10.0.12.2/30` | OSPF `FULL` with DSW1 |
+
+## Supporting Evidence
+
+### OSPF routing
+
+R1 has the client subnet through DSW2:
+
+```text
+O 192.168.10.0/24 [110/11] via 10.0.23.1, Ethernet0/1
+```
+
+R1 also learns the DSW1-DSW2 transit subnet through DSW2:
+
+```text
+O 10.0.12.0/30 [110/11] via 10.0.23.1, Ethernet0/1
+```
+
+R1’s OSPF interface summary:
+
+```text
+Et0/1  10.0.23.2/30  DR  Nbrs 1/1
+Et0/0  10.0.13.2/30  DR  Nbrs 0/1
+```
+
+DSW1’s OSPF interface summary:
+
+```text
+Et0/3  10.0.13.1/30  BDR  Nbrs 0/1
+Vl20   10.0.12.1/30  BDR  Nbrs 1/1
+```
+
+### Interface health
+
+R1 Ethernet0/0:
+
+```text
+up, line protocol is up
+MTU 1500
+0 input errors
+0 CRC
+0 output errors
+```
+
+DSW1 Ethernet0/3:
+
+```text
+up, line protocol is up
+MTU 1500
+0 input errors
+0 CRC
+0 output errors
+```
+
+R1 successfully pinged DSW1’s routed endpoint:
+
+```text
+ping 10.0.13.1 repeat 5
+Success rate is 100 percent (5/5)
+```
+
+This confirms IP reachability across the affected link but does not validate successful OSPF database exchange.
+
+### Client validation
+
+`CLIENT1` configuration:
+
+```text
+192.168.10.10/24
+default via 192.168.10.1
+```
+
+Successful tests from CLIENT1:
+
+- `192.168.10.1`: 0% loss
+- `192.168.10.2` DSW1 SVI: 0% loss
+- `192.168.10.3` DSW2 SVI: 0% loss
+- `10.0.12.1`: 0% loss
+- `10.0.12.2`: 0% loss
+- `10.0.13.1`: 0% loss
+- `10.0.23.1`: 0% loss
+- `172.16.100.1` R1 loopback: 0% loss
+
+Initial client tests also showed:
+
+```text
+ping 192.168.10.1
+3 packets transmitted, 3 packets received, 0% packet loss
+
+ping 172.16.100.1
+3 packets transmitted, 3 packets received, 0% packet loss
+```
+
+## Other Network Components Checked
+
+### HSRP
+
+HSRP is operating correctly for VLAN 10:
+
+DSW1:
+
+```text
+Vl10  Group 10  Priority 110  Active
+Active local
+Standby 192.168.10.3
+Virtual IP 192.168.10.1
+```
+
+DSW2:
+
+```text
+Vl10  Group 10  Priority 100  Standby
+Active 192.168.10.2
+Virtual IP 192.168.10.1
+```
+
+The active/standby roles match the expected priorities and client gateway reachability was successful.
+
+### LACP
+
+The DSW1-DSW2 EtherChannel is healthy on both switches:
+
+```text
+Po1(SU)  LACP
+Et0/1(P)
+Et0/2(P)
+```
+
+Both member links are bundled and in use. The port-channel itself reports:
+
+```text
+up, line protocol is up
+Members: Et0/1 Et0/2
+0 input errors
+0 CRC
+0 output errors
+0 interface resets
+```
+
+### Spanning Tree
+
+The expected STP roles were observed:
+
+- DSW1 is root for VLAN 10.
+- DSW2 uses the port-channel toward DSW1 as its root path.
+- ASW1 forwards toward DSW1 on `Ethernet0/0`.
+- ASW1 blocks the redundant DSW2 path on `Ethernet0/1`.
+- ASW1’s client port `Ethernet0/2` is designated and forwarding.
+
+This is consistent with a functioning redundant Layer 2 design, not a loop or STP failure.
+
+### Physical and Layer 2 links
+
+All seven topology links reported `STARTED` in CML. All connected device interfaces reported `up/up`. No CRC, input, output, collision, or queue-drop evidence was found on the sampled interfaces.
+
+## Service Impact
+
+### Current impact
+
+Current client service impact is limited or absent:
+
+- CLIENT1 reaches its HSRP gateway.
+- CLIENT1 reaches both distribution switch SVIs.
+- CLIENT1 reaches R1’s loopback.
+- R1 has a valid route to `192.168.10.0/24` through DSW2.
+- DSW1 and DSW2 have a healthy OSPF adjacency.
+- R1 and DSW2 have a healthy OSPF adjacency.
+
+### Potential impact
+
+The failed R1-DSW1 adjacency reduces routing redundancy and topology completeness:
+
+- R1 does not currently exchange the full OSPF database directly with DSW1.
+- Routes reachable only through DSW1 could be absent from R1 or learned through a less direct path.
+- If the R1-DSW2 adjacency fails, R1 may lose reachability to the client VLAN and other distribution-side networks unless DSW1 can provide an alternate route.
+- OSPF convergence and failure recovery are degraded.
+- The network is operating in a partially redundant state rather than the intended fully redundant state.
+
+## Recommended Corrective Actions
+
+### For the R1-DSW1 OSPF adjacency
+
+1. Compare the complete OSPF-relevant interface configuration on:
+   - `R1 Ethernet0/0`
+   - `DSW1 Ethernet0/3`
+
+2. Specifically verify:
+   - IP address and subnet mask
+   - OSPF process and area
+   - OSPF network type
+   - Interface MTU and OSPF MTU
+   - Hello/dead timers
+   - OSPF authentication
+   - OSPF interface priority
+   - Any OSPF network or database-exchange options
+   - Access lists, control-plane policies, or filters affecting protocol 89
+
+3. Check whether OSPF packets, especially database-description packets, are being filtered or mishandled on the two interfaces.
+
+4. If configuration is confirmed identical and no filtering exists, clear and re-establish only this OSPF neighbor during an approved maintenance window. This should be performed carefully because it is an operational change and was intentionally not performed during this diagnostic session.
+
+5. If the adjacency repeatedly returns to EXSTART after reset, collect:
+   - OSPF event logs
+   - OSPF packet/debug captures
+   - Full interface configuration
+   - Interface MTU and OSPF MTU details
+   - Control-plane policy output
+   - Software defect review for IOS XE `17.18.2` on the deployed IOL images
+
+### For redundancy validation
+
+After correcting the adjacency, confirm that R1 and DSW1 both show the expected routes and that the OSPF database is synchronized. Then perform a controlled failover test according to change-management procedures.
+
+## Recommended Verification Steps
+
+After proposed correction:
+
+1. On R1:
+
+```text
+show ip ospf neighbor
+show ip ospf neighbor detail
+show ip ospf interface brief
+show ip route
+```
+
+Expected result:
+
+- DSW1 neighbor state is `FULL`.
+- Database-description retransmission count is no longer increasing.
+- R1 has the expected routes through both distribution switches where applicable.
+
+2. On DSW1:
+
+```text
+show ip ospf neighbor
+show ip ospf neighbor detail
+show ip ospf interface brief
+show ip route
+```
+
+Expected result:
+
+- R1 neighbor state is `FULL`.
+- The OSPF database is synchronized.
+- No persistent retransmissions or repeated state changes are present.
+
+3. Validate route redundancy:
+
+- Confirm R1 can reach `192.168.10.0/24` through the intended distribution paths.
+- Confirm both DSW1 and DSW2 can reach R1’s loopback.
+- Confirm expected equal-cost or backup routes, according to the design.
+
+4. Validate client service:
+
+From CLIENT1:
+
+```text
+ping -c 5 192.168.10.1
+ping -c 5 192.168.10.2
+ping -c 5 192.168.10.3
+ping -c 5 172.16.100.1
+```
+
+Expected result: 0% packet loss.
+
+5. Validate Layer 2 resilience:
+
+- Confirm `show etherchannel summary` remains `Po1(SU)` with both members bundled.
+- Confirm STP roles remain stable.
+- Confirm the client port remains forwarding.
+- Check interface counters for new errors or drops.
+
+6. Perform a controlled failure test, only after the adjacency is healthy:
+
+- Temporarily remove one approved path at a time.
+- Verify HSRP and OSPF reconverge as designed.
+- Restore the path and verify stable recovery.
+
+## Remaining Hypotheses and Uncertainties
+
+- The OSPF EXSTART condition is confirmed, but its exact root cause is not.
+- MTU mismatch is unlikely because both interfaces report MTU 1500 and the same value was observed on both sides.
+- Physical-layer failure is unlikely because the interfaces are up, ICMP succeeds, and counters show no CRC or input/output errors.
+- A stale or corrupted OSPF database-description negotiation remains plausible.
+- An unobserved configuration mismatch remains plausible, especially an OSPF-specific interface parameter not exposed by the commands successfully collected.
+- An ACL, control-plane policy, or filtering condition affecting OSPF database-description packets was not conclusively ruled out.
+- A software-specific OSPF interoperability or state-machine issue cannot be excluded.
+- The CML diagnostic policy rejected some command requests and console-log requests. Those rejected requests are not treated as network evidence.
+- The current client tests prove service reachability at the time of testing, but they do not prove that all production routes or failure scenarios are covered.

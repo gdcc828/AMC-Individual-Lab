@@ -1,0 +1,70 @@
+## Multimedia‑Diagnosis Report – Call K7D  
+**Duration:** 0 s → 195 s (≈ 3 min 15 s)  
+**Path:** A → RA → conditioned WAN → RC → C  
+**Codec:** PCMU (µ‑law, 8 kHz, 20 ms packetisation) – 8 kbit payload + 12‑byte RTP header ≈ 20 kbit/s (≪ link capacity)  
+
+--------------------------------------------------------------------
+### 1.  Observations  
+
+| Phase (relative time) | Key events & metrics | Representative values |
+|-----------------------|----------------------|-----------------------|
+| **0 – 15 s – Idle** | – PBX up, 0 calls. <br>– RA/RC WAN traffic ≈ 0.9 Mbit/s (RA‑in 891 kbit/s, RA‑out 381 kbit/s, RC‑in 301 kbit/s, RC‑out 931 kbit/s). | No RTP/RTCP yet. |
+| **15 – 45 s – Call set‑up** | Answer at **15.32 s** (±0.32 s). First RTP scrape at **16.96 s** shows 0 gaps, 0 reorders, **rtp_jitter ≈ 1.6 ms**, **rtp_pps ≈ 50 pps**, **rtcp_jitter = 0 ms**, **rtcp_loss = 0 %**. | WAN still low (RA‑in ≈ 30 kbit/s, RC‑out ≈ 70 kbit/s) – not a bottleneck for a 20 kbit/s voice flow. |
+| **45 – 75 s – Media window** (TX 45.228 → 75.231 s, RX 45.769 → 75.770 s) | 30 s of continuous RTP: 75 kB TX, 75 kB RX → **≈ 20 kbit/s** each direction, **≈ 20000 bit/s** measured. <br>RTP metrics stayed stable throughout the window: <br>• **rtp_jitter** 0.6 – 1.9 ms (full‑range 0.669 ms – 1.799 ms). <br>• **rtp_pps** 49.8 – 50.1 pps. <br>• **gaps_pkts = 0**, **reordered_pkts = 0**, **rtcp_loss_pct = 0**. <br>RTCP jitter occasionally spiked to **9.1 ms** (at 46.96 s, 49.96 s) but RTCP jitter is not used by the decoder and did not affect RTP timing. | WAN after 14.9 s jumps to **≈ 86 Mbit/s** on both sides (RA‑in ≈ 86 kB/s, RC‑in ≈ 86 kB/s) and remains > 80 Mbit/s for the rest of the call – far above the 20 kbit/s voice demand. No interface discards reported. |
+| **75 – 195 s – Post‑media** | No more payload (TX/RX “data end” at 75.23 s). Call stays alive (PBX shows 1 call, 2 up‑channels) until hang‑up at **195.09 s**. <br>All subsequent RTCP reports continue to show **rtcp_jitter ≈ 1 – 2 ms**, **rtcp_loss = 0 %**. | WAN continues at **≈ 86 Mbit/s** with zero discards. |
+| **Overall** | – No packet loss, no gaps, no re‑ordering. <br>– RTP jitter well inside typical VoIP tolerance (< 30 ms). <br>– RTCP loss = 0 % throughout. <br>– WAN capacity is consistently **≥ 80 Mbit/s**, many times the required voice bandwidth; traffic is never saturated. | **No measurable degradation** of the voice stream was observed. |
+
+--------------------------------------------------------------------
+### 2.  Inferred Causes & Plausible Alternatives  
+
+| Observation | Likely cause | Why other explanations are less likely |
+|-------------|--------------|----------------------------------------|
+| **Stable RTP jitter (≈ 1 ms) and zero loss** | Sufficient bandwidth & low queuing on the conditioned WAN; codec and packetisation (20 ms) keep traffic bursty but well‑within link capacity. | A hidden burst‑loss event would appear as gaps/reordered packets in the RTP capture – none were seen. |
+| **RTCP jitter spikes to 9 ms (≈ 46 – 50 s)** | RTCP is sent on a separate UDP flow; occasional scheduling jitter on the RTCP timer (e.g., OS tick) can cause a temporary increase in inter‑report interval jitter. | The spikes never translated into RTP jitter or loss; RTCP jitter does not affect the decoder, and no RTP timing impact is observable. |
+| **Sudden rise in WAN counters at 14.9 s (RA‑in ≈ 30 kbps → ≈ 86 Mbps)** | The WAN interface likely moved from an idle‑state to “full‑speed” reporting after the first traffic burst (the early RTP/RTCP exchange). This is a measurement artefact rather than a real capacity change. | The voice payload never exceeded a few hundred kilobits; the jump does not coincide with any RTP‑related metric change. |
+| **No packet discards on RA/RC** | Interface queues are large enough, and traffic is well below line rate, so no buffers overflow. | If the link were congested, we would see rising *in_discards_pkts / out_discards_pkts* counters – they remain zero. |
+| **Call termination at 195 s without media change** | Normal call hang‑up (telephony signalling) – the media had already stopped at 75 s (possible early media termination or a silent‑hold period). | No RTP packets observed after 75 s, confirming that the voice path was already idle; the later PBX state does not affect the already‑ended media. |
+
+--------------------------------------------------------------------
+### 3.  Assessment of Service Condition  
+
+- **Result:** **No detectable multimedia service degradation**.  
+- **Evidence:** Zero RTP loss, jitter consistently < 2 ms, constant 50 pps, no gaps or re‑ordering, WAN throughput far exceeds the 20 kbit/s voice demand, no discards.  
+- **Temporal pattern:** The only measurable change in the environment is the WAN‑counter jump at ~15 s, which occurs *before* the media window and does not affect RTP quality. After that, both network and media remain steady for the entire 30‑second payload period and for the remaining call duration.  
+
+**Conclusion:** The call quality, as far as can be inferred from the supplied metrics, is within normal VoIP performance bounds throughout its life‑cycle.  
+
+--------------------------------------------------------------------
+### 4.  Uncertainties & Missing Observations  
+
+| Missing data | Impact on confidence |
+|--------------|-----------------------|
+| **One‑way delay (OWD) or round‑trip time (RTT)** | OWD would confirm that low jitter also translates into low perceived delay. However the low jitter already suggests good timing. |
+| **MOS, packet‑loss concealment statistics, or jitter‑buffer size** | Could detect subjective quality issues not visible in raw loss/jitter numbers. |
+| **Duplicate‑packet detection at the UDP level** | The UDP logs cannot differentiate duplicates; duplicates would appear as extra RTP packets and inflate *rtp_pps* but would not be harmful for a codec that discards them. No abnormal rise in *rtp_pps* was seen. |
+| **Playout statistics (e.g., buffer under‑run/over‑run)** | Would show if the receiver experienced audible glitches despite low network jitter. Not available. |
+| **Application‑level signal (e.g., DTMF, VAD activity)** | May hide brief bursts of high traffic; not needed for a basic quality check. |
+
+Overall, the existing metrics are sufficient to state with **high confidence** that the multimedia service performed normally. The uncertainties listed above would be useful for a more exhaustive QoE analysis but are not required to justify the current conclusion.
+
+--------------------------------------------------------------------
+### 5.  Recommendations  
+
+| Recommendation | Where it would act | Trade‑offs / verification |
+|----------------|-------------------|----------------------------|
+| **No immediate QoS change required** – the network already provides ample bandwidth and zero loss. | – | – |
+| **Add periodic one‑way delay or RTT measurement (e.g., SIP `X‑Remote‑RTT` or RTCP `XR` reports)** to capture latency trends. | Will give a direct view of delay, complementing jitter data. | Slight additional signalling overhead; can be verified by comparing reported delay values against a baseline of < 150 ms for PCMU. |
+| **Enable UDP‑level duplicate detection / sequence‑gap logging** (e.g., netflow or a packet‑capture agent). | Helps confirm that the steady 50 pps is not inflated by duplicates. | Requires extra storage/processing; validation would be a simple count of duplicate sequence numbers. |
+| **Log MOS or a codec‑specific quality metric** (e.g., ITU‑G.107 E‑model score) on the PBX or C side. | Provides a user‑perceived quality indicator. | Needs software support; can be cross‑checked against the low‑jitter, loss‑free profile already observed. |
+
+**Bottom line:** The current service is healthy; any QoS amendment would be purely proactive, not remedial.
+
+--------------------------------------------------------------------
+### 6.  Summary  
+
+- The call proceeds from answer (15 s) to media (45‑75 s) with **perfect RTP delivery** – 0 % loss, **≈ 1 ms jitter**, **steady 50 pps**.  
+- The WAN link shows **excess capacity** (≥ 80 Mbit/s) throughout the call, with **no discards**.  
+- A transient increase in **RTCP jitter** (≈ 9 ms) does not affect the RTP stream.  
+- No evidence of degradation, outage, or quality‑impacting events is present.  
+
+**Result:** *No detectable change* in multimedia quality; the system operates within expected VoIP performance limits.

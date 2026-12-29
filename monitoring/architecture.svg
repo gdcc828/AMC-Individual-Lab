@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="808" viewBox="0 0 1280 808" role="img" aria-labelledby="title desc">
+<title id="title">VoIP QoS monitoring and demonstration</title>
+<desc id="desc">The desktop PBX and SIP-C exchange voice and workload traffic through two routers on a 125 kbps WAN. Over isolated management links, exporters and a separate SSH adapter feed Prometheus and Grafana. The runner checks the WAN and controls both guests via CML.</desc>
+<defs>
+<marker id="net" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path fill="#205bc4" d="M0 0L8 4 0 8Z"/></marker>
+<marker id="obs" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path fill="#00786e" d="M0 0L8 4 0 8Z"/></marker>
+<marker id="cmd" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path fill="#a74712" d="M0 0L8 4 0 8Z"/></marker>
+</defs><g font-family="DejaVu Sans, sans-serif">
+<rect x="1" y="1" width="1278" height="806" rx="20" fill="#f4f7fb" stroke="#d9e3ec" stroke-width="1.5"/>
+<text x="48" y="55" text-anchor="start" font-size="28" fill="#142d46" font-weight="700">VoIP QoS  /  Signal paths</text>
+<path d="M582 48h44" stroke="#205bc4" stroke-width="3" fill="none" marker-end="url(#net)"/>
+<text x="637" y="54" text-anchor="start" font-size="17" fill="#142d46" font-weight="400">Lab traffic</text>
+<path d="M784 48h44" stroke="#00786e" stroke-width="3" fill="none" marker-end="url(#obs)"/>
+<text x="839" y="54" text-anchor="start" font-size="17" fill="#142d46" font-weight="400">Telemetry</text>
+<path d="M990 48h44" stroke="#a74712" stroke-width="3" fill="none" marker-end="url(#cmd)" stroke-dasharray="7 6"/>
+<text x="1045" y="54" text-anchor="start" font-size="17" fill="#142d46" font-weight="400">Control and checks</text>
+<rect x="35" y="90" width="1210" height="313" rx="14" fill="white" stroke="#cad8e5" stroke-width="1.5"/>
+<text x="71" y="128" text-anchor="start" font-size="20" fill="#142d46" font-weight="700">CML   /   VoIP-QoS-Analysis-v2</text>
+<text x="1205" y="128" text-anchor="end" font-size="17" fill="#455d73" font-weight="400">Forward RTP + UDP shown   ·   RTCP returns from SIP-C</text>
+<rect x="78" y="153" width="254" height="122" rx="14" fill="#f1f6ff" stroke="#b8cfee" stroke-width="1.5"/>
+<text x="205.0" y="193" text-anchor="middle" font-size="22" fill="#142d46" font-weight="700">desktop-0</text>
+<text x="205.0" y="224" text-anchor="middle" font-size="18" fill="#455d73" font-weight="400">Asterisk + SIP 1001</text>
+<text x="205.0" y="250" text-anchor="middle" font-size="17" fill="#455d73" font-weight="400">iperf3 sender</text>
+<path d="M205.0 275V320" stroke="#00786e" stroke-width="3" fill="none" marker-end="url(#obs)"/>
+<rect x="403" y="153" width="165" height="122" rx="14" fill="#f1f6ff" stroke="#b8cfee" stroke-width="1.5"/>
+<text x="485.5" y="207" text-anchor="middle" font-size="22" fill="#142d46" font-weight="700">R1-IOL</text>
+<text x="485.5" y="239" text-anchor="middle" font-size="18" fill="#455d73" font-weight="400">WAN Et0/1</text>
+<path d="M485.5 275V320" stroke="#00786e" stroke-width="3" fill="none" marker-end="url(#obs)"/>
+<rect x="712" y="153" width="165" height="122" rx="14" fill="#f1f6ff" stroke="#b8cfee" stroke-width="1.5"/>
+<text x="794.5" y="207" text-anchor="middle" font-size="22" fill="#142d46" font-weight="700">R2-IOL</text>
+<text x="794.5" y="239" text-anchor="middle" font-size="18" fill="#455d73" font-weight="400">WAN Et0/0</text>
+<path d="M794.5 275V320" stroke="#00786e" stroke-width="3" fill="none" marker-end="url(#obs)"/>
+<rect x="948" y="153" width="254" height="122" rx="14" fill="#f1f6ff" stroke="#b8cfee" stroke-width="1.5"/>
+<text x="1075.0" y="193" text-anchor="middle" font-size="22" fill="#142d46" font-weight="700">SIP-C</text>
+<text x="1075.0" y="224" text-anchor="middle" font-size="18" fill="#455d73" font-weight="400">SIP 1002 + TShark</text>
+<text x="1075.0" y="250" text-anchor="middle" font-size="17" fill="#455d73" font-weight="400">iperf3 receiver</text>
+<path d="M1075.0 275V320" stroke="#00786e" stroke-width="3" fill="none" marker-end="url(#obs)"/>
+<path d="M332 215H402" stroke="#205bc4" stroke-width="3" fill="none" marker-end="url(#net)"/>
+<path d="M568 215H711" stroke="#205bc4" stroke-width="3" fill="none" marker-end="url(#net)"/>
+<path d="M877 215H947" stroke="#205bc4" stroke-width="3" fill="none" marker-end="url(#net)"/>
+<text x="640" y="199" text-anchor="middle" font-size="20" fill="#205bc4" font-weight="700">125 kbps</text>
+<text x="640" y="244" text-anchor="middle" font-size="16" fill="#205bc4" font-weight="700">WAN</text>
+<rect x="78" y="321" width="1124" height="55" rx="10" fill="#e6f5f2" stroke="#a0d4c9" stroke-width="1.5"/>
+<text x="640" y="356" text-anchor="middle" font-size="19" fill="#00786e" font-weight="700">Isolated management    /    MGMT-SW  +  MGMT-ISOLATED    ·    Separate from the WAN</text>
+<text x="72" y="447" text-anchor="start" font-size="22" fill="#142d46" font-weight="700">Monitoring host</text>
+<text x="610" y="447" text-anchor="middle" font-size="16" fill="#455d73" font-weight="400">Prometheus pulls metrics</text>
+<path d="M70 505H53V404" stroke="#a74712" stroke-width="3" fill="none" marker-end="url(#cmd)" stroke-dasharray="7 6"/>
+<rect x="70" y="473" width="241" height="269" rx="14" fill="#fff6ee" stroke="#edc6ab" stroke-width="1.5"/>
+<text x="190" y="511" text-anchor="middle" font-size="21" fill="#a74712" font-weight="700">Orchestration</text>
+<text x="190" y="548" text-anchor="middle" font-size="19" fill="#142d46" font-weight="700">demo.sh</text>
+<text x="190" y="575" text-anchor="middle" font-size="17" fill="#455d73" font-weight="400">CML API + console</text>
+<text x="190" y="610" text-anchor="middle" font-size="17" fill="#142d46" font-weight="400">Check WAN capacity</text>
+<text x="190" y="638" text-anchor="middle" font-size="17" fill="#142d46" font-weight="400">Call 1001 → 1002</text>
+<text x="190" y="666" text-anchor="middle" font-size="17" fill="#142d46" font-weight="400">Start UDP on guests</text>
+<text x="190" y="694" text-anchor="middle" font-size="17" fill="#142d46" font-weight="400">Sample and clean up</text>
+<path d="M311 713H354" stroke="#a74712" stroke-width="3" fill="none" marker-end="url(#cmd)" stroke-dasharray="7 6"/>
+<path d="M476.0 376V472" stroke="#00786e" stroke-width="3" fill="none" marker-end="url(#obs)"/>
+<rect x="355" y="473" width="242" height="113" rx="14" fill="white" stroke="#cad8e5" stroke-width="1.5"/>
+<text x="476.0" y="508" text-anchor="middle" font-size="20" fill="#00786e" font-weight="700">AMI exporter</text>
+<text x="476.0" y="540" text-anchor="middle" font-size="17" fill="#142d46" font-weight="400">Asterisk calls</text>
+<text x="476.0" y="565" text-anchor="middle" font-size="17" fill="#455d73" font-weight="400">and channels  ·  19650</text>
+<path d="M744.0 376V472" stroke="#00786e" stroke-width="3" fill="none" marker-end="url(#obs)"/>
+<rect x="620" y="473" width="248" height="113" rx="14" fill="white" stroke="#cad8e5" stroke-width="1.5"/>
+<text x="744.0" y="508" text-anchor="middle" font-size="20" fill="#00786e" font-weight="700">SNMPv3 exporter</text>
+<text x="744.0" y="540" text-anchor="middle" font-size="17" fill="#142d46" font-weight="400">Router IF-MIB</text>
+<text x="744.0" y="565" text-anchor="middle" font-size="17" fill="#455d73" font-weight="400">authPriv  ·  19116</text>
+<path d="M1046.5 376V472" stroke="#00786e" stroke-width="3" fill="none" marker-end="url(#obs)"/>
+<rect x="891" y="473" width="311" height="113" rx="14" fill="white" stroke="#cad8e5" stroke-width="1.5"/>
+<text x="1046.5" y="508" text-anchor="middle" font-size="20" fill="#00786e" font-weight="700">SSH adapter</text>
+<text x="1046.5" y="540" text-anchor="middle" font-size="17" fill="#142d46" font-weight="400">SIP-C RTP / RTCP headers</text>
+<text x="1046.5" y="565" text-anchor="middle" font-size="17" fill="#455d73" font-weight="400">Both UDP logs  ·  19651</text>
+<path d="M476 586V638" stroke="#00786e" stroke-width="3" fill="none" marker-end="url(#obs)"/>
+<path d="M744 586V638" stroke="#00786e" stroke-width="3" fill="none" marker-end="url(#obs)"/>
+<path d="M1046 586V611H832V638" stroke="#00786e" stroke-width="3" fill="none" marker-end="url(#obs)"/>
+<rect x="355" y="639" width="513" height="103" rx="14" fill="#142d46" stroke="#142d46" stroke-width="1.5"/>
+<text x="611" y="681" text-anchor="middle" font-size="23" fill="white" font-weight="700">Prometheus   ·   19090</text>
+<text x="611" y="714" text-anchor="middle" font-size="18" fill="#d7eafa" font-weight="400">3 s collection   /   15 s WAN rate windows</text>
+<path d="M868 691H932" stroke="#00786e" stroke-width="3" fill="none" marker-end="url(#obs)"/>
+<rect x="933" y="639" width="269" height="103" rx="14" fill="#e6f5f2" stroke="#a0d4c9" stroke-width="1.5"/>
+<text x="1067" y="681" text-anchor="middle" font-size="22" fill="#00786e" font-weight="700">Grafana  ·  13000</text>
+<text x="1067" y="714" text-anchor="middle" font-size="17" fill="#142d46" font-weight="400">3 min view  /  5 s refresh</text>
+<text x="640" y="782" text-anchor="middle" font-size="17" fill="#455d73" font-weight="400">Control uses CML guest consoles. The SSH adapter reads decoded fields and interval logs independently.</text>
+</g></svg>

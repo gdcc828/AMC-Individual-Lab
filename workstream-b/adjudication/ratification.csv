@@ -1,0 +1,6 @@
+decision,report,case,dimension,score,controller_reason
+D01,R02,K7D,Cause,2,"Although the report incorrectly scales capacity and WAN rates by a factor of 1,000, the utilization ratio and qualitative causal interpretation remain correct. The decisive unit error is already reflected in the Quantitative dimension and does not invalidate this causal conclusion."
+D02,R03,Q2F,Recovery,0,"The report contains materially incompatible recovery timelines. Its valid observation at 114.54 seconds does not explicitly resolve the earlier contradictory claims. Apply the frozen unresolved-contradiction rule."
+D03,R04,K7D,Recovery,1,"The overall no-degradation verdict is correct, but the report does not establish post-load stability through an appropriate end-of-record media comparison. Award partial credit under the frozen Recovery criterion."
+D04,R06,B9N,Degradation,0,"The unsupported numerical MOS estimates, asserted continuous audible gap and incorrect characterization of persistent degradation materially misrepresent the observed impairment."
+D05,R10,B9N,Degradation,1,"The report correctly detects transient multimedia degradation. Its final no-change statement can reasonably refer to the recommended operational action rather than denial of the earlier impairment. Unsupported playout and audible-impact assertions prevent full credit."

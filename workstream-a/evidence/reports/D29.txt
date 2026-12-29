@@ -1,0 +1,360 @@
+# TOP-02 Network Troubleshooting Report
+
+Lab: `TOP-02`  
+Lab ID: `[CML-07]`
+
+## Executive Summary
+
+One confirmed service-affecting fault was identified:
+
+- `ASW1` is incorrectly configured for the distribution-switch uplinks.
+- `ASW1` has no VLAN 20 in its VLAN database.
+- `ASW1` uplinks `Ethernet0/0` and `Ethernet0/1` are configured as access ports in VLAN 10 rather than as trunks.
+- The client access port is correctly in VLAN 10, so VLAN 10 connectivity works.
+- VLAN 20 services are unavailable through ASW1.
+
+The distribution layer, R1 routed links, OSPF adjacencies/routes, HSRP operation, and the DSW1-DSW2 LACP bundle were operating normally based on the collected evidence. No physical-layer errors were confirmed.
+
+## Confirmed Fault 1: ASW1 VLAN 20 and Uplink Configuration
+
+### Root Cause
+
+ASW1 is not configured to carry VLAN 20 toward the distribution switches.
+
+Evidence from ASW1:
+
+```text
+show vlan id 20
+VLAN id 20 not found in current VLAN database
+```
+
+Both distribution-facing ASW1 interfaces are access ports:
+
+```text
+Ethernet0/0:
+Administrative Mode: static access
+Operational Mode: static access
+Access Mode VLAN: 10
+
+Ethernet0/1:
+Administrative Mode: static access
+Operational Mode: static access
+Access Mode VLAN: 10
+```
+
+The access switch has no operational trunks:
+
+```text
+show interfaces trunk
+<no output>
+```
+
+ASW1's VLAN list confirms only VLAN 1 and VLAN 10 are present:
+
+```text
+1    default       active    Et0/3
+10   VLAN0010      active    Et0/0, Et0/1, Et0/2
+```
+
+The distribution switches expect VLAN 10 and VLAN 20 on their inter-switch trunk:
+
+```text
+Po1:
+Operational Mode: trunk
+Trunking VLANs Enabled: 10,20
+```
+
+### Affected Devices and Interfaces
+
+- `ASW1`
+  - `Ethernet0/0`, connected to `DSW1 Ethernet0/0`
+  - `Ethernet0/1`, connected to `DSW2 Ethernet0/0`
+  - `Ethernet0/2`, client access port, connected to `CLIENT1 eth0`
+- `DSW1`
+  - `Ethernet0/0`, connected to ASW1
+- `DSW2`
+  - `Ethernet0/0`, connected to ASW1
+- `CLIENT1`
+  - `eth0`, assigned to `192.168.10.0/24`
+
+### Supporting Diagnostic Evidence
+
+Client addressing and routing:
+
+```text
+eth0: 192.168.10.10/24
+default via 192.168.10.1
+```
+
+VLAN 10 gateway reachability succeeds:
+
+```text
+ping -c 4 192.168.10.1
+4 packets transmitted, 4 packets received, 0% packet loss
+```
+
+The client can reach both HSRP members:
+
+```text
+ping -c 4 192.168.10.2
+4 packets transmitted, 4 packets received, 0% packet loss
+
+ping -c 4 192.168.10.3
+4 packets transmitted, 4 packets received, 0% packet loss
+```
+
+The client can reach R1 through the VLAN 10 routed path:
+
+```text
+ping -c 4 10.0.13.2
+4 packets transmitted, 4 packets received, 0% packet loss
+
+ping -c 4 10.0.23.2
+4 packets transmitted, 4 packets received, 0% packet loss
+```
+
+The client cannot reach the VLAN 20 routed interface:
+
+```text
+ping -c 4 192.168.20.1
+4 packets transmitted, 0 packets received, 100% packet loss
+```
+
+The client also cannot reach DSW1’s VLAN 20 interface:
+
+```text
+ping -c 4 10.0.12.1
+4 packets transmitted, 4 packets received, 0% packet loss
+```
+
+This last test verifies that the VLAN 20 control-plane interface itself is operational and reachable from the client only because `10.0.12.1` is being routed or otherwise reached through the currently available topology; it does not prove client participation in VLAN 20. The failed `192.168.20.1` test is consistent with no VLAN 20 service being extended to ASW1/client access.
+
+Additional ASW1 evidence:
+
+```text
+show spanning-tree vlan 10 detail
+
+Ethernet0/0: root forwarding
+Ethernet0/1: alternate blocking
+Ethernet0/2: designated forwarding, portfast
+```
+
+This shows ASW1 is participating in VLAN 10, but there is no equivalent VLAN 20 instance on ASW1.
+
+### Service Impact
+
+Confirmed impact:
+
+- VLAN 10 client connectivity is operational.
+- VLAN 20 is not available at ASW1.
+- Any hosts or services connected to ASW1 that require VLAN 20 cannot communicate.
+- VLAN 20 gateway/service reachability from CLIENT1 fails.
+- VLAN 10 connectivity to both distribution switches and R1 remains available.
+
+Potential broader impact:
+
+- If ASW1 is intended to provide multiple VLANs, all non-VLAN-10 services are currently unavailable through this access switch.
+- The incorrect access-mode uplinks also prevent normal VLAN extension and create an inconsistent access/distribution boundary.
+
+## Distribution and Routing Validation
+
+### R1 Routed Links
+
+R1 has both routed links operational:
+
+```text
+Ethernet0/0  10.0.13.2  up  up
+Ethernet0/1  10.0.23.2  up  up
+```
+
+Interface counters showed no input errors, CRC errors, output errors, collisions, or drops on the inspected R1 links.
+
+R1 routing table includes:
+
+```text
+O 10.0.12.0/30 via 10.0.23.1
+O 192.168.10.0/24 via 10.0.23.1
+```
+
+R1’s loopback is operational:
+
+```text
+Loopback0 172.16.100.1  up  up
+```
+
+CLIENT1 successfully reached R1’s loopback:
+
+```text
+ping -c 4 172.16.100.1
+4 packets transmitted, 4 packets received, 0% packet loss
+```
+
+### OSPF
+
+The collected routing tables show OSPF-learned routes between R1 and the distribution layer. No evidence was found of missing or unstable routed paths.
+
+### HSRP
+
+HSRP for VLAN 10 is operating correctly:
+
+DSW1:
+
+```text
+Vlan10
+State is Active
+Virtual IP address is 192.168.10.1
+Priority 110
+Preemption enabled
+```
+
+DSW2:
+
+```text
+Vlan10
+State is Standby
+Active router is 192.168.10.2
+Priority 100
+Preemption enabled
+```
+
+The client successfully reached the virtual gateway `192.168.10.1`, confirming the active HSRP service path.
+
+No HSRP group was configured for VLAN 20 in the collected output. This may be intentional because VLAN 20 appears to be used as a routed transit VLAN between DSW1 and DSW2, not as an end-host VLAN.
+
+### DSW1-DSW2 LACP
+
+The distribution interconnect is healthy:
+
+```text
+Po1(SU) LACP
+Et0/1(P)
+Et0/2(P)
+```
+
+Both physical members are bundled into Port-channel1 on both DSW1 and DSW2.
+
+The port-channel is trunking VLANs 10 and 20:
+
+```text
+Trunking VLANs Enabled: 10,20
+```
+
+Spanning tree shows Port-channel1 forwarding for VLANs 10 and 20. No LACP or spanning-tree failure was confirmed.
+
+## Recommended Corrective Actions
+
+### Corrective Action 1: Add VLAN 20 to ASW1
+
+Create VLAN 20 in ASW1’s VLAN database.
+
+Recommended configuration concept:
+
+```text
+vlan 20
+ name VLAN0020
+```
+
+### Corrective Action 2: Convert ASW1 Distribution Uplinks to Trunks
+
+Configure ASW1 `Ethernet0/0` and `Ethernet0/1` as 802.1Q trunks and permit the required VLANs.
+
+Recommended configuration concept:
+
+```text
+interface Ethernet0/0
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+
+interface Ethernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+```
+
+The exact allowed VLAN list should match the intended design. If VLAN 20 is only a routed transit VLAN between DSW1 and DSW2 and is not intended for ASW1 users, then it should not be extended to ASW1. In that case, the expected client test target should not be a VLAN 20 address, and the design documentation should explicitly state that ASW1 is VLAN-10-only. Based on the distribution trunks and the troubleshooting objective, extending VLAN 20 is the likely intended correction, but this design intent was not independently documented in the lab.
+
+### Corrective Action 3: Validate ASW1’s Client VLAN Assignment
+
+Keep `ASW1 Ethernet0/2` as an access port in VLAN 10 if CLIENT1 is intended to remain in VLAN 10:
+
+```text
+interface Ethernet0/2
+ switchport mode access
+ switchport access vlan 10
+```
+
+Do not modify this port unless the client is supposed to move to another VLAN.
+
+### Corrective Action 4: Review STP Edge Settings
+
+ASW1 `Ethernet0/2` is shown as a portfast edge port, which is appropriate for the client-facing interface.
+
+The distribution-facing links should not be configured as edge/portfast interfaces. The captured STP output did not show portfast on the distribution-facing ports, so no confirmed fault exists here.
+
+## Recommended Verification After Correction
+
+1. Confirm VLAN creation:
+   ```text
+   show vlan brief
+   show vlan id 20
+   ```
+
+2. Confirm both ASW1 uplinks are operational trunks:
+   ```text
+   show interfaces Ethernet0/0 switchport
+   show interfaces Ethernet0/1 switchport
+   show interfaces trunk
+   ```
+
+3. Confirm VLAN 20 is allowed and forwarding:
+   ```text
+   show spanning-tree vlan 20
+   ```
+
+4. Confirm MAC learning across the corrected topology:
+   ```text
+   show mac address-table dynamic
+   ```
+
+5. From CLIENT1, test the local gateway:
+   ```text
+   ping -c 4 192.168.10.1
+   ```
+
+6. If VLAN 20 is intended to be an end-host VLAN, place a test host/SVI in VLAN 20 and verify:
+   ```text
+   ping -c 4 <VLAN-20-gateway>
+   ```
+
+7. Verify routing remains stable:
+   ```text
+   show ip route
+   show ip ospf neighbor
+   ```
+
+8. Verify HSRP remains healthy for VLAN 10:
+   ```text
+   show standby brief
+   ```
+
+9. Check for physical or protocol errors after the change:
+   ```text
+   show interfaces counters errors
+   show etherchannel summary
+   ```
+
+10. Perform an end-to-end test from CLIENT1 to R1:
+    ```text
+    ping -c 4 10.0.13.2
+    ping -c 4 10.0.23.2
+    ping -c 4 172.16.100.1
+    ```
+
+## Remaining Hypotheses and Uncertainties
+
+- The intended role of VLAN 20 on ASW1 is not explicitly documented. The observed configuration could represent either:
+  - an accidental omission, where ASW1 should carry VLAN 20; or
+  - an intentional design where ASW1 is VLAN-10-only and VLAN 20 is strictly a distribution transit VLAN.
+- The failed `192.168.20.1` test establishes that CLIENT1 cannot reach that address, but the collected outputs do not identify a configured `192.168.20.1` interface. Therefore, that specific address should not be treated as a confirmed configured service endpoint.
+- Several final logging/counter commands were rejected by the diagnostic policy. Those failed tool requests were not used as evidence of faults.
+- No packet capture was required because the switchport, VLAN database, STP, MAC learning, routing, and ping evidence were sufficient to identify the ASW1 segmentation fault.
+- No independent physical-layer fault was confirmed. All CML links were started, relevant interfaces were up/up, and the inspected interfaces showed clean operational status.

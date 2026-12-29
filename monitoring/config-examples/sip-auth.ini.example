@@ -1,0 +1,13 @@
+; Private PBX template. Replace passwords and reference each section
+; from the corresponding endpoint's auth setting in pjsip.conf.
+[auth1001]
+type=auth
+auth_type=userpass
+username=1001
+password=REPLACE_LOCAL_SIP_1001
+
+[auth1002]
+type=auth
+auth_type=userpass
+username=1002
+password=REPLACE_LOCAL_SIP_1002
